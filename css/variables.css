@@ -1,0 +1,50 @@
+/* Valores de diseño de Cauce. El resto de hojas los usa con var(--nombre). */
+:root {
+  /* Paleta */
+  --ciruela: #3b3147;
+  --lirio: #6b557d;
+  --lavanda: #c9b8d4;
+  --cielo: #a9bccb;
+  --hoja: #4f6350;
+  --girasol: #e8a94a;
+  --amapola: #d9785f;
+  --papel: #faf5ec;
+
+  /* Usos. Sobre papel, el texto solo puede ser ciruela, lirio u hoja:
+     los demás colores no llegan a un contraste de 4,5:1. */
+  --color-fondo: var(--lavanda);
+  --color-tarjeta: var(--papel);
+  --color-texto: var(--ciruela);
+  --color-texto-suave: var(--lirio);
+  --color-accion: var(--lirio);
+  --color-hecho: var(--hoja);
+  --color-recolocado: var(--girasol);
+  --color-foco: var(--ciruela);
+
+  /* Tipografía */
+  --fuente-titulos: "Italiana", Georgia, serif;
+  --fuente-texto: "Nunito Sans", system-ui, sans-serif;
+  --texto-s: 0.875rem;
+  --texto-m: 1rem;
+  --texto-l: 1.25rem;
+  --texto-xl: 2.25rem;
+
+  /* Espacios */
+  --espacio-xs: 0.25rem;
+  --espacio-s: 0.5rem;
+  --espacio-m: 1rem;
+  --espacio-l: 1.5rem;
+  --espacio-xl: 2.5rem;
+
+  /* Formas */
+  --radio-m: 0.75rem;
+  --radio-l: 1.25rem;
+  --radio-total: 999px;
+  --sombra: 0 0.25rem 1.25rem rgb(59 49 71 / 0.14);
+
+  /* Medidas */
+  --alto-tactil: 2.75rem; /* 44 px: mínimo para pulsar con el dedo */
+  --ancho-contenido: 64rem;
+
+  --transicion: 160ms ease;
+}
