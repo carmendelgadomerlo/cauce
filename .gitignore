@@ -1,0 +1,22 @@
+# Claves y configuración privada
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Material de partida que no se publica
+# (el documento ya está copiado en PLAN.md y los logos, en assets/logo/)
+cauce-logo.zip
+cauce-para-claude-code.md
+
+# Dependencias y archivos temporales
+node_modules/
+supabase/.temp/
+supabase/.branches/
+*.log
+
+# Sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store

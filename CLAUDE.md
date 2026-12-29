@@ -1,0 +1,45 @@
+# Cauce
+
+App web de organización personal por horas totales, no por horarios. El detalle completo (diseño, pantallas, reglas del plan, módulos, seguridad y orden de trabajo) está en [PLAN.md](PLAN.md): lee el apartado que toque antes de empezar cada paso.
+
+## Cómo trabajar
+
+- Habla siempre en español, claro y sin relleno. La autora está aprendiendo desarrollo full stack: explica en pocas frases qué has hecho y por qué.
+- Entorno: Windows 11, VS Code, PowerShell y Git para Windows. Da los comandos para PowerShell.
+- Sigue el orden del apartado 9 de `PLAN.md`, paso a paso. Al terminar cada paso, **para**, di cómo probarlo y espera a que te digan que sigas.
+- Un commit pequeño por tarea terminada, con mensaje en español, en la rama `main`. Haz `push` solo cuando te lo pidan.
+- No añadas librerías ni herramientas sin preguntar. Si hay una opción más simple, propónla.
+- Si algo no está claro o es difícil de deshacer, pregunta. No inventes requisitos.
+- No digas que algo funciona sin haberlo probado.
+- Todos los datos de ejemplo son inventados. Nunca pongas datos reales en el código, las pruebas ni los commits.
+- Nunca subas claves. `.env` está excluido en `.gitignore` y `.env.example` va sin valores.
+
+## Estructura prevista
+
+Las carpetas se crean cuando tienen su primer archivo.
+
+```
+cauce/
+  index.html
+  manifest.webmanifest
+  sw.js
+  assets/logo/  assets/cuadros/  assets/fuentes/
+  css/          variables, base, componentes, pantallas
+  js/
+    app.js      arranque y navegación
+    plan/       lógica pura del reparto, sin DOM ni red
+    datos/      una interfaz común: almacén local, Supabase y demo
+    modulos/    un archivo por módulo
+    pantallas/  un archivo por pantalla
+  supabase/     migraciones SQL y funciones
+  tests/
+```
+
+- `js/plan/` no depende del navegador ni de la base de datos.
+- Las pantallas hablan solo con la interfaz de `js/datos/`.
+- Rutas siempre relativas: GitHub Pages publica la web en una subcarpeta.
+
+## Comandos
+
+- **Ver la app** (desde el paso 2): en VS Code, clic derecho en `index.html` > «Open with Live Server». No hay compilación.
+- **Pruebas** (desde el paso 7): `node --test`
