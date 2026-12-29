@@ -21,6 +21,7 @@ Las carpetas se crean cuando tienen su primer archivo.
 ```
 cauce/
   index.html
+  componentes.html   muestra de los componentes, con datos inventados
   manifest.webmanifest
   sw.js
   assets/logo/  assets/cuadros/  assets/fuentes/
@@ -41,5 +42,6 @@ cauce/
 
 ## Comandos
 
-- **Ver la app** (desde el paso 2): en VS Code, clic derecho en `index.html` > «Open with Live Server». No hay compilación.
+- **Ver los componentes**: en VS Code, clic derecho en `componentes.html` > «Open with Live Server». No hay compilación.
+- **Ver la app** (desde el paso 3): igual, con `index.html`.
 - **Pruebas** (desde el paso 7): `node --test`

@@ -7,7 +7,7 @@
 
 <p align="center"><em>Si el día se tuerce, tu plan vuelve a su cauce.</em></p>
 
-> **Estado:** en construcción. De momento solo están el plan, la configuración y el logo. El enlace a la demo irá aquí cuando se publique.
+> **Estado:** en construcción. Ya están la base visual y los componentes básicos; todavía no hay pantallas ni funciones. El enlace a la demo irá aquí cuando se publique.
 
 ## Qué es
 
@@ -26,7 +26,7 @@ Los horarios cerrados se rompen en cuanto el día se complica. Cauce organizará
 
 ## Cómo verla en local
 
-Todavía no hay ninguna pantalla que abrir. Cuando la haya, bastará con VS Code y la extensión Live Server:
+De momento se puede abrir una página de muestra con los componentes. Hacen falta VS Code y la extensión Live Server:
 
 ```powershell
 git clone https://github.com/carmendelgadomerlo/cauce.git
@@ -34,7 +34,7 @@ cd cauce
 code .
 ```
 
-Después, clic derecho en `index.html` > «Open with Live Server».
+Después, clic derecho en `componentes.html` > «Open with Live Server».
 
 ## Plan de trabajo
 
