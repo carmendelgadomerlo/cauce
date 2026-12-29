@@ -7,7 +7,9 @@
 
 <p align="center"><em>Si el día se tuerce, tu plan vuelve a su cauce.</em></p>
 
-> **Estado:** en construcción. Ya se pueden ver todas las pantallas con datos inventados. Todavía no guarda nada: al recargar, vuelve al principio. Tampoco se puede crear una cuenta. El enlace a la demo irá aquí cuando se publique.
+<p align="center"><strong><a href="https://carmendelgadomerlo.github.io/cauce/">Ver la demo</a></strong> · con datos inventados</p>
+
+> **Estado:** en construcción. Ya se pueden ver todas las pantallas con datos inventados. Todavía no guarda nada: al recargar, vuelve al principio. Tampoco se puede crear una cuenta.
 
 ## Qué es
 

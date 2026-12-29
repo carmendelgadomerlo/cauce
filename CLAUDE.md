@@ -48,4 +48,5 @@ cauce/
 - **Ver los componentes**: en VS Code, clic derecho en `componentes.html` > «Open with Live Server». No hay compilación.
 - **Ver la app**: igual, con `index.html`. No funciona con doble clic, porque usa módulos de JavaScript.
 - **Ver los estados de una pantalla**: `index.html?estado=vacia#/semana`; también `cargando` o `error`.
+- **Web publicada**: https://carmendelgadomerlo.github.io/cauce/. GitHub Pages publica la raíz de `main`, así que cada push actualiza la web.
 - **Pruebas** (desde el paso 7): `node --test`
