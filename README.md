@@ -7,7 +7,7 @@
 
 <p align="center"><em>Si el día se tuerce, tu plan vuelve a su cauce.</em></p>
 
-> **Estado:** en construcción. Ya se pueden ver las pantallas Hoy, Semana y Visión con datos inventados. Todavía no guarda nada: al recargar, vuelve al principio. El enlace a la demo irá aquí cuando se publique.
+> **Estado:** en construcción. Ya se pueden ver todas las pantallas con datos inventados. Todavía no guarda nada: al recargar, vuelve al principio. Tampoco se puede crear una cuenta. El enlace a la demo irá aquí cuando se publique.
 
 ## Qué es
 

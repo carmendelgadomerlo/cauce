@@ -40,6 +40,7 @@ cauce/
 - `js/plan/` no depende del navegador ni de la base de datos.
 - Las pantallas hablan solo con la interfaz de `js/datos/`.
 - Cada pantalla es una ruta (`#/semana`) de `js/app.js` y se monta con `montarPantalla` de `js/pantallas/comunes.js`, que ya resuelve los estados de carga y error.
+- La lista de módulos está solo en `js/modulos/catalogo.js`.
 - Rutas siempre relativas: GitHub Pages publica la web en una subcarpeta.
 
 ## Comandos
