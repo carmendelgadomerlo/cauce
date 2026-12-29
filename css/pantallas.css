@@ -1,0 +1,154 @@
+/* Colocación y piezas propias de cada pantalla. */
+.pantalla {
+  display: grid;
+  gap: var(--espacio-m);
+  max-width: var(--ancho-contenido);
+  margin: 0 auto;
+  padding: var(--espacio-m);
+}
+
+/* Hoy -------------------------------------------------------------------- */
+.hoy__cabecera > * + * {
+  margin-top: var(--espacio-s);
+}
+
+/* Para que el recuadro de foco se ajuste al texto. */
+.hoy__cabecera h1 {
+  width: fit-content;
+}
+
+.hoy__cabecera img {
+  display: block;
+}
+
+.hoy__fecha {
+  color: var(--color-texto-suave);
+  font-weight: 700;
+}
+
+.hoy__fecha::first-letter {
+  text-transform: uppercase;
+}
+
+.hoy__contenido {
+  display: grid;
+  gap: var(--espacio-m);
+}
+
+/* En ordenador: energía y horas a la izquierda, tareas a la derecha. */
+@media (min-width: 48rem) {
+  .hoy__contenido {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  .hoy__ancho {
+    grid-column: 1 / -1;
+  }
+
+  .hoy__energia,
+  .hoy__horas {
+    grid-column: 1;
+  }
+
+  .hoy__tareas,
+  .hoy__vacio {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  /* Con aviso, todo baja una fila. */
+  .hoy__contenido:has(.aviso) {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .aviso ~ .hoy__tareas {
+    grid-row: 2 / span 2;
+  }
+}
+
+/* Energía */
+.energia {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--espacio-xs);
+}
+
+.energia__opcion {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 4.25rem;
+  padding: var(--espacio-s) var(--espacio-xs);
+  border: 2px solid var(--color-accion);
+  border-radius: var(--radio-m);
+  text-align: center;
+  cursor: pointer;
+}
+
+/* El control nativo sigue ahí, invisible, para el teclado y los lectores. */
+.energia__control {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.energia__opcion:has(:checked) {
+  background: var(--color-accion);
+  color: var(--papel);
+}
+
+.energia__opcion:has(:focus-visible) {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.energia__numero {
+  font-size: var(--texto-l);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.energia__nombre {
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.energia__resumen {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-s);
+}
+
+/* Horas */
+.horas__texto {
+  font-size: var(--texto-l);
+}
+
+.horas__barra {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--color-hecho);
+  border-radius: var(--radio-total);
+  background: var(--papel);
+}
+
+.horas__barra::-webkit-progress-bar {
+  background: var(--papel);
+}
+
+.horas__barra::-webkit-progress-value {
+  background: var(--color-hecho);
+}
+
+.horas__barra::-moz-progress-bar {
+  background: var(--color-hecho);
+}
