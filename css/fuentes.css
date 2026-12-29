@@ -1,0 +1,14 @@
+/* Fuentes guardadas en el proyecto. Licencia SIL OFL, junto a cada archivo. */
+@font-face {
+  font-family: "Italiana";
+  src: url("../assets/fuentes/italiana/Italiana-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../assets/fuentes/nunito-sans/NunitoSans-Variable.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
