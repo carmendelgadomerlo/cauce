@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Componentes · Cauce</title>
+  <link rel="icon" href="assets/logo/png/favicon-32.png" type="image/png">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <style>
+    /* Solo coloca las tarjetas de esta página de muestra. */
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+      align-items: start;
+      gap: var(--espacio-m);
+      max-width: var(--ancho-contenido);
+      margin: 0 auto;
+      padding: var(--espacio-m);
+    }
+
+    .cabecera { grid-column: 1 / -1; }
+    .botones { display: flex; flex-wrap: wrap; gap: var(--espacio-m); }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="tarjeta cabecera">
+      <img src="assets/logo/cauce-logo.svg" alt="Cauce" width="200">
+      <h1>Componentes básicos</h1>
+      <p>Página de muestra con datos inventados.</p>
+    </header>
+
+    <section class="tarjeta" aria-labelledby="titulo-tareas">
+      <h2 id="titulo-tareas">Tarea con tick</h2>
+      <ul class="lista">
+        <li>
+          <label class="tarea">
+            <input class="tarea__casilla" type="checkbox">
+            <span class="tarea__texto">Repasar el tema 4
+              <span class="tarea__detalle">1 h 30 min <span class="tarea__estado" aria-hidden="true">✓ Hecho</span></span>
+            </span>
+          </label>
+        </li>
+        <li>
+          <label class="tarea">
+            <input class="tarea__casilla" type="checkbox" checked>
+            <span class="tarea__texto">Leer 20 páginas
+              <span class="tarea__detalle">30 min <span class="tarea__estado" aria-hidden="true">✓ Hecho</span></span>
+            </span>
+          </label>
+        </li>
+        <li>
+          <label class="tarea">
+            <input class="tarea__casilla" type="checkbox">
+            <span class="tarea__texto">Preparar la presentación del proyecto de fotografía del barrio
+              <span class="tarea__detalle">2 h <span class="tarea__estado" aria-hidden="true">✓ Hecho</span></span>
+            </span>
+          </label>
+        </li>
+      </ul>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-interruptores">
+      <h2 id="titulo-interruptores">Interruptor</h2>
+      <ul class="lista">
+        <li>
+          <label class="interruptor">
+            <span class="interruptor__nombre">Deporte</span>
+            <span class="interruptor__estado" aria-hidden="true"></span>
+            <input class="interruptor__control" type="checkbox" role="switch" checked>
+          </label>
+        </li>
+        <li>
+          <label class="interruptor">
+            <span class="interruptor__nombre">Libros</span>
+            <span class="interruptor__estado" aria-hidden="true"></span>
+            <input class="interruptor__control" type="checkbox" role="switch">
+          </label>
+        </li>
+      </ul>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-botones">
+      <h2 id="titulo-botones">Botón</h2>
+      <div class="botones">
+        <button class="boton" type="button">Principal</button>
+        <button class="boton boton--secundario" type="button">Secundario</button>
+        <button class="boton" type="button" disabled>Desactivado</button>
+      </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-aviso">
+      <h2 id="titulo-aviso">Aviso</h2>
+      <div class="aviso">
+        <svg class="aviso__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12h15M13 6l6 6-6 6"/>
+        </svg>
+        <p class="aviso__texto">He movido 2 h de estudio al jueves.</p>
+        <button class="boton" type="button">Deshacer</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
