@@ -28,6 +28,7 @@ cauce/
   css/          variables, base, componentes, pantallas
   js/
     app.js      arranque y navegación
+    dom.js      crear elementos con texto seguro, sin innerHTML
     plan/       lógica pura del reparto, sin DOM ni red
     datos/      una interfaz común: almacén local, Supabase y demo
     modulos/    un archivo por módulo
@@ -43,5 +44,6 @@ cauce/
 ## Comandos
 
 - **Ver los componentes**: en VS Code, clic derecho en `componentes.html` > «Open with Live Server». No hay compilación.
-- **Ver la app** (desde el paso 3): igual, con `index.html`.
+- **Ver la app**: igual, con `index.html`. No funciona con doble clic, porque usa módulos de JavaScript.
+- **Ver los estados de Hoy**: `index.html?estado=vacia`, `cargando` o `error`.
 - **Pruebas** (desde el paso 7): `node --test`
