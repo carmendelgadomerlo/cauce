@@ -7,7 +7,7 @@
 
 <p align="center"><em>Si el día se tuerce, tu plan vuelve a su cauce.</em></p>
 
-> **Estado:** en construcción. Ya se puede ver la pantalla Hoy con datos inventados. Todavía no guarda nada: al recargar, vuelve al principio. El enlace a la demo irá aquí cuando se publique.
+> **Estado:** en construcción. Ya se pueden ver las pantallas Hoy, Semana y Visión con datos inventados. Todavía no guarda nada: al recargar, vuelve al principio. El enlace a la demo irá aquí cuando se publique.
 
 ## Qué es
 
@@ -36,7 +36,7 @@ code .
 
 Después, clic derecho en `index.html` > «Open with Live Server». No funciona con doble clic, porque el navegador bloquea los módulos de JavaScript fuera de un servidor.
 
-Los estados de la pantalla se pueden ver añadiendo `?estado=vacia`, `?estado=cargando` o `?estado=error` a la dirección. Los componentes sueltos están en `componentes.html`.
+Los estados de cada pantalla se pueden ver poniendo `?estado=vacia`, `?estado=cargando` o `?estado=error` delante de la almohadilla. Por ejemplo: `index.html?estado=vacia#/semana`. Los componentes sueltos están en `componentes.html`.
 
 ## Plan de trabajo
 

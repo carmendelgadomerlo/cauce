@@ -39,11 +39,12 @@ cauce/
 
 - `js/plan/` no depende del navegador ni de la base de datos.
 - Las pantallas hablan solo con la interfaz de `js/datos/`.
+- Cada pantalla es una ruta (`#/semana`) de `js/app.js` y se monta con `montarPantalla` de `js/pantallas/comunes.js`, que ya resuelve los estados de carga y error.
 - Rutas siempre relativas: GitHub Pages publica la web en una subcarpeta.
 
 ## Comandos
 
 - **Ver los componentes**: en VS Code, clic derecho en `componentes.html` > «Open with Live Server». No hay compilación.
 - **Ver la app**: igual, con `index.html`. No funciona con doble clic, porque usa módulos de JavaScript.
-- **Ver los estados de Hoy**: `index.html?estado=vacia`, `cargando` o `error`.
+- **Ver los estados de una pantalla**: `index.html?estado=vacia#/semana`; también `cargando` o `error`.
 - **Pruebas** (desde el paso 7): `node --test`
