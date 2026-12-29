@@ -1,5 +1,6 @@
 import { crear, crearIcono } from "../dom.js";
 import { formatearDuracion, sumarMinutos } from "../plan/duracion.js";
+import { actualizarBarra, crearBarra, crearVacio, montarPantalla, textoHoras } from "./comunes.js";
 
 const NIVELES_ENERGIA = ["Muy baja", "Baja", "Media", "Alta", "Muy alta"];
 
@@ -10,69 +11,28 @@ const formatoFecha = new Intl.DateTimeFormat("es-ES", {
 });
 const formatoDiaSemana = new Intl.DateTimeFormat("es-ES", { weekday: "long" });
 
-/** Pinta la pantalla Hoy dentro de `contenedor` con los datos de `almacen`. */
-export async function mostrarHoy(contenedor, almacen) {
-  const titulo = crear("h1", { tabindex: "-1" }, "Hoy");
-  const contenido = crear("div", { class: "hoy__contenido" });
-  contenedor.replaceChildren(crearCabecera(titulo), contenido);
-
-  async function cargar() {
-    contenido.replaceChildren(crearCargando());
-    try {
-      const dia = await almacen.cargarDia();
-      contenido.replaceChildren(...crearDia(dia, titulo));
-    } catch {
-      contenido.replaceChildren(
-        crearError(() => {
-          // El botón desaparece: el foco pasa al título para no perderse.
-          titulo.focus();
-          cargar();
-        }),
-      );
-    }
-  }
-
-  await cargar();
-}
-
-function crearCabecera(titulo) {
-  return crear(
-    "header",
-    { class: "tarjeta hoy__cabecera" },
-    crear("img", { src: "assets/logo/cauce-logo.svg", alt: "Cauce", width: "140", height: "39" }),
-    titulo,
-    crear("p", { class: "hoy__fecha" }, formatoFecha.format(new Date())),
-    crear("p", {}, "Este es tu día, a tu ritmo."),
-  );
-}
-
-function crearCargando() {
-  return crear(
-    "div",
-    { class: "tarjeta hoy__ancho", role: "status" },
-    crear("p", {}, "Cargando tu día…"),
-  );
-}
-
-function crearError(alReintentar) {
-  const boton = crear("button", { class: "boton", type: "button" }, "Reintentar");
-  boton.addEventListener("click", alReintentar);
-  return crear(
-    "div",
-    { class: "tarjeta hoy__ancho", role: "alert" },
-    crear("h2", {}, "No he podido cargar tu día"),
-    crear("p", {}, "Comprueba la conexión y vuelve a intentarlo."),
-    boton,
-  );
+export function mostrarHoy(contenedor, almacen) {
+  return montarPantalla(contenedor, {
+    titulo: "Hoy",
+    lineas: [
+      crear("p", { class: "cabecera__dato" }, formatoFecha.format(new Date())),
+      crear("p", {}, "Este es tu día, a tu ritmo."),
+    ],
+    clase: "hoy",
+    cargando: "Cargando tu día…",
+    error: "No he podido cargar tu día",
+    pedir: () => almacen.cargarDia(),
+    pintar: crearDia,
+  });
 }
 
 function crearDia(dia, titulo) {
   const partes = [];
-  if (dia.aviso) partes.push(crearAviso(dia.aviso, titulo));
+  if (dia.aviso) partes.push(crearAviso(dia, titulo));
   partes.push(crearEnergia(dia));
 
   if (dia.tareas.length === 0) {
-    partes.push(crearVacio());
+    partes.push(crearVacio("Tu día está libre", "Cuando añadas tareas, aparecerán aquí."));
     return partes;
   }
 
@@ -81,19 +41,21 @@ function crearDia(dia, titulo) {
   return partes;
 }
 
-function crearAviso(aviso, titulo) {
+function crearAviso(datos, titulo) {
+  const { aviso } = datos;
   const duracion = formatearDuracion(aviso.minutos);
   const dia = formatoDiaSemana.format(aviso.fecha);
   const boton = crear("button", { class: "boton", type: "button" }, "Deshacer");
   const elemento = crear(
     "div",
-    { class: "aviso hoy__ancho" },
+    { class: "aviso ancho-completo" },
     crearIcono("M4 12h15M13 6l6 6-6 6", "aviso__icono"),
     crear("p", { class: "aviso__texto" }, `He movido ${duracion} de ${aviso.asunto} al ${dia}.`),
     boton,
   );
   // De momento solo cierra el aviso. La recolocación real llega en el paso 8.
   boton.addEventListener("click", () => {
+    datos.aviso = null;
     elemento.remove();
     titulo.focus();
   });
@@ -101,7 +63,7 @@ function crearAviso(aviso, titulo) {
 }
 
 function crearEnergia(dia) {
-  const resumen = crear("p", { class: "energia__resumen", "aria-live": "polite" });
+  const resumen = crear("p", { class: "texto-suave", "aria-live": "polite" });
   const actualizar = () => {
     resumen.textContent = dia.energia
       ? `Hoy: ${dia.energia}, ${NIVELES_ENERGIA[dia.energia - 1].toLowerCase()}.`
@@ -142,15 +104,13 @@ function crearEnergia(dia) {
 }
 
 function crearHoras(tareas) {
-  const texto = crear("p", { class: "horas__texto", "aria-live": "polite" });
-  const barra = crear("progress", { class: "horas__barra", "aria-labelledby": "titulo-horas" });
+  const texto = crear("p", { class: "texto-grande", "aria-live": "polite" });
+  const barra = crearBarra("Horas hechas hoy", 0, 0);
 
   const actualizar = () => {
     const { previstos, hechos } = sumarMinutos(tareas);
-    texto.textContent = `${formatearDuracion(hechos)} de ${formatearDuracion(previstos)}`;
-    // Si solo hay tareas sin duración, el máximo no puede ser 0.
-    barra.max = previstos || 1;
-    barra.value = hechos;
+    texto.textContent = textoHoras(hechos, previstos);
+    actualizarBarra(barra, hechos, previstos);
   };
 
   actualizar();
@@ -208,14 +168,5 @@ function crearTarea(tarea, alCambiar) {
       casilla,
       crear("span", { class: "tarea__texto" }, `${tarea.titulo} `, detalle),
     ),
-  );
-}
-
-function crearVacio() {
-  return crear(
-    "section",
-    { class: "tarjeta hoy__vacio", "aria-labelledby": "titulo-vacio" },
-    crear("h2", { id: "titulo-vacio" }, "Tu día está libre"),
-    crear("p", {}, "Cuando añadas tareas, aparecerán aquí."),
   );
 }

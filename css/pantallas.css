@@ -7,44 +7,53 @@
   padding: var(--espacio-m);
 }
 
-/* Hoy -------------------------------------------------------------------- */
-.hoy__cabecera > * + * {
+/* Cabecera --------------------------------------------------------------- */
+.cabecera > * + * {
   margin-top: var(--espacio-s);
 }
 
 /* Para que el recuadro de foco se ajuste al texto. */
-.hoy__cabecera h1 {
+.cabecera h1 {
   width: fit-content;
 }
 
-.hoy__cabecera img {
+.cabecera img {
   display: block;
 }
 
-.hoy__fecha {
+.cabecera__dato {
   color: var(--color-texto-suave);
   font-weight: 700;
 }
 
-.hoy__fecha::first-letter {
+.cabecera__dato::first-letter {
   text-transform: uppercase;
 }
 
-.hoy__contenido {
+/* Tantas columnas como quepan ------------------------------------------- */
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: start;
+  gap: var(--espacio-m);
+}
+
+.ancho-completo {
+  grid-column: 1 / -1;
+}
+
+/* Hoy -------------------------------------------------------------------- */
+.hoy {
   display: grid;
   gap: var(--espacio-m);
 }
 
 /* En ordenador: energía y horas a la izquierda, tareas a la derecha. */
 @media (min-width: 48rem) {
-  .hoy__contenido {
+  .hoy {
     grid-template-columns: 1fr 1fr;
     grid-template-rows: auto 1fr;
     align-items: start;
-  }
-
-  .hoy__ancho {
-    grid-column: 1 / -1;
   }
 
   .hoy__energia,
@@ -53,13 +62,13 @@
   }
 
   .hoy__tareas,
-  .hoy__vacio {
+  .hoy > .vacio {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
 
   /* Con aviso, todo baja una fila. */
-  .hoy__contenido:has(.aviso) {
+  .hoy:has(.aviso) {
     grid-template-rows: auto auto 1fr;
   }
 
@@ -120,35 +129,50 @@
   line-height: 1.2;
 }
 
-.energia__resumen {
+/* Visión ----------------------------------------------------------------- */
+.dibujo {
+  margin: 0;
+}
+
+.dibujo__hueco {
+  height: clamp(8rem, 30vw, 16rem);
+  border-radius: var(--radio-m);
+  background: var(--cielo);
+}
+
+.enlace-volver {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-tactil);
+}
+
+.datos {
+  margin-bottom: 0;
+}
+
+.datos > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--espacio-m);
+  padding: var(--espacio-s) 0;
+  border-top: 1px solid var(--lavanda);
+}
+
+.datos dt {
   color: var(--color-texto-suave);
-  font-size: var(--texto-s);
 }
 
-/* Horas */
-.horas__texto {
-  font-size: var(--texto-l);
+.datos dd {
+  margin: 0;
+  font-weight: 700;
 }
 
-.horas__barra {
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 0.75rem;
-  overflow: hidden;
-  border: 1px solid var(--color-hecho);
-  border-radius: var(--radio-total);
-  background: var(--papel);
+.datos dd::first-letter,
+.proxima .texto-suave::first-letter {
+  text-transform: uppercase;
 }
 
-.horas__barra::-webkit-progress-bar {
-  background: var(--papel);
-}
-
-.horas__barra::-webkit-progress-value {
-  background: var(--color-hecho);
-}
-
-.horas__barra::-moz-progress-bar {
-  background: var(--color-hecho);
+.proxima {
+  padding: var(--espacio-s) 0;
 }
