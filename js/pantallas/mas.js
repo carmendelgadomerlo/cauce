@@ -1,26 +1,23 @@
 import { crear } from "../dom.js";
+import { crearCabecera } from "./comunes.js";
 
-// Estas pantallas llegan en la parte B del paso 4.
-const PENDIENTES = ["Mis módulos", "Estadísticas", "Ajustes"];
+const ENLACES = [
+  { href: "#/modulos", nombre: "Mis módulos", detalle: "Elige qué quieres organizar." },
+  { href: "#/estadisticas", nombre: "Estadísticas", detalle: "Tus horas por semana, mes y año." },
+  { href: "#/ajustes", nombre: "Ajustes", detalle: "Horas máximas, calendario y tus datos." },
+];
 
 export function mostrarMas(contenedor) {
+  const filas = ENLACES.map(({ href, nombre, detalle }) =>
+    crear(
+      "li",
+      { class: "fila" },
+      crear("a", { class: "fila__enlace", href }, nombre),
+      crear("p", { class: "texto-suave" }, detalle),
+    ),
+  );
   contenedor.replaceChildren(
-    crear(
-      "header",
-      { class: "tarjeta cabecera" },
-      crear("img", { src: "assets/logo/cauce-logo.svg", alt: "Cauce", width: "140", height: "39" }),
-      crear("h1", { tabindex: "-1" }, "Más"),
-    ),
-    crear(
-      "section",
-      { class: "tarjeta" },
-      crear(
-        "ul",
-        { class: "lista" },
-        ...PENDIENTES.map((nombre) =>
-          crear("li", { class: "proxima" }, crear("p", {}, nombre), crear("p", { class: "texto-suave" }, "Próximamente")),
-        ),
-      ),
-    ),
+    crearCabecera(crear("h1", { tabindex: "-1" }, "Más"), []),
+    crear("section", { class: "tarjeta" }, crear("ul", { class: "lista" }, ...filas)),
   );
 }
