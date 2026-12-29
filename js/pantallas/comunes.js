@@ -35,7 +35,7 @@ export async function montarPantalla(contenedor, { titulo, lineas = [], clase, c
   await cargar();
 }
 
-function crearCabecera(h1, lineas) {
+export function crearCabecera(h1, lineas) {
   return crear(
     "header",
     { class: "tarjeta cabecera" },
@@ -61,6 +61,11 @@ function crearError(texto, alReintentar) {
   );
 }
 
+/** Línea con el enlace a la pantalla anterior. */
+export function crearVolver(href, nombre) {
+  return crear("p", {}, crear("a", { class: "enlace-suelto", href }, `← Volver a ${nombre}`));
+}
+
 /** Tarjeta para cuando todavía no hay nada que mostrar. */
 export function crearVacio(titulo, texto) {
   return crear("section", { class: "tarjeta vacio" }, crear("h2", {}, titulo), crear("p", {}, texto));
@@ -83,12 +88,12 @@ export function textoHoras(hechos, minutos) {
   return `${formatearDuracion(hechos)} de ${formatearDuracion(minutos)}`;
 }
 
-/** Fila con el nombre de un objetivo, sus horas y su barra. Con `id`, enlaza a su plan. */
-export function crearFilaObjetivo({ id, titulo, hechos, minutos, detalle }) {
+/** Fila con nombre, horas y barra. Con `id`, enlaza al plan de ese objetivo. */
+export function crearFila({ id, titulo, hechos, minutos, detalle }) {
   const nombre = id
-    ? crear("a", { class: "objetivo__enlace", href: `#/vision/${id}` }, titulo)
-    : crear("span", {}, titulo);
-  const fila = crear("li", { class: "objetivo" }, nombre);
+    ? crear("a", { class: "fila__enlace", href: `#/vision/${id}` }, titulo)
+    : crear("p", { class: "fila__nombre" }, titulo);
+  const fila = crear("li", { class: "fila" }, nombre);
   if (detalle) fila.append(crear("p", { class: "texto-suave" }, detalle));
   fila.append(
     crear("p", { class: "texto-suave" }, textoHoras(hechos, minutos)),

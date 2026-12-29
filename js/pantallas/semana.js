@@ -1,6 +1,6 @@
 import { crear } from "../dom.js";
 import { limitesSemana } from "../plan/semana.js";
-import { crearBarra, crearFilaObjetivo, crearVacio, montarPantalla, textoHoras } from "./comunes.js";
+import { crearBarra, crearFila, crearVacio, montarPantalla, textoHoras } from "./comunes.js";
 
 const formatoDia = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" });
 
@@ -41,7 +41,7 @@ function crearSemana({ objetivos, sinObjetivo }) {
       "section",
       { class: "tarjeta" },
       crear("h2", {}, "Por objetivo"),
-      crear("ul", { class: "lista" }, ...filas.map(crearFilaObjetivo)),
+      crear("ul", { class: "lista" }, ...filas.map(crearFila)),
     ),
   ];
 }

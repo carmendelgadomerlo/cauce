@@ -1,6 +1,6 @@
 import { crear } from "../dom.js";
 import { formatearDuracion } from "../plan/duracion.js";
-import { crearBarra, crearFilaObjetivo, crearVacio, montarPantalla, textoHoras } from "./comunes.js";
+import { crearBarra, crearFila, crearVacio, crearVolver, montarPantalla, textoHoras } from "./comunes.js";
 
 const PERIODOS = [
   { id: "mensual", nombre: "Este mes", vacio: "Sin objetivos mensuales." },
@@ -40,7 +40,7 @@ function crearPeriodo({ id, nombre, vacio }, objetivos) {
   const filas = objetivos
     .filter((objetivo) => objetivo.periodo === id)
     .map((objetivo) =>
-      crearFilaObjetivo({ ...objetivo, detalle: `Hasta el ${formatoFecha.format(objetivo.fechaLimite)}` }),
+      crearFila({ ...objetivo, detalle: `Hasta el ${formatoFecha.format(objetivo.fechaLimite)}` }),
     );
   return crear(
     "section",
@@ -54,7 +54,7 @@ function crearPeriodo({ id, nombre, vacio }, objetivos) {
 export function mostrarObjetivo(contenedor, almacen, id) {
   return montarPantalla(contenedor, {
     titulo: "Plan del objetivo",
-    lineas: [crear("p", {}, crear("a", { class: "enlace-volver", href: "#/vision" }, "← Volver a Visión"))],
+    lineas: [crearVolver("#/vision", "Visión")],
     clase: "columnas",
     cargando: "Cargando el plan…",
     error: "No he podido cargar el plan",

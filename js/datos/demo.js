@@ -72,6 +72,56 @@ function crearObjetivos() {
   ];
 }
 
+function crearEstadisticas() {
+  const semana = [
+    [150, 120],
+    [120, 120],
+    [180, 90],
+    [60, 60],
+    [90, 30],
+    [150, 150],
+    [255, 105],
+  ].map(([minutos, hechos], indice) => ({ fecha: dentroDe(indice - 6), minutos, hechos }));
+
+  const sumar = (campo) => semana.reduce((suma, dia) => suma + dia[campo], 0);
+  const mes = [
+    [960, 720],
+    [900, 540],
+    [1020, 810],
+    [sumar("minutos"), sumar("hechos")],
+  ].map(([minutos, hechos], indice) => ({ fecha: dentroDe(indice * 7 - 27), minutos, hechos }));
+
+  const hoy = new Date();
+  const anio = [
+    [2400, 1500],
+    [2700, 1980],
+    [3000, 2340],
+    [3300, 2100],
+    [3600, 2880],
+    [3300, 2640],
+    [2400, 1620],
+    [1800, 1260],
+    [3600, 2700],
+    [3900, 3120],
+    [3900, 2880],
+    [3840, 2760],
+  ].map(([minutos, hechos], indice) => ({
+    fecha: new Date(hoy.getFullYear(), hoy.getMonth() - 11 + indice, 1),
+    minutos,
+    hechos,
+  }));
+
+  return { semana, mes, anio };
+}
+
+// La persona de la demo no usa todos los módulos.
+function crearPreferencias() {
+  return {
+    maximoDiario: 300,
+    modulos: new Set(["vision", "energia", "deporte", "agua", "skincare", "proyectos", "libros", "estadisticas"]),
+  };
+}
+
 /**
  * Crea el almacén. `estado` sirve para ver cada estado de las pantallas:
  * "vacia", "cargando" o "error". Con cualquier otro valor devuelve los datos completos.
@@ -81,6 +131,8 @@ export function crearAlmacenDemo(estado) {
   // Se crean una sola vez: lo que se marca dura mientras no se recargue la página.
   const dia = vacia ? { aviso: null, energia: null, tareas: [] } : crearDia();
   const objetivos = vacia ? [] : crearObjetivos();
+  const estadisticas = vacia ? null : crearEstadisticas();
+  const preferencias = vacia ? { maximoDiario: 240, modulos: new Set() } : crearPreferencias();
   const yaHanFallado = new Set();
 
   async function responder(consulta, datos) {
@@ -98,6 +150,8 @@ export function crearAlmacenDemo(estado) {
     cargarObjetivos: () => responder("objetivos", objetivos),
     cargarObjetivo: (id) =>
       responder("objetivo", objetivos.find((objetivo) => objetivo.id === id) ?? null),
+    cargarEstadisticas: () => responder("estadisticas", estadisticas),
+    cargarPreferencias: () => responder("preferencias", preferencias),
     cargarSemana: () =>
       responder("semana", {
         objetivos: objetivos.map(({ id, titulo, semana }) => ({ id, titulo, ...semana })),

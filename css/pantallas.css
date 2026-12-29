@@ -38,6 +38,11 @@
   gap: var(--espacio-m);
 }
 
+.pila {
+  display: grid;
+  gap: var(--espacio-m);
+}
+
 .ancho-completo {
   grid-column: 1 / -1;
 }
@@ -98,7 +103,8 @@
 }
 
 /* El control nativo sigue ahí, invisible, para el teclado y los lectores. */
-.energia__control {
+.energia__control,
+.segmento__control {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -108,12 +114,14 @@
   cursor: inherit;
 }
 
-.energia__opcion:has(:checked) {
+.energia__opcion:has(:checked),
+.segmento:has(:checked) {
   background: var(--color-accion);
   color: var(--papel);
 }
 
-.energia__opcion:has(:focus-visible) {
+.energia__opcion:has(:focus-visible),
+.segmento:has(:focus-visible) {
   outline: 3px solid var(--color-foco);
   outline-offset: 2px;
 }
@@ -140,7 +148,7 @@
   background: var(--cielo);
 }
 
-.enlace-volver {
+.enlace-suelto {
   display: inline-flex;
   align-items: center;
   min-height: var(--alto-tactil);
@@ -175,4 +183,47 @@
 
 .proxima {
   padding: var(--espacio-s) 0;
+}
+
+/* Estadísticas ----------------------------------------------------------- */
+.segmentos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espacio-s);
+}
+
+.segmentos > * + * {
+  margin-top: 0;
+}
+
+.segmento {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alto-tactil);
+  border: 2px solid var(--color-accion);
+  border-radius: var(--radio-total);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fila__nombre::first-letter {
+  text-transform: uppercase;
+}
+
+/* Entrada ---------------------------------------------------------------- */
+.entrada {
+  display: grid;
+  justify-self: center;
+  width: 100%;
+  max-width: 26rem;
+  margin-top: clamp(0rem, 8vh, 6rem);
+  text-align: center;
+}
+
+.entrada img {
+  display: block;
+  height: auto;
+  margin: 0 auto;
 }

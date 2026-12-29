@@ -2,6 +2,9 @@
 
 /* Botón ------------------------------------------------------------------ */
 .boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: var(--alto-tactil);
   padding: var(--espacio-s) var(--espacio-l);
   border: 2px solid var(--color-accion);
@@ -9,6 +12,7 @@
   background: var(--color-accion);
   color: var(--papel);
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color var(--transicion), border-color var(--transicion),
     color var(--transicion);
@@ -26,6 +30,10 @@
 
 .boton--secundario:hover {
   color: var(--papel);
+}
+
+.boton--ancho {
+  width: 100%;
 }
 
 .boton:disabled {
@@ -116,6 +124,12 @@
   flex: 1;
 }
 
+.interruptor__detalle {
+  display: block;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-s);
+}
+
 .interruptor__estado {
   color: var(--color-texto-suave);
   font-size: var(--texto-s);
@@ -127,6 +141,14 @@
 
 .interruptor:has(:checked) .interruptor__estado::before {
   content: "Activado";
+}
+
+.interruptor:has(:disabled) {
+  cursor: default;
+}
+
+.interruptor:has(:disabled) .interruptor__estado::before {
+  content: "Siempre activo";
 }
 
 .interruptor__control {
@@ -196,6 +218,17 @@
   color: var(--ciruela);
 }
 
+/* Campo de formulario ---------------------------------------------------- */
+.campo {
+  width: 100%;
+  min-height: var(--alto-tactil);
+  padding: var(--espacio-s) var(--espacio-m);
+  border: 2px solid var(--color-accion);
+  border-radius: var(--radio-m);
+  background: var(--papel);
+  color: var(--color-texto);
+}
+
 /* Textos ----------------------------------------------------------------- */
 .texto-suave {
   color: var(--color-texto-suave);
@@ -230,22 +263,22 @@
   background: var(--color-hecho);
 }
 
-/* Fila de objetivo ------------------------------------------------------- */
-.objetivo {
+/* Fila con enlace o barra ------------------------------------------------- */
+.fila {
   position: relative;
   padding: var(--espacio-m) 0;
 }
 
-.objetivo .barra {
+.fila .barra {
   margin-top: var(--espacio-s);
 }
 
-.objetivo__enlace {
+.fila__enlace {
   font-weight: 700;
 }
 
 /* El enlace ocupa toda la fila, para pulsarlo con comodidad. */
-.objetivo__enlace::after {
+.fila__enlace::after {
   content: "";
   position: absolute;
   inset: 0;
