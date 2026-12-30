@@ -3,6 +3,7 @@ import { buscarModulo } from "../modulos/catalogo.js";
 import { formatearDuracion, sumarMinutos } from "../plan/duracion.js";
 import { deClave } from "../plan/fechas.js";
 import { crearAgua } from "./agua.js";
+import { crearTarjetaCitas } from "./calendario.js";
 import { actualizarBarra, crearBarra, montarPantalla, textoHoras } from "./comunes.js";
 import { abrirEditor } from "./editor.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
@@ -37,6 +38,9 @@ function crearDia(almacen, dia, { titulo, recargar }) {
   if (dia.proyectos.length) lateral.push(crearProyectos(dia.proyectos));
 
   const partes = [];
+  if (dia.citas.length) {
+    partes.push(crearTarjetaCitas("Citas de hoy", dia.citas, { clase: "tarjeta ancho-completo", fecha: dia.fecha }));
+  }
   if (dia.aviso) partes.push(crearAviso(almacen, dia.aviso, titulo));
   if (lateral.length) partes.push(crear("div", { class: "pila" }, ...lateral));
   const principal = crear("div", { class: "pila" }, crearTareas(almacen, dia, horas.actualizar, recargar));

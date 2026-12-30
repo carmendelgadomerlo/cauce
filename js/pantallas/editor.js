@@ -154,6 +154,9 @@ function crearEntrada(campo, valor) {
   } else if (campo.tipo === "fecha") {
     entrada.type = "date";
     entrada.value = valor ?? (campo.sinInicial ? "" : aClave(new Date()));
+  } else if (campo.tipo === "hora") {
+    entrada.type = "time";
+    entrada.value = valor ?? "";
   } else {
     entrada.type = "number";
     entrada.min = 0;

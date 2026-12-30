@@ -236,6 +236,87 @@
   margin: 0 auto;
 }
 
+/* Calendario ------------------------------------------------------------- */
+/* Menos margen a los lados, para que cada día mida 44 px también en el móvil. */
+.calendario {
+  padding-inline: var(--espacio-s);
+}
+
+.calendario > .boton {
+  margin-inline: var(--espacio-s);
+}
+
+.calendario__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendario__mes::first-letter,
+.calendario__titulo::first-letter {
+  text-transform: uppercase;
+}
+
+.calendario__tabla {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.calendario__tabla th {
+  padding: var(--espacio-xs) 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-s);
+}
+
+.calendario__tabla td {
+  padding: 0;
+}
+
+.calendario__dia {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--alto-tactil);
+  padding: 0 0 var(--espacio-xs);
+  border: 2px solid transparent;
+  border-radius: var(--radio-m);
+  background: transparent;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.calendario__dia:hover {
+  border-color: var(--color-accion);
+}
+
+.calendario__dia[aria-current] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.calendario__dia[aria-pressed="true"] {
+  background: var(--color-accion);
+  color: var(--papel);
+}
+
+.calendario__dia:focus-visible {
+  outline-offset: -1px;
+}
+
+.calendario__marca {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 50%;
+  border: 0.1875rem solid currentColor;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.calendario__titulo {
+  width: fit-content;
+}
+
 /* Skincare --------------------------------------------------------------- */
 .rutina__cabecera {
   display: flex;

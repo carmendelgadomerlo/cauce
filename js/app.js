@@ -3,6 +3,7 @@ import { crearDatosDemo, crearPersistenciaMemoria } from "./datos/demo.js";
 import { crearPersistenciaLocal } from "./datos/local.js";
 import { simularEstado } from "./datos/pruebas.js";
 import { mostrarAjustes } from "./pantallas/ajustes.js";
+import { mostrarCalendario } from "./pantallas/calendario.js";
 import { mostrarConfigurar } from "./pantallas/configurar.js";
 import { mostrarEntrada } from "./pantallas/entrada.js";
 import { mostrarEstadisticas } from "./pantallas/estadisticas.js";
@@ -86,6 +87,7 @@ const RUTAS = {
   mas: { nombre: "Más", mostrar: mostrarMas },
   modulos: { nombre: "Mis módulos", mostrar: mostrarModulos, menu: "mas" },
   configurar: { nombre: "Configurar", mostrar: mostrarConfigurar, menu: "mas" },
+  calendario: { nombre: "Calendario", mostrar: mostrarCalendario, menu: "mas" },
   estadisticas: { nombre: "Estadísticas", mostrar: mostrarEstadisticas, menu: "mas" },
   ajustes: { nombre: "Ajustes", mostrar: mostrarAjustes, menu: "mas" },
   entrada: {

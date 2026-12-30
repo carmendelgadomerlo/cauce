@@ -1,5 +1,6 @@
 import { crear } from "../dom.js";
 import { aClave, deClave, limitesSemana } from "../plan/fechas.js";
+import { crearTarjetaCitas } from "./calendario.js";
 import { crearBarra, crearFila, crearVacio, montarPantalla, textoHoras } from "./comunes.js";
 
 const formatoDia = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" });
@@ -19,7 +20,12 @@ export function mostrarSemana(contenedor, almacen) {
   });
 }
 
-function crearSemana({ objetivos, sinObjetivo }) {
+function crearSemana({ citas, ...horas }) {
+  const proximas = citas.length ? [crearTarjetaCitas("Próximas citas", citas, { conDia: true })] : [];
+  return [...crearHoras(horas), ...proximas];
+}
+
+function crearHoras({ objetivos, sinObjetivo }) {
   const filas = objetivos.filter((objetivo) => objetivo.minutos > 0);
   if (sinObjetivo.minutos > 0) filas.push({ titulo: "Sin objetivo", ...sinObjetivo });
 

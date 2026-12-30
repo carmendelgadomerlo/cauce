@@ -3,8 +3,9 @@ import { crearCabecera } from "./comunes.js";
 
 const ENLACES = [
   { href: "#/modulos", nombre: "Mis módulos", detalle: "Elige qué quieres organizar y configúralo." },
+  { href: "#/calendario", nombre: "Calendario", detalle: "Tus citas, mes a mes.", modulo: "calendario" },
   { href: "#/estadisticas", nombre: "Estadísticas", detalle: "Tus horas por semana, mes y año.", modulo: "estadisticas" },
-  { href: "#/ajustes", nombre: "Ajustes", detalle: "Horas máximas, calendario y tus datos." },
+  { href: "#/ajustes", nombre: "Ajustes", detalle: "Horas máximas y tus datos." },
 ];
 
 export async function mostrarMas(contenedor, almacen) {
