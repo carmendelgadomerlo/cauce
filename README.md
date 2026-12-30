@@ -9,7 +9,7 @@
 
 <p align="center"><strong><a href="https://carmendelgadomerlo.github.io/cauce/">Ver la demo</a></strong> · con datos inventados</p>
 
-> **Estado:** en construcción. Ya se pueden ver todas las pantallas con datos inventados. Todavía no guarda nada: al recargar, vuelve al principio. Tampoco se puede crear una cuenta.
+> **Estado:** en construcción. Ya se puede usar con datos propios, que se guardan solo en el navegador, o ver la demo con datos inventados. Todavía no reparte las horas ni se puede crear una cuenta.
 
 ## Qué es
 
@@ -39,6 +39,18 @@ code .
 Después, clic derecho en `index.html` > «Open with Live Server». No funciona con doble clic, porque el navegador bloquea los módulos de JavaScript fuera de un servidor.
 
 Los estados de cada pantalla se pueden ver poniendo `?estado=vacia`, `?estado=cargando` o `?estado=error` delante de la almohadilla. Por ejemplo: `index.html?estado=vacia#/semana`. Los componentes sueltos están en `componentes.html`.
+
+## Pruebas
+
+Con Node.js instalado, sin dependencias:
+
+```powershell
+node --test
+```
+
+## Dónde se guardan los datos
+
+En el almacenamiento local del navegador, sin cifrar. No salen del dispositivo, pero se pierden si se borran los datos del navegador. En Ajustes se puede descargar una copia. La demo vive en memoria y no los toca nunca.
 
 ## Plan de trabajo
 

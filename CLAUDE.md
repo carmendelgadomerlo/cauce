@@ -40,13 +40,15 @@ cauce/
 - `js/plan/` no depende del navegador ni de la base de datos.
 - Las pantallas hablan solo con la interfaz de `js/datos/`.
 - Cada pantalla es una ruta (`#/semana`) de `js/app.js` y se monta con `montarPantalla` de `js/pantallas/comunes.js`, que ya resuelve los estados de carga y error.
-- La lista de módulos está solo en `js/modulos/catalogo.js`.
+- La lista de módulos está solo en `js/modulos/catalogo.js`. Los campos y la validación de cada lista, en `js/modulos/colecciones.js`: de ahí salen sus formularios.
+- `js/datos/almacen.js` es la interfaz; `local.js` guarda en el navegador y `demo.js`, en memoria. La demo y los datos propios no se mezclan nunca.
+- Los días se guardan como texto `2026-12-30` y se calculan con `js/plan/fechas.js`.
 - Rutas siempre relativas: GitHub Pages publica la web en una subcarpeta.
 
 ## Comandos
 
 - **Ver los componentes**: en VS Code, clic derecho en `componentes.html` > «Open with Live Server». No hay compilación.
 - **Ver la app**: igual, con `index.html`. No funciona con doble clic, porque usa módulos de JavaScript.
-- **Ver los estados de una pantalla**: `index.html?estado=vacia#/semana`; también `cargando` o `error`.
+- **Ver los estados de una pantalla**: `index.html?estado=vacia#/semana`; también `cargando` o `error`. Usa la demo y no toca los datos propios.
 - **Web publicada**: https://carmendelgadomerlo.github.io/cauce/. GitHub Pages publica la raíz de `main`, así que cada push actualiza la web.
-- **Pruebas** (desde el paso 7): `node --test`
+- **Pruebas**: `node --test`. Pásalas antes de cada commit que toque `js/plan/`, `js/datos/` o `js/modulos/`.
