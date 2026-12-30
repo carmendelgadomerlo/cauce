@@ -95,7 +95,7 @@ Estilo inspirado en Monet: un cuadro de fondo distinto cada mes y tarjetas color
 7. **Mis módulos:** todos, con interruptor. Los activos llevan un botón «Configurar».
 8. **Configurar un módulo:** una pantalla propia por módulo para añadir, editar, ordenar y borrar.
 9. **Estadísticas:** semana, mes y año.
-10. **Ajustes:** horas máximas, calendario, descargar datos y borrar cuenta.
+10. **Ajustes:** horas máximas, calendario, descargar datos, restaurar una copia y borrar cuenta.
 
 Hoy se construye con lo que el usuario ha configurado y muestra solo los módulos activos. Las tareas y los objetivos se pueden añadir, editar y borrar. Borrar pide siempre confirmación.
 
@@ -156,7 +156,7 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
   - El usuario elige su objetivo de vasos. **La app no recomienda cantidades** ni propone un número inicial.
   - En Hoy hay una gota por vaso. Al tocarla se llena y muestra un tick; al volver a tocarla se deshace. Lleva el texto «3 de 6 vasos».
   - Una planta en SVG pasa de tener sed a estar frondosa según los vasos. Nunca aparece muerta ni con mensajes de culpa. Al llegar al objetivo, la app no anima a beber más.
-  - Cada día empieza de cero. La animación respeta `prefers-reduced-motion`.
+  - Cada día empieza de cero. En Estadísticas no cuentan los días en que no se abrió la app, porque no se sabe qué pasó. La animación respeta `prefers-reduced-motion`.
 - **Suplementos:**
   - De cada uno: nombre, momento del día, días de la semana y una nota libre.
   - Un tick independiente por suplemento, con la hora en que se marcó, para no tomarlo dos veces por error. Esa hora es un registro, no una planificación.
@@ -228,14 +228,14 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 
 **Datos propios y módulos del día a día, guardando en el navegador**
 
-6. **Bloque A. Datos propios**
+6. ✅ **Bloque A. Datos propios**
    1. Quitar el recuadro de los títulos.
    2. Almacén en el navegador, con pruebas, y separación entre «Ver demo» y «Empezar con mis datos».
    3. Añadir, editar y borrar tareas y objetivos.
    4. Botón «Configurar» y pantallas de deporte, proyectos y libros.
    5. Hoy, Semana y Estadísticas con los datos configurados y solo los módulos activos.
    6. Descargar una copia de los datos en JSON desde Ajustes.
-7. **Bloque B. Agua:** configuración, gotas, planta y cumplimiento parcial en Estadísticas, con pruebas.
+7. ✅ **Bloque B. Agua:** configuración, gotas, planta y cumplimiento parcial en Estadísticas, con pruebas. Incluye restaurar una copia desde Ajustes.
 8. **Bloque C. Suplementos:** módulo separado, configuración, ticks con hora y Estadísticas.
 9. **Bloque D. Skincare:** pasos, días, «Marcar todo» y Estadísticas.
 10. **Bloque E. Calendario:** vista de mes, citas a mano, y citas en Hoy y en Semana.

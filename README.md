@@ -50,7 +50,7 @@ node --test
 
 ## Dónde se guardan los datos
 
-En el almacenamiento local del navegador, sin cifrar. No salen del dispositivo, pero se pierden si se borran los datos del navegador. En Ajustes se puede descargar una copia. La demo vive en memoria y no los toca nunca.
+En el almacenamiento local del navegador, sin cifrar. No salen del dispositivo, pero se pierden si se borran los datos del navegador. En Ajustes se puede descargar una copia y restaurarla. La demo vive en memoria y no los toca nunca.
 
 ## Imágenes
 

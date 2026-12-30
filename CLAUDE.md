@@ -42,6 +42,7 @@ cauce/
 - Cada pantalla es una ruta (`#/semana`) de `js/app.js` y se monta con `montarPantalla` de `js/pantallas/comunes.js`, que ya resuelve los estados de carga y error.
 - La lista de módulos está solo en `js/modulos/catalogo.js`. Los campos y la validación de cada lista, en `js/modulos/colecciones.js`: de ahí salen sus formularios.
 - `js/datos/almacen.js` es la interfaz; `local.js` guarda en el navegador y `demo.js`, en memoria. La demo y los datos propios no se mezclan nunca.
+- `js/datos/copia.js` comprueba las copias que se restauran. Si cambias la forma de los datos, actualízalo junto con `crearDatosVacios`.
 - El cuadro del mes lo pone `crearCabecera`, con `js/pantallas/cuadros.js`. Si cambias un cuadro, actualiza `assets/cuadros/CREDITOS.md`.
 - Los días se guardan como texto `2026-12-30` y se calculan con `js/plan/fechas.js`.
 - Rutas siempre relativas: GitHub Pages publica la web en una subcarpeta.
