@@ -1,4 +1,5 @@
 import { crear, crearBoton } from "../dom.js";
+import { crearCuadroEntrada } from "./cuadros.js";
 import { ocultarMensajes } from "./mensajes.js";
 
 /** `hayDatos`: ya existen datos propios en este navegador. */
@@ -25,6 +26,7 @@ export function mostrarEntrada(contenedor, { hayDatos, empezar, verDemo }) {
   };
 
   contenedor.replaceChildren(
+    crearCuadroEntrada(),
     crear(
       "section",
       { class: "tarjeta entrada" },

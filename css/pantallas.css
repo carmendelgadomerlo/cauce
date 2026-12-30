@@ -9,11 +9,32 @@
 
 /* Cabecera --------------------------------------------------------------- */
 .cabecera {
-  padding-block: var(--espacio-m);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(12rem, 24vw, 17rem);
+  padding: var(--espacio-m);
+  overflow: hidden;
+  border-radius: var(--radio-l);
+  background: var(--cielo); /* mientras carga el cuadro */
+  box-shadow: var(--sombra);
 }
 
-.cabecera > * + * {
-  margin-top: var(--espacio-s);
+.cabecera__cuadro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cabecera__texto {
+  position: relative; /* por encima del cuadro */
+  padding: var(--espacio-s) var(--espacio-m);
+}
+
+.cabecera__texto > * + * {
+  margin-top: var(--espacio-xs);
 }
 
 /* Para que el recuadro de foco se ajuste al texto. */
@@ -198,6 +219,15 @@
   max-width: 26rem;
   margin-top: clamp(0rem, 8vh, 6rem);
   text-align: center;
+}
+
+.entrada__cuadro {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .entrada img {

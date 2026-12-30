@@ -2,6 +2,7 @@
 import { crear } from "../dom.js";
 import { formatearDuracion } from "../plan/duracion.js";
 import { deClave } from "../plan/fechas.js";
+import { crearCuadroCabecera } from "./cuadros.js";
 
 const formatoFecha = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" });
 
@@ -48,12 +49,13 @@ export async function montarPantalla(contenedor, { titulo, lineas = [], clase, c
   await cargar();
 }
 
+/** El cuadro del mes, con el título en una tarjeta encima. */
 export function crearCabecera(h1, lineas) {
   return crear(
     "header",
-    { class: "tarjeta cabecera" },
-    h1,
-    ...lineas,
+    { class: "cabecera" },
+    crearCuadroCabecera(),
+    crear("div", { class: "tarjeta cabecera__texto" }, h1, ...lineas),
   );
 }
 
