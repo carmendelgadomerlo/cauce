@@ -22,7 +22,7 @@ const VISTAS = [
 // Cada tipo tiene su forma, para no depender del color.
 const MARCAS = [
   { id: "cita", nombre: "Cita" },
-  { id: "renovacion", nombre: "Renovación" },
+  { id: "renovacion", nombre: "Recordatorio" },
   { id: "trabajo", nombre: "Trabajo programado" },
 ];
 const TIPOS_RENOVACION = { vence: "Vence", abre: "Se abre el plazo", cierra: "Se cierra el plazo" };
@@ -158,7 +158,7 @@ function crearCalendario(almacen, { conCitas, citas, renovaciones, programado },
 function describir({ cita, renovacion, trabajo }) {
   const partes = [];
   if (cita) partes.push(`${cita} ${cita === 1 ? "cita" : "citas"}`);
-  if (renovacion) partes.push(`${renovacion} ${renovacion === 1 ? "renovación" : "renovaciones"}`);
+  if (renovacion) partes.push(`${renovacion} ${renovacion === 1 ? "recordatorio" : "recordatorios"}`);
   if (trabajo) partes.push("trabajo programado");
   return partes.join(", ") || "nada previsto";
 }
@@ -191,21 +191,22 @@ function crearDia(almacen, dia, { citas, renovaciones, programado }, conCitas, r
       ),
     ),
     ...crearGrupo(
-      "Renovaciones",
+      "Recordatorios",
       renovaciones.map(({ nombre, tipo }) =>
-        crear("li", { class: "fila" }, crear("a", { class: "fila__enlace", href: "#/renovaciones" }, nombre), crear("p", { class: "texto-suave" }, TIPOS_RENOVACION[tipo])),
+        crear("li", { class: "fila" }, crear("a", { class: "fila__enlace", href: "#/recordatorios" }, nombre), crear("p", { class: "texto-suave" }, TIPOS_RENOVACION[tipo])),
       ),
     ),
     ...crearGrupo(
       "Programado",
-      programado.map(({ titulo, minutos, hecha }) =>
-        crear(
+      programado.map(({ titulo, minutos, hecha }) => {
+        const duracion = minutos ? formatearDuracion(minutos) : "Sin tiempo";
+        return crear(
           "li",
           { class: "elemento" },
           crear("p", { class: "elemento__texto" }, titulo),
-          crear("p", { class: hecha ? "marcado--hecho" : "texto-suave" }, hecha ? `✓ ${formatearDuracion(minutos)}` : formatearDuracion(minutos)),
-        ),
-      ),
+          crear("p", { class: hecha ? "marcado--hecho" : "texto-suave" }, hecha ? `✓ ${minutos ? duracion : "Hecho"}` : duracion),
+        );
+      }),
     ),
     conCitas ? anadir : crear("p", { class: "texto-suave" }, "Para añadir citas, activa «Calendario» en Mis módulos."),
   ];

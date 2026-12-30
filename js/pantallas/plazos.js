@@ -1,4 +1,4 @@
-// Textos de las renovaciones: cuánto queda y en qué estado está cada una.
+// Textos de los recordatorios: cuánto queda y en qué estado está cada uno.
 import { crear } from "../dom.js";
 import { diaClave, diasHasta, estadoDe } from "../plan/renovaciones.js";
 import { deClave } from "../plan/fechas.js";
@@ -12,7 +12,8 @@ export const ESTADOS = {
   hoy: "Hoy",
   abierto: "Plazo abierto",
   pasada: "Fecha pasada",
-  hecha: "Hecha",
+  "sin-fecha": "Sin fecha",
+  hecha: "Hecho",
 };
 
 /** «12 de enero» o, si es de otro año, «12 de enero de 2028». */
@@ -35,6 +36,7 @@ function textoFalta(clave, hoy) {
 /** «Vence el 12 de enero», «Abre el 18 de enero» o «Cierra el 1 de febrero». */
 export function textoRenovacion(renovacion, hoy) {
   const { fecha, fin } = renovacion;
+  if (!fecha) return "pendiente de poner fecha";
   const dia = diaClave(renovacion, hoy);
   const pasada = dia < hoy;
   const verbo = !fin ? (pasada ? "Venció" : "Vence") : dia === fin ? (pasada ? "Cerró" : "Cierra") : "Abre";
@@ -44,6 +46,7 @@ export function textoRenovacion(renovacion, hoy) {
 /** Cuánto queda, en una etiqueta. El color solo refuerza lo que ya dice el texto. */
 export function crearInsignia(renovacion, hoy) {
   const estado = estadoDe(renovacion, hoy);
+  if (estado === "sin-fecha") return "";
   const cerca = ["cerca", "hoy", "abierto", "pasada"].includes(estado);
   return crear("span", { class: cerca ? "insignia insignia--cerca" : "insignia" }, textoFalta(diaClave(renovacion, hoy), hoy));
 }

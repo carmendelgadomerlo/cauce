@@ -1,4 +1,4 @@
-// Añadir una renovación, desde Inicio o desde su apartado.
+// Añadir un recordatorio, desde Inicio o desde su apartado.
 import { abrirEditor } from "./editor.js";
 
 /** Abre el formulario. Devuelve { mensaje, deshacer }, o null si se cancela. */
@@ -9,5 +9,5 @@ export async function crearRenovacion(almacen, inicial = {}) {
       id = await almacen.guardar("renovaciones", valores);
     },
   });
-  return resultado ? { mensaje: "Renovación añadida.", deshacer: () => almacen.borrar("renovaciones", id) } : null;
+  return resultado ? { mensaje: "Recordatorio añadido.", deshacer: () => almacen.borrar("renovaciones", id) } : null;
 }

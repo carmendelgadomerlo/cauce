@@ -7,7 +7,7 @@ import { crearTusDias } from "./dias.js";
 import { crearTuEstanteria } from "./libros.js";
 import { intentar } from "./mensajes.js";
 import { crearTuMontana } from "./montana.js";
-import { crearQueNoSeTePase } from "./renovaciones.js";
+import { crearParaNoPensarlo } from "./renovaciones.js";
 import { crearTuTablero } from "./tablero.js";
 import { crearTarjetas } from "./tarjetas.js";
 import { crearTuDia } from "./tu-dia.js";
@@ -29,7 +29,6 @@ export function mostrarInicio(contenedor, almacen) {
       pantalla.titulo.textContent = saludar(new Date(), dia.nombre);
       pintarFrase(frase, dia.frase);
       const parejas = [
-        dia.modulos.has("renovaciones") ? crearQueNoSeTePase(dia) : null,
         dia.tablero ? crearTuTablero(almacen, dia) : null,
         dia.montana ? crearTuMontana(dia) : null,
         dia.modulos.has("dias") ? crearTusDias(almacen, dia) : null,
@@ -39,6 +38,7 @@ export function mostrarInicio(contenedor, almacen) {
         crearNovedades(almacen, dia, pantalla.recargar),
         crearDeUnVistazo(almacen, dia, vista, pantalla.recargar),
         crearTuDia(almacen, dia, pantalla.recargar),
+        dia.modulos.has("renovaciones") ? crearParaNoPensarlo(almacen, dia, pantalla.recargar) : "",
         parejas.length ? crear("div", { class: "parejas" }, ...parejas) : "",
       ];
     },
