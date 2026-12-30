@@ -1,28 +1,10 @@
+// Vista de semana del Calendario: horas por objetivo y próximas citas.
 import { crear } from "../dom.js";
-import { aClave, deClave, limitesSemana } from "../plan/fechas.js";
-import { crearTarjetaCitas } from "./calendario.js";
-import { crearBarra, crearFila, crearVacio, montarPantalla, textoHoras } from "./comunes.js";
+import { crearProximasCitas } from "./calendario.js";
+import { crearBarra, crearFila, crearVacio, textoHoras } from "./comunes.js";
 
-const formatoDia = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" });
-
-export function mostrarSemana(contenedor, almacen) {
-  const { lunes, domingo } = limitesSemana(aClave(new Date()));
-  const fechas = `Del ${formatoDia.format(deClave(lunes))} al ${formatoDia.format(deClave(domingo))}`;
-
-  return montarPantalla(contenedor, {
-    titulo: "Semana",
-    lineas: [crear("p", { class: "cabecera__dato" }, fechas)],
-    clase: "columnas",
-    cargando: "Cargando tu semana…",
-    error: "No he podido cargar tu semana",
-    pedir: () => almacen.cargarSemana(),
-    pintar: crearSemana,
-  });
-}
-
-function crearSemana({ citas, ...horas }) {
-  const proximas = citas.length ? [crearTarjetaCitas("Próximas citas", citas, { conDia: true })] : [];
-  return [...crearHoras(horas), ...proximas];
+export function crearSemana({ citas, ...horas }) {
+  return [...crearHoras(horas), ...(citas.length ? [crearProximasCitas(citas)] : [])];
 }
 
 function crearHoras({ objetivos, sinObjetivo }) {

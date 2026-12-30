@@ -2,6 +2,7 @@ import { crear, crearBoton } from "../dom.js";
 import { aClave } from "../plan/fechas.js";
 import { crearVolver, montarPantalla } from "./comunes.js";
 import { confirmar } from "./editor.js";
+import { descargar } from "./exportar.js";
 import { mostrarError, mostrarMensaje } from "./mensajes.js";
 import { crearFrases, crearHorasMaximas, crearNombre } from "./preferencias.js";
 
@@ -40,7 +41,7 @@ const TAMANO_MAXIMO = 5 * 1024 * 1024; // Más no cabe en el almacenamiento del 
 function crearCopia(almacen, recargar) {
   const boton = crearBoton("Descargar copia", async () => {
     try {
-      descargar(await almacen.exportar(), `cauce-copia-${aClave(new Date())}.json`);
+      descargar(await almacen.exportar(), `cauce-copia-${aClave(new Date())}.json`, "application/json");
       mostrarMensaje("Copia descargada. Guárdala en un sitio seguro: no va cifrada.");
     } catch {
       mostrarError("No he podido preparar la copia. Vuelve a intentarlo.");
@@ -98,14 +99,6 @@ async function restaurar(almacen, archivo, recargar) {
   window.dispatchEvent(new Event("cauce:modulos"));
   mostrarMensaje("Copia restaurada.");
   recargar(["restaurar"]);
-}
-
-function descargar(texto, nombre) {
-  const direccion = URL.createObjectURL(new Blob([texto], { type: "application/json" }));
-  const enlace = crear("a", { href: direccion, download: nombre });
-  enlace.click();
-  // Se espera un poco para que el navegador empiece la descarga.
-  setTimeout(() => URL.revokeObjectURL(direccion), 1000);
 }
 
 function crearPendiente(titulo, texto, accion) {
