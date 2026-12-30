@@ -239,7 +239,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 7. ✅ **Bloque B. Agua:** configuración, gotas, planta y cumplimiento parcial en Estadísticas, con pruebas. Incluye restaurar una copia desde Ajustes.
 8. ✅ **Bloque C. Suplementos:** módulo separado, configuración, ticks con hora y Estadísticas.
 9. ✅ **Bloque D. Skincare:** pasos, días, «Marcar todo» y Estadísticas.
-10. **Bloque E. Calendario:** vista de mes, citas a mano, y citas en Hoy y en Semana.
+10. ✅ **Bloque E. Calendario:** vista de mes, citas a mano, y citas en Hoy y en Semana.
 11. ✅ **Bloque F. Cuadros de Monet:** lista para aprobar, descarga, optimización y créditos. Adelantado a petición de la autora.
 
 **Que el plan funcione**
