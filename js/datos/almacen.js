@@ -1,0 +1,218 @@
+// La interfaz que usan las pantallas para leer y guardar.
+// `persistencia` decide dónde viven los datos: el navegador, la memoria (demo)
+// y, más adelante, Supabase. Las pantallas no notan la diferencia.
+import { buscarModulo } from "../modulos/catalogo.js";
+import { COLECCIONES, limpiar } from "../modulos/colecciones.js";
+import { aClave } from "../plan/fechas.js";
+import { actividadesDe, minutosHechos, ponerAlDia, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
+
+export const VERSION = 1;
+
+export function crearDatosVacios() {
+  return {
+    version: VERSION,
+    preferencias: { maximoDiario: 240, modulos: ["plan"] },
+    tareas: [],
+    objetivos: [],
+    deporte: [],
+    proyectos: [],
+    libros: [],
+    energia: {}, // { "2026-12-30": 3 }
+    actividades: {}, // { "2026-12-30": [lo que ponen los módulos ese día] }
+    aviso: null,
+  };
+}
+
+/** Identificador único con el formato que usará Supabase (UUID v4). */
+function crearId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const texto = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return texto.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+}
+
+export function crearAlmacen(persistencia, ahora = () => new Date()) {
+  const leer = () => persistencia.leer();
+  const hoy = () => aClave(ahora());
+
+  // Siempre se parte de lo último guardado, por si hay otra pestaña abierta.
+  function cambiar(accion) {
+    const datos = leer();
+    const resultado = accion(datos);
+    persistencia.escribir(datos);
+    return resultado;
+  }
+
+  function lista(datos, coleccion) {
+    if (!Object.hasOwn(COLECCIONES, coleccion)) throw new Error(`Lista desconocida: ${coleccion}`);
+    return datos[coleccion];
+  }
+
+  function buscar(datos, coleccion, id) {
+    const elemento = lista(datos, coleccion).find((uno) => uno.id === id);
+    if (!elemento) throw new Error("Ese elemento ya no existe.");
+    return elemento;
+  }
+
+  const conAvance = (datos, objetivo) => ({ ...objetivo, hechos: minutosHechos(datos, objetivo) });
+
+  const estaVacio = (datos, id) => {
+    const coleccion = buscarModulo(id)?.coleccion;
+    return Boolean(coleccion) && datos[coleccion].length === 0;
+  };
+
+  return {
+    // --- Lo que muestra cada pantalla
+    async cargarMenu() {
+      return new Set(leer().preferencias.modulos);
+    },
+
+    async cargarDia() {
+      const datos = leer();
+      const fecha = hoy();
+      if (ponerAlDia(datos, fecha)) persistencia.escribir(datos);
+      const { modulos } = datos.preferencias;
+      return {
+        fecha,
+        modulos: new Set(modulos),
+        sinConfigurar: modulos.filter((id) => id !== "plan" && estaVacio(datos, id)),
+        aviso: datos.aviso,
+        energia: datos.energia[fecha] ?? null,
+        tareas: datos.tareas.filter((tarea) => tarea.fecha === fecha),
+        pendientes: datos.tareas.filter((tarea) => tarea.fecha < fecha && !tarea.hecha),
+        actividades: actividadesDe(datos, fecha),
+        proyectos: modulos.includes("proyectos")
+          ? datos.proyectos.filter((proyecto) => proyecto.estado === "en-marcha" && proyecto.siguiente)
+          : [],
+      };
+    },
+
+    async cargarSemana() {
+      return resumirSemana(leer(), hoy());
+    },
+
+    async cargarEstadisticas() {
+      return resumirEstadisticas(leer(), hoy());
+    },
+
+    async cargarObjetivos() {
+      const datos = leer();
+      return datos.objetivos.map((objetivo) => conAvance(datos, objetivo));
+    },
+
+    async cargarObjetivo(id) {
+      const datos = leer();
+      const objetivo = datos.objetivos.find((uno) => uno.id === id);
+      if (!objetivo) return null;
+      const proximas = datos.tareas
+        .filter((tarea) => tarea.objetivoId === id && !tarea.hecha)
+        .sort((una, otra) => una.fecha.localeCompare(otra.fecha));
+      return { ...conAvance(datos, objetivo), proximas };
+    },
+
+    async cargarPreferencias() {
+      const datos = leer();
+      const { maximoDiario, modulos } = datos.preferencias;
+      return { maximoDiario, modulos: new Set(modulos), estaVacio: (id) => estaVacio(datos, id) };
+    },
+
+    // --- Listas: tareas, objetivos, deporte, proyectos y libros
+    async listar(coleccion) {
+      const elementos = lista(leer(), coleccion);
+      // Las tareas ya hechas de otros días no hace falta gestionarlas.
+      if (coleccion === "tareas") return elementos.filter((tarea) => !tarea.hecha || tarea.fecha >= hoy());
+      return elementos;
+    },
+
+    /** Crea un elemento nuevo o, si trae `id`, cambia el que ya existe. */
+    async guardar(coleccion, elemento) {
+      return cambiar((datos) => {
+        const limpio = limpiar(coleccion, elemento);
+        if (elemento.id) return Object.assign(buscar(datos, coleccion, elemento.id), limpio).id;
+        const nuevo = { id: crearId(), ...limpio, ...(coleccion === "tareas" ? { hecha: false } : {}) };
+        lista(datos, coleccion).push(nuevo);
+        return nuevo.id;
+      });
+    },
+
+    async borrar(coleccion, id) {
+      cambiar((datos) => {
+        datos[coleccion] = lista(datos, coleccion).filter((elemento) => elemento.id !== id);
+        // Las tareas de un objetivo borrado se quedan, sin objetivo.
+        if (coleccion === "objetivos") {
+          for (const tarea of datos.tareas) if (tarea.objetivoId === id) tarea.objetivoId = null;
+        }
+      });
+    },
+
+    /** Cambia el orden: pone cada elemento en el sitio del otro. */
+    async intercambiar(coleccion, unId, otroId) {
+      cambiar((datos) => {
+        const elementos = lista(datos, coleccion);
+        const uno = elementos.indexOf(buscar(datos, coleccion, unId));
+        const otro = elementos.indexOf(buscar(datos, coleccion, otroId));
+        [elementos[uno], elementos[otro]] = [elementos[otro], elementos[uno]];
+      });
+    },
+
+    // --- Lo que se marca cada día
+    async marcarTarea(id, hecha) {
+      cambiar((datos) => {
+        const tarea = buscar(datos, "tareas", id);
+        tarea.hecha = hecha;
+        // Una tarea atrasada cuenta en el día en que se hace.
+        if (hecha && tarea.fecha < hoy()) tarea.fecha = hoy();
+      });
+    },
+
+    async pasarAHoy(id) {
+      cambiar((datos) => {
+        buscar(datos, "tareas", id).fecha = hoy();
+      });
+    },
+
+    async marcarActividad(fecha, clave, hecha) {
+      cambiar((datos) => {
+        const actividad = datos.actividades[fecha]?.find((una) => una.clave === clave);
+        if (!actividad) throw new Error("Esa actividad ya no existe.");
+        actividad.hecha = hecha;
+      });
+    },
+
+    async guardarEnergia(fecha, nivel) {
+      if (![1, 2, 3, 4, 5].includes(nivel)) throw new Error("La energía va del 1 al 5.");
+      cambiar((datos) => {
+        datos.energia[fecha] = nivel;
+      });
+    },
+
+    async cerrarAviso() {
+      cambiar((datos) => {
+        datos.aviso = null;
+      });
+    },
+
+    // --- Preferencias
+    async activarModulo(id, activo) {
+      const modulo = buscarModulo(id);
+      if (!modulo?.disponible || modulo.fijo) throw new Error("Ese módulo no se puede cambiar.");
+      cambiar(({ preferencias }) => {
+        preferencias.modulos = preferencias.modulos.filter((uno) => uno !== id);
+        if (activo) preferencias.modulos.push(id);
+      });
+    },
+
+    async guardarMaximoDiario(minutos) {
+      if (!Number.isInteger(minutos) || minutos < 30 || minutos > 1440) throw new Error("Máximo diario no válido.");
+      cambiar(({ preferencias }) => {
+        preferencias.maximoDiario = minutos;
+      });
+    },
+
+    /** Copia de todos los datos, en texto JSON. */
+    async exportar() {
+      return JSON.stringify(leer(), null, 2);
+    },
+  };
+}

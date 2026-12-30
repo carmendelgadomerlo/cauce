@@ -1,0 +1,150 @@
+// Qué se puede guardar en cada lista y con qué reglas.
+// De aquí salen los formularios, los textos de cada fila y la validación del almacén.
+import { formatearDuracion } from "../plan/duracion.js";
+import { esClave } from "../plan/fechas.js";
+
+export const DIAS = [
+  { id: 1, nombre: "Lunes", corto: "Lun" },
+  { id: 2, nombre: "Martes", corto: "Mar" },
+  { id: 3, nombre: "Miércoles", corto: "Mié" },
+  { id: 4, nombre: "Jueves", corto: "Jue" },
+  { id: 5, nombre: "Viernes", corto: "Vie" },
+  { id: 6, nombre: "Sábado", corto: "Sáb" },
+  { id: 7, nombre: "Domingo", corto: "Dom" },
+];
+
+const opcion = (id, nombre) => ({ id, nombre });
+const nombreDe = (opciones, id) => opciones.find((una) => una.id === id)?.nombre ?? "";
+const unir = (...partes) => partes.filter(Boolean).join(" · ");
+
+const PERIODOS = [opcion("mensual", "Mensual"), opcion("semestral", "Semestral"), opcion("anual", "Anual")];
+const PRIORIDADES = [opcion("alta", "Alta"), opcion("media", "Media"), opcion("baja", "Baja")];
+const DEPORTES = [
+  opcion("funcional", "Funcional"),
+  opcion("fuerza", "Fuerza"),
+  opcion("correr", "Correr"),
+  opcion("yoga", "Yoga"),
+  opcion("otros", "Otros"),
+];
+const ESTADOS_PROYECTO = [
+  opcion("idea", "Idea"),
+  opcion("en-marcha", "En marcha"),
+  opcion("en-pausa", "En pausa"),
+  opcion("terminado", "Terminado"),
+];
+const ESTADOS_LIBRO = [opcion("pendiente", "Pendiente"), opcion("leyendo", "Leyendo"), opcion("leido", "Leído")];
+
+export const COLECCIONES = {
+  tareas: {
+    singular: "tarea",
+    femenino: true,
+    campos: [
+      { id: "titulo", etiqueta: "Tarea", tipo: "texto", obligatorio: true, maximo: 120 },
+      { id: "minutos", etiqueta: "Duración", tipo: "duracion", obligatorio: true, maximo: 24 },
+      { id: "fecha", etiqueta: "Día", tipo: "fecha", obligatorio: true },
+      { id: "objetivoId", etiqueta: "Objetivo", tipo: "objetivo" },
+    ],
+    titulo: (tarea) => tarea.titulo,
+    detalle: (tarea, formatearFecha) => unir(formatearFecha(tarea.fecha), formatearDuracion(tarea.minutos)),
+  },
+  objetivos: {
+    singular: "objetivo",
+    campos: [
+      { id: "titulo", etiqueta: "Objetivo", tipo: "texto", obligatorio: true, maximo: 120 },
+      { id: "periodo", etiqueta: "Periodo", tipo: "opcion", opciones: PERIODOS },
+      { id: "fechaLimite", etiqueta: "Fecha límite", tipo: "fecha", obligatorio: true },
+      { id: "minutos", etiqueta: "Horas totales", tipo: "duracion", obligatorio: true, maximo: 5000 },
+      { id: "minutosPrevios", etiqueta: "Horas que ya llevas hechas", tipo: "duracion", maximo: 5000 },
+      { id: "prioridad", etiqueta: "Prioridad", tipo: "opcion", opciones: PRIORIDADES, inicial: "media" },
+    ],
+    titulo: (objetivo) => objetivo.titulo,
+    detalle: (objetivo, formatearFecha) =>
+      unir(`Hasta el ${formatearFecha(objetivo.fechaLimite)}`, formatearDuracion(objetivo.minutos)),
+  },
+  deporte: {
+    singular: "actividad",
+    femenino: true,
+    campos: [
+      { id: "tipo", etiqueta: "Tipo", tipo: "opcion", opciones: DEPORTES },
+      { id: "nota", etiqueta: "Detalle", tipo: "texto", maximo: 80 },
+      { id: "dias", etiqueta: "Días", tipo: "dias", obligatorio: true },
+      { id: "minutos", etiqueta: "Duración", tipo: "duracion", obligatorio: true, maximo: 24 },
+    ],
+    titulo: (actividad) => unir(nombreDe(DEPORTES, actividad.tipo), actividad.nota),
+    detalle: (actividad) =>
+      unir(actividad.dias.map((dia) => DIAS[dia - 1].corto).join(", "), formatearDuracion(actividad.minutos)),
+  },
+  proyectos: {
+    singular: "proyecto",
+    campos: [
+      { id: "nombre", etiqueta: "Proyecto", tipo: "texto", obligatorio: true, maximo: 120 },
+      { id: "estado", etiqueta: "Estado", tipo: "opcion", opciones: ESTADOS_PROYECTO },
+      { id: "siguiente", etiqueta: "Siguiente paso", tipo: "texto", maximo: 120 },
+      { id: "minutos", etiqueta: "Horas", tipo: "duracion", maximo: 5000 },
+    ],
+    titulo: (proyecto) => proyecto.nombre,
+    detalle: (proyecto) =>
+      unir(
+        nombreDe(ESTADOS_PROYECTO, proyecto.estado),
+        proyecto.siguiente,
+        proyecto.minutos ? formatearDuracion(proyecto.minutos) : "",
+      ),
+  },
+  libros: {
+    singular: "libro",
+    campos: [
+      { id: "titulo", etiqueta: "Libro", tipo: "texto", obligatorio: true, maximo: 120 },
+      { id: "estado", etiqueta: "Estado", tipo: "opcion", opciones: ESTADOS_LIBRO },
+      { id: "paginas", etiqueta: "Páginas al día", tipo: "entero", maximo: 2000 },
+      { id: "minutos", etiqueta: "Tiempo de lectura al día", tipo: "duracion", maximo: 24 },
+    ],
+    titulo: (libro) => libro.titulo,
+    detalle: (libro) =>
+      unir(
+        nombreDe(ESTADOS_LIBRO, libro.estado),
+        libro.paginas ? `${libro.paginas} páginas al día` : "",
+        libro.minutos ? formatearDuracion(libro.minutos) : "",
+      ),
+  },
+};
+
+const esEntero = (valor, maximo) => Number.isInteger(valor) && valor >= 0 && valor <= maximo;
+
+/** Devuelve el valor de un campo ya limpio, o lanza un error si no es válido. */
+function limpiarCampo(campo, valor) {
+  const fallo = () => new Error(`Revisa el campo «${campo.etiqueta}».`);
+  switch (campo.tipo) {
+    case "texto": {
+      const texto = String(valor ?? "").trim();
+      if (texto.length > campo.maximo || (campo.obligatorio && !texto)) throw fallo();
+      return texto;
+    }
+    case "entero":
+      if (!esEntero(valor ?? 0, campo.maximo)) throw fallo();
+      return valor ?? 0;
+    case "duracion":
+      if (!esEntero(valor ?? 0, campo.maximo * 60) || (campo.obligatorio && !valor)) throw fallo();
+      return valor ?? 0;
+    case "fecha":
+      if (!esClave(valor)) throw fallo();
+      return valor;
+    case "opcion":
+      if (!campo.opciones.some((una) => una.id === valor)) throw fallo();
+      return valor;
+    case "dias": {
+      const dias = DIAS.map((dia) => dia.id).filter((id) => valor?.includes(id));
+      if (dias.length === 0) throw fallo();
+      return dias;
+    }
+    case "objetivo":
+      return valor || null;
+    default:
+      throw new Error(`Tipo de campo desconocido: ${campo.tipo}`);
+  }
+}
+
+/** Deja solo los campos conocidos de una lista, ya comprobados. */
+export function limpiar(coleccion, elemento) {
+  const { campos } = COLECCIONES[coleccion];
+  return Object.fromEntries(campos.map((campo) => [campo.id, limpiarCampo(campo, elemento[campo.id])]));
+}
