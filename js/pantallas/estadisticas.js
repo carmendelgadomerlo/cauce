@@ -1,4 +1,5 @@
 import { crear } from "../dom.js";
+import { deClave } from "../plan/fechas.js";
 import { crearFila, crearVacio, crearVolver, crearBarra, montarPantalla, textoHoras } from "./comunes.js";
 
 const formato = (opciones) => new Intl.DateTimeFormat("es-ES", opciones);
@@ -47,7 +48,10 @@ function crearEstadisticas(datos) {
 function crearPeriodo({ titulo, etiqueta }, tramos) {
   const minutos = tramos.reduce((suma, tramo) => suma + tramo.minutos, 0);
   const hechos = tramos.reduce((suma, tramo) => suma + tramo.hechos, 0);
-  const porcentaje = minutos ? Math.round((hechos / minutos) * 100) : 0;
+  if (minutos === 0) return [crearVacio(titulo, "No había horas previstas.")];
+
+  const porcentaje = Math.round((hechos / minutos) * 100);
+  const conHoras = tramos.filter((tramo) => tramo.minutos > 0);
   return [
     crear(
       "section",
@@ -64,7 +68,7 @@ function crearPeriodo({ titulo, etiqueta }, tramos) {
       crear(
         "ul",
         { class: "lista" },
-        ...tramos.map((tramo) => crearFila({ ...tramo, titulo: etiqueta(tramo.fecha) })),
+        ...conHoras.map((tramo) => crearFila({ ...tramo, titulo: etiqueta(deClave(tramo.fecha)) })),
       ),
     ),
   ];

@@ -50,35 +50,13 @@
 /* Hoy -------------------------------------------------------------------- */
 .hoy {
   display: grid;
+  align-items: start;
   gap: var(--espacio-m);
 }
 
-/* En ordenador: energía y horas a la izquierda, tareas a la derecha. */
 @media (min-width: 48rem) {
   .hoy {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto 1fr;
-    align-items: start;
-  }
-
-  .hoy__energia,
-  .hoy__horas {
-    grid-column: 1;
-  }
-
-  .hoy__tareas,
-  .hoy > .vacio {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  /* Con aviso, todo baja una fila. */
-  .hoy:has(.aviso) {
-    grid-template-rows: auto auto 1fr;
-  }
-
-  .aviso ~ .hoy__tareas {
-    grid-row: 2 / span 2;
   }
 }
 
@@ -177,7 +155,7 @@
 }
 
 .datos dd::first-letter,
-.proxima .texto-suave::first-letter {
+.elemento .texto-suave::first-letter {
   text-transform: uppercase;
 }
 

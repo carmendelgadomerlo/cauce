@@ -1,12 +1,12 @@
 import { crear } from "../dom.js";
-import { limitesSemana } from "../plan/semana.js";
+import { aClave, deClave, limitesSemana } from "../plan/fechas.js";
 import { crearBarra, crearFila, crearVacio, montarPantalla, textoHoras } from "./comunes.js";
 
 const formatoDia = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" });
 
 export function mostrarSemana(contenedor, almacen) {
-  const { lunes, domingo } = limitesSemana(new Date());
-  const fechas = `Del ${formatoDia.format(lunes)} al ${formatoDia.format(domingo)}`;
+  const { lunes, domingo } = limitesSemana(aClave(new Date()));
+  const fechas = `Del ${formatoDia.format(deClave(lunes))} al ${formatoDia.format(deClave(domingo))}`;
 
   return montarPantalla(contenedor, {
     titulo: "Semana",
@@ -24,7 +24,7 @@ function crearSemana({ objetivos, sinObjetivo }) {
   if (sinObjetivo.minutos > 0) filas.push({ titulo: "Sin objetivo", ...sinObjetivo });
 
   if (filas.length === 0) {
-    return [crearVacio("Tu semana está libre", "Cuando añadas tareas u objetivos, verás aquí sus horas.")];
+    return [crearVacio("Tu semana está libre", "Cuando añadas tareas en Hoy, verás aquí sus horas.")];
   }
 
   const minutos = filas.reduce((suma, fila) => suma + fila.minutos, 0);
