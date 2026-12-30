@@ -2,6 +2,7 @@
 import { aClave, diaSemana, limitesSemana, sumarDias } from "../plan/fechas.js";
 import { conDias, sumarMeses } from "../plan/renovaciones.js";
 import { rutinasPrevistas } from "../plan/rutinas.js";
+import { LAMINAS } from "../modulos/laminas.js";
 import { clavesDe } from "../plan/tablero.js";
 import { crearDatosVacios } from "./almacen.js";
 
@@ -125,7 +126,10 @@ export function crearDatosDemo(ahora = new Date()) {
 
   const libro = (datos) => ({ autor: "", estado: "pendiente", paginasTotales: 0, paginaActual: 0, paginas: 0, ...datos });
 
-  const pieza = (id, foto, objetivoId = null) => ({ id, tipo: "foto", texto: "", foto: `cuadro-${foto}`, objetivoId });
+  const pieza = (id, mes, objetivoId = null) => {
+    const { id: foto, nombre: texto } = LAMINAS.find((una) => una.id === `cuadro-${mes}`);
+    return { id, tipo: "foto", texto, foto, objetivoId };
+  };
   const palabra = (id, texto, objetivoId = null) => ({ id, tipo: "texto", texto, foto: null, objetivoId });
   const claves = clavesDe(hoy);
 
@@ -173,13 +177,13 @@ export function crearDatosDemo(ahora = new Date()) {
       { id: "cafe", nombre: "Café", estado: "acaba" },
       { id: "arroz", nombre: "Arroz", estado: "hay" },
     ],
-    // Con los cuadros del proyecto en lugar de fotos.
+    // Con las láminas de la app.
     tablero: {
       [claves.anual]: {
         plantilla: "mosaico",
         piezas: [pieza("p1", "05", "fotos"), palabra("p2", "Más tardes al aire libre"), pieza("p3", "08"), pieza("p4", "10"), palabra("p5", "Hablar inglés sin miedo", "ingles"), pieza("p6", "03")],
       },
-      [claves.semestral]: { plantilla: "destacada", piezas: [pieza("s1", "07"), palabra("s2", "Con calma"), pieza("s3", "01")] },
+      [claves.semestral]: { plantilla: "destacada", piezas: [pieza("s1", "07"), palabra("s2", "Con calma"), pieza("s3", "02")] },
     },
     animo,
     citas: [

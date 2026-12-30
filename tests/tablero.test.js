@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { crearAlmacen, crearDatosVacios } from "../js/datos/almacen.js";
 import { crearPersistenciaMemoria } from "../js/datos/demo.js";
 import { crearFotosMemoria } from "../js/datos/fotos.js";
-import { clavesDe, nombreTablero, PIEZAS_MAXIMAS } from "../js/plan/tablero.js";
+import { LAMINAS, TEMAS_LAMINA } from "../js/modulos/laminas.js";
+import { clavesDe, cuadroDe, describirEscena, nombreTablero, PIEZAS_MAXIMAS } from "../js/plan/tablero.js";
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 const crearImagen = (contenido = PNG, type = "image/png") => new Blob([contenido], { type });
@@ -74,4 +76,31 @@ test("la copia con fotos las recupera en otro navegador; sin ellas, se conserva 
   await sin.almacen.restaurar(await almacen.exportar());
   assert.equal((await sin.almacen.cargarTablero("anual")).piezas[0].texto, "Mar");
   assert.equal(await sin.almacen.leerFoto(pieza.foto), null);
+});
+
+test("una lámina se guarda por su identificador: no ocupa como imagen propia ni se puede inventar", async () => {
+  const { almacen, fotos } = abrir();
+  await almacen.guardarPieza("2026", { tipo: "foto", lamina: LAMINAS[0].id, texto: LAMINAS[0].nombre });
+  const [pieza] = (await almacen.cargarTablero("anual")).piezas;
+  assert.deepEqual([pieza.foto, pieza.texto, await almacen.contarFotos()], [LAMINAS[0].id, LAMINAS[0].nombre, 0]);
+  for (const lamina of ["cuadro-99", "../otra", ""]) await assert.rejects(almacen.guardarPieza("2026", { tipo: "foto", lamina }));
+  await assert.rejects(almacen.guardarPieza("2026", { tipo: "foto", lamina: LAMINAS[0].id }, crearImagen()));
+  await almacen.borrarPieza("2026", pieza.id);
+  assert.deepEqual(await fotos.listar(), []);
+});
+
+test("cada lámina tiene un tema de la lista y su archivo", () => {
+  assert.equal(new Set(LAMINAS.map(({ id }) => id)).size, LAMINAS.length);
+  for (const { id, tema, nombre } of LAMINAS) {
+    assert.ok(TEMAS_LAMINA.includes(tema) && nombre, id);
+    assert.ok(existsSync(new URL(`../assets/cuadros/${cuadroDe(id)}-800.jpg`, import.meta.url)), id);
+  }
+});
+
+test("la descripción para la IA lleva solo lo escrito y siempre el mismo estilo", () => {
+  assert.equal(describirEscena("  \n "), "");
+  const [una, otra] = ["Una casa  con\nhuerto. ", "El mar"].map(describirEscena);
+  assert.match(una, /^Ilustración en acuarela suave de esta escena: Una casa con huerto\. /);
+  assert.equal(una.replace("Una casa con huerto", ""), otra.replace("El mar", ""));
+  for (const parte of [/de espaldas o sin rasgos/, /Sin texto/, /ciruela, coral/]) assert.match(una, parte);
 });

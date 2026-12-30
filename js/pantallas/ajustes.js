@@ -69,13 +69,13 @@ function crearCopia(almacen, cuantasFotos, recargar) {
     crear("h2", {}, "Copia de mis datos"),
     crear("p", {}, "Tus datos están solo en este navegador. Descarga una copia de vez en cuando."),
     almacen.esDemo ? crear("p", { class: "texto-suave" }, "En la demo no hay datos tuyos que copiar.") : "",
-    cuantasFotos && !almacen.esDemo ? crear("label", { class: "casilla" }, conFotos, `Incluir mis fotos (${cuantasFotos})`) : "",
+    cuantasFotos && !almacen.esDemo ? crear("label", { class: "casilla" }, conFotos, `Incluir mis imágenes (${cuantasFotos})`) : "",
     crear("div", { class: "botones" }, boton, botonRestaurar),
     archivo,
   );
 }
 
-const contar = (cantidad, singular) => `${cantidad} ${singular}${cantidad === 1 ? "" : "s"}`;
+const contar = (cantidad, singular, plural = `${singular}s`) => `${cantidad} ${cantidad === 1 ? singular : plural}`;
 
 async function restaurar(almacen, archivo, recargar) {
   let texto;
@@ -88,7 +88,7 @@ async function restaurar(almacen, archivo, recargar) {
     mostrarError("Este archivo no es una copia válida de Cauce. Tus datos siguen como estaban.");
     return;
   }
-  const fotos = resumen.fotos ? ` y ${contar(resumen.fotos, "foto")}` : ". No lleva fotos";
+  const fotos = resumen.fotos ? ` y ${contar(resumen.fotos, "imagen", "imágenes")}` : ". No lleva imágenes";
   const seguro = await confirmar(
     "¿Restaurar esta copia?",
     `Tiene ${contar(resumen.tareas, "tarea")}, ${contar(resumen.objetivos, "objetivo")}${fotos}. Sustituye todo lo que hay ahora en Cauce y no se puede deshacer.`,
@@ -103,7 +103,7 @@ async function restaurar(almacen, archivo, recargar) {
     return;
   }
   window.dispatchEvent(new Event("cauce:modulos"));
-  mostrarMensaje(fallidas ? `Copia restaurada, pero no he podido guardar ${contar(fallidas, "foto")}. Puede que falte espacio.` : "Copia restaurada.");
+  mostrarMensaje(fallidas ? `Copia restaurada, pero no he podido guardar ${contar(fallidas, "imagen", "imágenes")}. Puede que falte espacio.` : "Copia restaurada.");
   recargar(["restaurar"]);
 }
 

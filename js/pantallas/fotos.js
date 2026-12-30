@@ -1,4 +1,4 @@
-// Fotos: elegirlas, reducirlas y enseñarlas. No salen nunca del dispositivo.
+// Imágenes propias (portadas y las creadas con IA): elegirlas, reducirlas y enseñarlas. No salen nunca del dispositivo.
 import { crear } from "../dom.js";
 import { tipoDeImagen } from "../datos/fotos.js";
 import { cuadroDe } from "../plan/tablero.js";
@@ -8,7 +8,7 @@ const ARCHIVO_MAXIMO = 40 * 1024 * 1024;
 const CALIDAD = 0.85;
 export const TAMANO_PIEZA = 1200;
 export const TAMANO_PORTADA = 400;
-const AVISO_FOTOS = "Las fotos no salen de este dispositivo. Cauce las reduce y les quita la ubicación y los demás datos.";
+const AVISO_FOTOS = "No sale de este dispositivo. Cauce la reduce y le quita la ubicación y los demás datos.";
 
 /**
  * Vuelve a dibujar la foto a un tamaño menor y la guarda como JPG. Al redibujarla se pierden
@@ -35,7 +35,7 @@ async function reducir(archivo, maximo) {
 export function crearCampoFoto(etiqueta, maximo) {
   let foto = null;
   const error = crear("p", { class: "formulario__error", role: "alert" });
-  const muestra = crear("img", { class: "foto-muestra", alt: "Así se verá la foto", hidden: "" });
+  const muestra = crear("img", { class: "foto-muestra", alt: "Así se verá", hidden: "" });
   const entrada = crear("input", { class: "campo", type: "file", id: "campo-foto", accept: "image/jpeg,image/png,image/webp", "aria-describedby": "ayuda-foto" });
   let pendiente = Promise.resolve();
   entrada.addEventListener("change", () => {
@@ -53,7 +53,7 @@ export function crearCampoFoto(etiqueta, maximo) {
         muestra.hidden = false;
       } catch {
         entrada.value = "";
-        error.textContent = "No puedo usar ese archivo. Elige una foto JPG, PNG o WebP.";
+        error.textContent = "No puedo usar ese archivo. Elige una imagen JPG, PNG o WebP.";
       }
     })();
   });
@@ -69,11 +69,12 @@ export function crearCampoFoto(etiqueta, maximo) {
 // Direcciones ya creadas. El identificador de una foto no se reutiliza, así que siguen valiendo.
 const direcciones = new Map();
 
+export const rutaLamina = (id) => `assets/cuadros/${cuadroDe(id)}-800.jpg`;
+
 /** Imagen de una foto guardada. Si ya no está, `alFaltar` devuelve qué poner en su sitio. */
 export function crearFoto(almacen, foto, alt, clase, alFaltar) {
   const imagen = crear("img", { class: clase, alt, loading: "lazy" });
-  const cuadro = cuadroDe(foto);
-  if (cuadro) imagen.src = `assets/cuadros/${cuadro}-800.jpg`;
+  if (cuadroDe(foto)) imagen.src = rutaLamina(foto);
   else if (direcciones.has(foto)) imagen.src = direcciones.get(foto);
   else {
     almacen.leerFoto(foto).then((blob) => {

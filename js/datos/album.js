@@ -1,6 +1,7 @@
 // Parte del almacén que trabaja con fotos: el tablero, las portadas y las copias de seguridad.
 // Al añadir, primero se guarda la foto y después el dato; al borrar, al revés. Así, si algo
 // falla a medias, como mucho sobra una foto: nunca falta.
+import { esLamina } from "../modulos/laminas.js";
 import { clavesAnteriores, clavesDe, crearTablero, cuadroDe, esClaveTablero, fotosUsadas, PIEZAS_MAXIMAS, PLANTILLAS, TEXTO_MAXIMO } from "../plan/tablero.js";
 import { aTexto, deTexto, revisarFoto } from "./fotos.js";
 
@@ -44,14 +45,16 @@ export function crearAlbum({ leer, cambiar, hoy, fotos, crearId }) {
       };
     },
 
-    /** Añade una pieza o, con `id`, cambia la que hay. `archivo` es la foto nueva, ya reducida. */
-    async guardarPieza(clave, { id, tipo, texto = "", objetivoId = null }, archivo = null) {
+    /** Añade una pieza o, con `id`, cambia la que hay. La imagen es una `lamina` o un `archivo` ya reducido. */
+    async guardarPieza(clave, { id, tipo, texto = "", objetivoId = null, lamina = null }, archivo = null) {
       const limpio = String(texto).trim();
       if (limpio.length > TEXTO_MAXIMO || (tipo === "texto" && !limpio)) throw new Error("Escribe un texto corto.");
-      if (!["foto", "texto"].includes(tipo) || (tipo === "foto" && !id && !archivo)) throw new Error("Elige una foto.");
+      if (!["foto", "texto"].includes(tipo) || (tipo === "foto" && !id && !archivo && !lamina)) throw new Error("Elige una imagen.");
+      if (lamina && (archivo || !esLamina(lamina))) throw new Error("Lámina desconocida.");
       let sobra = null;
-      await conFoto(archivo, (foto) =>
+      await conFoto(archivo, (nueva) =>
         cambiar((datos) => {
+          const foto = nueva ?? lamina;
           const piezas = piezasDe(datos, clave);
           const objetivo = datos.objetivos.some((uno) => uno.id === objetivoId) ? objetivoId : null;
           if (!id) {

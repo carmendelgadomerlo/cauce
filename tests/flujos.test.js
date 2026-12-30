@@ -219,3 +219,28 @@ test("deporte: pregunta una vez la figura y enseña solo una, la de lo que falta
   await pulsar("Sin dibujo");
   assert.equal(leer().preferencias.figura, "ninguna");
 });
+
+test("tablero: elegir una lámina, preparar la descripción para la IA y no pedir fotos", async () => {
+  await empezar("vision/tablero", { tablero: {}, objetivos: crearDatosDemo().objetivos.slice(0, 1), proyectos: [] });
+  assert.equal(seVe("Añadir foto"), 0);
+  await pulsar("Elegir una lámina");
+  await enviar();
+  assert.match(ventana().textContent, /Elige una lámina\./);
+  const [primera] = ventana().querySelectorAll('input[type="radio"]');
+  primera.checked = true;
+  await enviar();
+  const [clave] = Object.keys(leer().tablero);
+  assert.deepEqual(leer().tablero[clave].piezas.map(({ tipo, foto }) => [tipo, foto]), [["foto", "cuadro-04"]]);
+
+  await pulsar("Crear con IA");
+  const descripcion = () => ventana().querySelector("#descripcion").value;
+  assert.equal(descripcion(), "");
+  const selector = ventana().querySelector("select");
+  selector.value = "novelas";
+  selector.dispatchEvent(new Event("change"));
+  assert.match(descripcion(), /escena: Leer tres novelas\./);
+  await enviar();
+  assert.match(ventana().textContent, /Añade la imagen creada\./);
+  assert.match(ventana().textContent, /Mejor sin fotos de personas, y menos de niños/);
+  await pulsar("Cancelar", ventana());
+});
