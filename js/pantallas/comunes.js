@@ -1,12 +1,18 @@
 // Piezas que comparten las pantallas.
 import { crear } from "../dom.js";
 import { formatearDuracion } from "../plan/duracion.js";
+import { deClave } from "../plan/fechas.js";
+
+const formatoFecha = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" });
+
+/** «2026-12-30» → «30 de diciembre de 2026». */
+export const formatearFecha = (clave) => formatoFecha.format(deClave(clave));
 
 /**
  * Monta una pantalla: cabecera, carga, error con «Reintentar» y contenido.
  * - `lineas`: elementos que van bajo el título.
  * - `pedir`: función que devuelve los datos.
- * - `pintar`: recibe los datos y el título, y devuelve los elementos que se muestran.
+ * - `pintar`: recibe los datos y `{ titulo, recargar }`, y devuelve los elementos que se muestran.
  */
 export async function montarPantalla(contenedor, { titulo, lineas = [], clase, cargando, error, pedir, pintar }) {
   // tabindex="-1" permite mover el foco al título desde el código.
@@ -14,22 +20,29 @@ export async function montarPantalla(contenedor, { titulo, lineas = [], clase, c
   const contenido = crear("div", { class: clase });
   contenedor.replaceChildren(crearCabecera(h1, lineas), contenido);
 
-  async function cargar() {
-    contenido.replaceChildren(crearCargando(cargando));
-    let datos;
+  /** Vuelve a pedir los datos. `foco`: valores de data-foco, por preferencia, de los botones
+   *  que pueden conservar el foco. */
+  async function recargar(foco = []) {
+    let partes;
     try {
-      datos = await pedir();
+      partes = pintar(await pedir(), { titulo: h1, recargar });
     } catch {
-      contenido.replaceChildren(
-        crearError(error, () => {
-          // El botón desaparece: el foco pasa al título para no perderse.
-          h1.focus();
-          cargar();
-        }),
-      );
-      return;
+      partes = [crearError(error, cargar)];
     }
-    contenido.replaceChildren(...pintar(datos, h1));
+    const teniaFoco = contenido.contains(document.activeElement);
+    contenido.replaceChildren(...partes);
+    const botones = [...contenido.querySelectorAll("[data-foco]")].filter((boton) => !boton.disabled);
+    const boton = foco.map((valor) => botones.find((uno) => uno.dataset.foco === valor)).find(Boolean);
+    if (boton) boton.focus();
+    // Si lo que tenía el foco ha desaparecido, pasa al título para no perderse.
+    else if (foco.length || teniaFoco) h1.focus({ preventScroll: true });
+  }
+
+  function cargar() {
+    const teniaFoco = contenido.contains(document.activeElement);
+    contenido.replaceChildren(crearCargando(cargando));
+    if (teniaFoco) h1.focus();
+    return recargar();
   }
 
   await cargar();
@@ -56,7 +69,7 @@ function crearError(texto, alReintentar) {
     "div",
     { class: "tarjeta ancho-completo", role: "alert" },
     crear("h2", {}, texto),
-    crear("p", {}, "Comprueba la conexión y vuelve a intentarlo."),
+    crear("p", {}, "Vuelve a intentarlo en un momento."),
     boton,
   );
 }

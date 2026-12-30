@@ -372,3 +372,195 @@
     font-size: var(--texto-m);
   }
 }
+
+/* Botón de icono --------------------------------------------------------- */
+.boton-icono {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--alto-tactil);
+  height: var(--alto-tactil);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-accion);
+  cursor: pointer;
+}
+
+.boton-icono:hover {
+  background: var(--lavanda);
+  color: var(--ciruela);
+}
+
+.boton-icono:disabled {
+  background: transparent;
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.boton-icono__dibujo {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-s);
+}
+
+/* Tarea con acciones y elemento de una lista ----------------------------- */
+.tarea-fila {
+  display: flex;
+  align-items: center;
+}
+
+.tarea-fila .tarea {
+  flex: 1;
+  min-width: 0;
+}
+
+.elemento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espacio-s);
+  padding: var(--espacio-s) 0;
+}
+
+.elemento__texto {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.elemento__acciones {
+  display: flex;
+  align-items: center;
+}
+
+.modulo__extra:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-s) var(--espacio-m);
+  padding-bottom: var(--espacio-m);
+}
+
+/* Ventana con formulario ------------------------------------------------- */
+.ventana {
+  width: min(32rem, calc(100% - 2 * var(--espacio-m)));
+  max-height: calc(100% - 2 * var(--espacio-m));
+  padding: var(--espacio-l);
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radio-l);
+  background: var(--color-tarjeta);
+  color: var(--color-texto);
+  box-shadow: var(--sombra);
+}
+
+.ventana::backdrop {
+  background: rgb(59 49 71 / 0.6);
+}
+
+.ventana h2 {
+  margin-bottom: var(--espacio-m);
+  overflow-wrap: anywhere;
+}
+
+.etiqueta {
+  display: block;
+  margin-bottom: var(--espacio-xs);
+  padding: 0;
+  font-weight: 700;
+}
+
+.grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.grupo__duracion {
+  display: flex;
+  gap: var(--espacio-m);
+}
+
+.grupo__duracion label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--espacio-s);
+  min-width: 0;
+}
+
+.grupo__duracion .campo {
+  min-width: 0;
+}
+
+.grupo__dias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+}
+
+.dia {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
+  min-height: var(--alto-tactil);
+  cursor: pointer;
+}
+
+.formulario__error {
+  font-weight: 700;
+}
+
+.formulario__error:empty {
+  display: none;
+}
+
+/* Mensaje breve al pie --------------------------------------------------- */
+.mensaje {
+  position: fixed;
+  z-index: 2;
+  right: var(--espacio-m);
+  bottom: 5rem;
+  left: var(--espacio-m);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-s);
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--espacio-m);
+  border: 2px solid var(--color-accion);
+  border-radius: var(--radio-m);
+  background: var(--color-tarjeta);
+  box-shadow: var(--sombra);
+}
+
+.mensaje:empty {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Cinta que avisa de que es la demo -------------------------------------- */
+.cinta-demo {
+  padding: var(--espacio-s) var(--espacio-m);
+  background: var(--ciruela);
+  color: var(--papel);
+  font-size: var(--texto-s);
+  text-align: center;
+}
+
+.cinta-demo a {
+  display: inline-block;
+  padding: var(--espacio-s);
+  color: inherit;
+}
