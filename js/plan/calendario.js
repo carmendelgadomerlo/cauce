@@ -31,3 +31,18 @@ export const ordenarCitas = (citas) =>
 /** Las próximas citas desde `hoy`, incluidas las de hoy. */
 export const proximasCitas = (citas, hoy, cuantas) =>
   ordenarCitas(citas.filter((cita) => cita.fecha >= hoy)).slice(0, cuantas);
+
+const HUECO_MINIMO = 60; // Minutos. Las citas no dicen cuánto duran, así que no se cuentan huecos cortos.
+const enMinutos = (hora) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3));
+
+/** Citas de un día como agenda. `libreHasta`: hora de la siguiente cita, si hay un hueco entre las dos. */
+export function crearAgenda(citas) {
+  const conHora = ordenarCitas(citas.filter((cita) => cita.hora));
+  return {
+    todoElDia: citas.filter((cita) => !cita.hora),
+    conHora: conHora.map((cita, indice) => {
+      const siguiente = conHora[indice + 1]?.hora;
+      return { cita, libreHasta: siguiente && enMinutos(siguiente) - enMinutos(cita.hora) > HUECO_MINIMO ? siguiente : null };
+    }),
+  };
+}
