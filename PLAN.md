@@ -28,7 +28,7 @@ Una app en vez de 20. Organiza la vida **por horas totales, no por horarios**. C
 - **Lema:** «Si el día se tuerce, tu plan vuelve a su cauce».
 - **Tono:** calma y belleza, sin culpa por los días malos. Nada de mensajes de reproche ni rachas perdidas en rojo.
 - **Idioma de la interfaz:** español de España, tuteando.
-- La app arranca **vacía**: cada persona añade sus datos.
+- «Empezar con mis datos» arranca **vacía**: cada persona añade los suyos. «Ver demo» usa datos inventados. No se mezclan nunca.
 
 ## 3. Tecnología
 
@@ -78,20 +78,25 @@ Estilo inspirado en Monet: un cuadro de fondo distinto cada mes y tarjetas color
 - Tipografía Italiana solo para el nombre y títulos grandes. Para el resto, Nunito Sans. Guarda las fuentes en el proyecto, no las cargues de otra web.
 - Primero móvil (desde 360 px), luego ordenador.
 - El texto va siempre sobre tarjetas, nunca directamente sobre el cuadro.
-- Contraste mínimo 4,5:1, foco visible, botones de al menos 44 px, todo usable con teclado y respeto a `prefers-reduced-motion`.
+- Contraste mínimo 4,5:1, foco visible en botones, enlaces y campos, botones de al menos 44 px, todo usable con teclado y respeto a `prefers-reduced-motion`.
+- Al cambiar de pantalla, el foco pasa al título para el teclado y los lectores, pero el título no lleva recuadro.
 - El estado no se indica solo con color: añade icono o texto.
-- Cuadros: solo obras de Monet descargadas de museos con acceso abierto, comprobando la licencia de cada una y apuntándola en `assets/cuadros/CREDITOS.md`. Mientras no estén, usa un fondo liso de la paleta. Comprímelos para móvil.
+- Cuadros: uno por mes y otro para la Entrada. Solo obras de Monet de colecciones con acceso abierto, como el Met, la National Gallery de Washington o el Art Institute of Chicago. Antes de descargar nada, enséñame la lista con título, museo, enlace y licencia. Después se apuntan en `assets/cuadros/CREDITOS.md`. Mientras no estén, usa un fondo liso de la paleta. Comprímelos para móvil.
 
 ## 5. Pantallas
 
-1. **Entrada:** logo, lema, iniciar sesión, crear cuenta y «Ver demo».
+1. **Entrada:** logo, lema, «Empezar con mis datos», «Ver demo», iniciar sesión y crear cuenta.
 2. **Primeros pasos:** elegir módulos y horas máximas al día.
-3. **Hoy:** energía del 1 al 5, tareas con tick, horas previstas y hechas, y avisos de lo recolocado.
-4. **Semana:** horas previstas y hechas por objetivo.
+3. **Hoy:** citas del día arriba, avisos de lo recolocado, energía del 1 al 5, tareas con tick, horas previstas y hechas, y lo que toque de cada módulo activo.
+4. **Semana:** horas previstas y hechas por objetivo, y próximas citas.
 5. **Visión:** dibujo y objetivos mensuales, semestrales y anuales. Cada objetivo abre su plan.
-6. **Mis módulos:** todos, con interruptor.
-7. **Estadísticas:** semana, mes y año.
-8. **Ajustes:** horas máximas, calendario, descargar datos y borrar cuenta.
+6. **Calendario:** vista de mes y citas de cada día.
+7. **Mis módulos:** todos, con interruptor. Los activos llevan un botón «Configurar».
+8. **Configurar un módulo:** una pantalla propia por módulo para añadir, editar, ordenar y borrar.
+9. **Estadísticas:** semana, mes y año.
+10. **Ajustes:** horas máximas, calendario, descargar datos y borrar cuenta.
+
+Hoy se construye con lo que el usuario ha configurado y muestra solo los módulos activos. Las tareas y los objetivos se pueden añadir, editar y borrar. Borrar pide siempre confirmación.
 
 Cada pantalla necesita sus estados: vacía, cargando, con error y con datos.
 
@@ -100,9 +105,9 @@ Cada pantalla necesita sus estados: vacía, cargando, con error y con datos.
 ### Objetivos y tareas
 
 - Un objetivo tiene título, periodo (mensual, semestral o anual), fecha límite, horas totales y prioridad.
-- La app reparte las horas que faltan entre los días disponibles hasta la fecha límite. Muestra duraciones, **nunca horas de reloj**.
-- Una tarea puede ser **movible** (estudio, proyecto, lectura, deporte) o **de rutina** (agua, suplementos, skincare).
-- Las citas del calendario se muestran, pero la app no las mueve.
+- La app reparte las horas que faltan entre los días disponibles hasta la fecha límite. Muestra duraciones, **nunca horas de reloj**. La única excepción son las citas.
+- Una tarea puede ser **movible** (estudio, proyecto, lectura, deporte) o **de rutina** (agua, suplementos, skincare). Las de rutina salen de la configuración de su módulo y no suman horas.
+- Las citas se muestran, pero la app no las mueve.
 
 ### Cambio de día
 
@@ -139,29 +144,55 @@ Escribe pruebas para: reparto simple, un día fallado que cabe, varios días sin
 
 ## 7. Módulos
 
-Todos se activan y desactivan. Desactivar un módulo oculta sus datos, no los borra.
+Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo oculta sus datos, no los borra. Al activar uno sin configurar, la app ofrece configurarlo.
 
 - **Plan diario:** tareas con tick y horas totales. Siempre activo.
 - **Tablero de visión:** el usuario describe lo que quiere y se genera **un** dibujo en acuarela por periodo, con dos repeticiones como máximo. Se crea desde texto, sin subir fotos de personas. Si no se genera, la pantalla funciona igual.
 - **Energía:** ver apartado 6.
 - **Deporte:** tipo (funcional, fuerza, correr, yoga, otros), días por semana y duración.
-- **Agua y suplementos:** vasos de agua y suplementos que añade el usuario. **La app no recomienda suplementos, dosis ni combinaciones.** Puede mostrar fichas informativas con enlace a fuentes oficiales y el aviso de consultar con un profesional sanitario.
-- **Skincare:** rutinas de mañana y noche, días de cada paso o modo de aparato y producto que lo acompaña. Sin consejos de tratamiento.
+- **Agua:**
+  - El usuario elige su objetivo de vasos. **La app no recomienda cantidades** ni propone un número inicial.
+  - En Hoy hay una gota por vaso. Al tocarla se llena y muestra un tick; al volver a tocarla se deshace. Lleva el texto «3 de 6 vasos».
+  - Una planta en SVG pasa de tener sed a estar frondosa según los vasos. Nunca aparece muerta ni con mensajes de culpa. Al llegar al objetivo, la app no anima a beber más.
+  - Cada día empieza de cero. La animación respeta `prefers-reduced-motion`.
+- **Suplementos:**
+  - De cada uno: nombre, momento del día, días de la semana y una nota libre.
+  - Un tick independiente por suplemento, con la hora en que se marcó, para no tomarlo dos veces por error. Esa hora es un registro, no una planificación.
+  - Los olvidados no se acumulan.
+  - **La app no recomienda suplementos, dosis ni combinaciones.** Puede mostrar fichas informativas con enlace a fuentes oficiales y el aviso de consultar con un profesional sanitario.
+- **Skincare:**
+  - Rutinas de mañana y de noche formadas por pasos. De cada paso: nombre, producto, aparato o modo opcional, y días de la semana.
+  - En Hoy salen solo los pasos que tocan, con un tick por paso, el recuento «2 de 3» y un botón «Marcar todo».
+  - Sin consejos de tratamiento.
 - **Proyectos:** idea, estado, siguiente paso y horas. Se pueden convertir en objetivo.
 - **Libros:** pendientes, leyendo y leídos, con páginas al día.
 - **Guardados:** se pega un enlace. Un **sitio** lleva zona y estación; un **plan** lleva fecha y se archiva cuando pasa. No extraigas contenido de Instagram automáticamente.
-- **Calendario:** Google Calendar en solo lectura. La sincronización en los dos sentidos se hace después y me la consultas antes.
+- **Calendario:**
+  - Vista de mes, empezando en lunes, con una marca en los días con citas. Al tocar un día se ven sus citas.
+  - Citas a mano: título, fecha, hora opcional, tipo (médico, familia, trabajo, otro) y nota.
+  - Las de hoy aparecen arriba en Hoy, y las próximas, en Semana. Son lo único planificado con hora de reloj.
+  - Google Calendar, en solo lectura, se conecta más adelante. La sincronización en los dos sentidos se hace después y me la consultas antes.
 - **Patrimonio:** cuentas con saldos apuntados a mano, total y evolución. Sin conexión con bancos, sin consejos de inversión y con la fecha del último saldo a la vista.
 - **Lista de la compra:** hay, se acaba o no hay. Una foto de la despensa propone lo que falta y el usuario confirma cada cosa.
 - **Articulación verbal:** ejercicios, grabación y recuento de muletillas. El audio se borra después de transcribirlo.
-- **Estadísticas:** cumplimiento por semana, mes y año.
+- **Estadísticas:** cumplimiento por semana, mes y año. Lo hecho a medias cuenta: 3 de 6 vasos es la mitad, no un cero. Las horas y los hábitos se muestran por separado.
 - **Astrología (extra, apagado de inicio):** fase de la luna y frase del día, como entretenimiento. Nunca cambia el plan ni da consejos de salud o dinero.
 
 ## 8. Datos y seguridad
 
+### En el navegador
+
+- Hasta que haya login, los datos propios se guardan en el navegador, detrás de la interfaz de `js/datos/`, con un formato que se pueda pasar después a Supabase.
+- La demo vive en memoria y no escribe nunca donde están los datos propios.
+- Los datos no salen del dispositivo, pero tampoco van cifrados ni tienen copia: se pierden si se borran los datos del navegador, y puede verlos quien use ese mismo navegador. La app lo explica antes de empezar.
+
+### En Supabase
+
 Tablas orientativas en Supabase, todas con `id`, `user_id` (salvo `perfiles`, cuyo `id` es el del usuario), `created_at` y `updated_at`:
 
-`perfiles`, `modulos_activos`, `objetivos`, `tareas`, `movimientos`, `habitos`, `registros_habito`, `energia`, `proyectos`, `libros`, `guardados`, `cuentas`, `saldos`, `compra`, `dibujos`.
+`perfiles`, `modulos_activos`, `objetivos`, `tareas`, `movimientos`, `habitos`, `registros_habito`, `energia`, `proyectos`, `libros`, `guardados`, `cuentas`, `saldos`, `compra`, `dibujos`, `citas`.
+
+`habitos` y `registros_habito` sirven para agua, suplementos y skincare: el registro guarda la cantidad hecha, la prevista y la hora.
 
 `movimientos` guarda qué tarea se movió, de qué día a cuál y por qué, para poder avisar, deshacer y no repetir. Enséñame el esquema SQL antes de aplicarlo.
 
@@ -183,47 +214,63 @@ Las altas de cuentas, los pagos y las claves los hago yo. Dime qué tengo que cr
 
 ## 9. Orden de trabajo
 
-Es una sola lista seguida. No empieces un paso sin cerrar el anterior.
+Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloques A a F se paran al terminar cada bloque.
 
 **Diseño y maquetación**
 
-1. Repositorio, estructura, `.gitignore`, logo y README inicial.
-2. Variables CSS, fuentes y componentes básicos: botón, tarjeta, tarea con tick, interruptor y aviso.
-3. Pantalla Hoy, con datos inventados.
-4. Resto de pantallas, con datos inventados.
+1. ✅ Repositorio, estructura, `.gitignore`, logo y README inicial.
+2. ✅ Variables CSS, fuentes y componentes básicos: botón, tarjeta, tarea con tick, interruptor y aviso.
+3. ✅ Pantalla Hoy, con datos inventados.
+4. ✅ Resto de pantallas, con datos inventados.
 5. Publicar en GitHub Pages.
 
-**Que funcione**
+**Datos propios y módulos del día a día, guardando en el navegador**
 
-6. Tareas y ticks, guardando en el navegador para probar.
-7. Objetivos y reparto de horas, con pruebas.
-8. Recolocación, avisos, deshacer y opciones cuando no se llega, con pruebas.
-9. Energía.
-10. Deporte, agua, suplementos y skincare.
-11. Proyectos y libros conectados con el plan.
+6. **Bloque A. Datos propios**
+   1. Quitar el recuadro de los títulos.
+   2. Almacén en el navegador, con pruebas, y separación entre «Ver demo» y «Empezar con mis datos».
+   3. Añadir, editar y borrar tareas y objetivos.
+   4. Botón «Configurar» y pantallas de deporte, proyectos y libros.
+   5. Hoy, Semana y Estadísticas con los datos configurados y solo los módulos activos.
+   6. Descargar una copia de los datos en JSON desde Ajustes.
+7. **Bloque B. Agua:** configuración, gotas, planta y cumplimiento parcial en Estadísticas, con pruebas.
+8. **Bloque C. Suplementos:** módulo separado, configuración, ticks con hora y Estadísticas.
+9. **Bloque D. Skincare:** pasos, días, «Marcar todo» y Estadísticas.
+10. **Bloque E. Calendario:** vista de mes, citas a mano, y citas en Hoy y en Semana.
+11. **Bloque F. Cuadros de Monet:** lista para aprobar, descarga, optimización y créditos.
+
+**Que el plan funcione**
+
+12. Reparto de horas de los objetivos, con pruebas.
+13. Recolocación, avisos, deshacer y opciones cuando no se llega, con pruebas.
+14. Energía.
+15. Deporte, proyectos y libros conectados con el plan.
 
 **Datos y login**
 
-12. Esquema de Supabase, RLS y pruebas con dos usuarios.
-13. Login, primeros pasos y paso de los datos del navegador a Supabase, sin duplicar.
-14. Descargar datos y borrar cuenta.
-15. Demo con una persona inventada, sin registro y sin escribir en Supabase.
-16. Web instalable en el móvil. Aquí empiezo a usarla a diario.
+16. Esquema de Supabase, RLS y pruebas con dos usuarios.
+17. Login y paso de los datos del navegador a Supabase, sin duplicar.
+18. Borrar cuenta, y descargar también los datos guardados en Supabase.
+19. Repaso de la demo: sin registro y sin escribir en Supabase.
+20. Web instalable en el móvil. Aquí empiezo a usarla a diario.
 
 **Resto de módulos**
 
-17. Estadísticas.
-18. Patrimonio.
-19. Guardados.
-20. Lista de la compra.
-21. Tablero de visión con dibujo.
-22. Google Calendar en solo lectura.
-23. Agenda de planes del finde, a partir de fuentes públicas que lo permitan.
-24. Foto de la despensa.
-25. Articulación verbal.
-26. Extra de astrología.
+21. Patrimonio.
+22. Guardados.
+23. Lista de la compra.
+24. Tablero de visión con dibujo.
+25. Google Calendar en solo lectura.
+26. Agenda de planes del finde, a partir de fuentes públicas que lo permitan.
+27. Foto de la despensa.
+28. Articulación verbal.
+29. Extra de astrología.
 
-Los pasos 21, 24 y 25 usan servicios de pago. Antes de elegir uno, compárame dos o tres con su precio actual y su política de datos.
+Un módulo cuyo paso no ha llegado aparece en Mis módulos como «Próximamente», sin interruptor.
+
+Hasta el paso 13, las tareas sin hacer de otros días no se mueven solas: Hoy las muestra aparte, como pendientes, para cambiarlas de día a mano.
+
+Los pasos 24, 27 y 28 usan servicios de pago. Antes de elegir uno, compárame dos o tres con su precio actual y su política de datos.
 
 ## 10. Cuándo está terminado un paso
 

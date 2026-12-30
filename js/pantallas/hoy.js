@@ -53,7 +53,7 @@ function crearAviso(datos, titulo) {
     crear("p", { class: "aviso__texto" }, `He movido ${duracion} de ${aviso.asunto} al ${dia}.`),
     boton,
   );
-  // De momento solo cierra el aviso. La recolocación real llega en el paso 8.
+  // De momento solo cierra el aviso. La recolocación real llega en el paso 13.
   boton.addEventListener("click", () => {
     datos.aviso = null;
     elemento.remove();
