@@ -64,6 +64,7 @@ const EXIGENTE = {
 const textoExigente = ({ exigente }) => (exigente ? EXIGENTE.etiqueta : "");
 
 // `revisar`: comprobación entre varios campos. Devuelve el fallo, o nada si está bien.
+// `oculto`, en un campo: cuándo no se muestra en el formulario. Conserva su valor.
 // `grupos`: campo por el que se separa la lista en su pantalla «Configurar».
 export const COLECCIONES = {
   tareas: {
@@ -157,14 +158,15 @@ export const COLECCIONES = {
       { id: "nombre", etiqueta: "Proyecto", tipo: "texto", obligatorio: true, maximo: 120 },
       { id: "estado", etiqueta: "Estado", tipo: "opcion", opciones: ESTADOS_PROYECTO },
       { id: "siguiente", etiqueta: "Siguiente paso", tipo: "texto", maximo: 120 },
-      { id: "minutos", etiqueta: "Horas", tipo: "duracion", maximo: 5000 },
+      { id: "minutos", etiqueta: "Horas", tipo: "duracion", maximo: 5000, oculto: (proyecto) => Boolean(proyecto.objetivoId) },
     ],
     titulo: (proyecto) => proyecto.nombre,
     detalle: (proyecto) =>
       unir(
         nombreDe(ESTADOS_PROYECTO, proyecto.estado),
         proyecto.siguiente,
-        proyecto.minutos ? formatearDuracion(proyecto.minutos) : "",
+        // Convertido en objetivo, sus horas se ven y se cambian allí.
+        proyecto.minutos && !proyecto.objetivoId ? formatearDuracion(proyecto.minutos) : "",
       ),
   },
   citas: {

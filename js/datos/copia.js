@@ -23,6 +23,10 @@ function leerLista(coleccion, elementos) {
       exigir(esClave(elemento.semanalDesde));
       return { ...limpio, semanalDesde: elemento.semanalDesde };
     }
+    if (coleccion === "proyectos" && elemento.objetivoId) {
+      exigir(esId(elemento.objetivoId));
+      return { ...limpio, objetivoId: elemento.objetivoId };
+    }
     if (coleccion !== "tareas") return limpio;
     exigir(typeof elemento.hecha === "boolean");
     return { ...limpio, hecha: elemento.hecha };
@@ -75,7 +79,9 @@ export function leerCopia(texto, vacios) {
     Object.keys(COLECCIONES).map((coleccion) => [coleccion, leerLista(coleccion, datos[coleccion])]),
   );
   const objetivos = new Set(listas.objetivos.map((objetivo) => objetivo.id));
-  for (const tarea of listas.tareas) if (!objetivos.has(tarea.objetivoId)) tarea.objetivoId = null;
+  for (const uno of [...listas.tareas, ...listas.proyectos]) {
+    if (uno.objetivoId && !objetivos.has(uno.objetivoId)) uno.objetivoId = null;
+  }
 
   exigir(esObjeto(datos.agua) && (datos.agua.objetivo === null || esObjetivoAgua(datos.agua.objetivo)));
 

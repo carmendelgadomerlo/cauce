@@ -108,6 +108,7 @@ export function crearDatosDemo(ahora = new Date()) {
     deporte: [{ id: "caminar", tipo: "otros", nota: "Caminar por el parque", dias: [1, 2, 3, 4, 5, 6, 7], minutos: 45 }],
     proyectos: [
       { id: "huerto", nombre: "Huerto en la terraza", estado: "en-marcha", siguiente: "Medir las macetas", minutos: 600 },
+      { id: "expo", nombre: "Exposición de fotos", estado: "en-marcha", siguiente: "Elegir los marcos", minutos: 0, objetivoId: "fotos" },
       { id: "recetas", nombre: "Cuaderno de recetas", estado: "idea", siguiente: "", minutos: 0 },
     ],
     libros: [

@@ -18,7 +18,7 @@ import {
   recolocar,
   recolocarAlDia,
 } from "../plan/recolocacion.js";
-import { avanceSemanal, crearAligerado, ponerAlDia, repartir } from "../plan/reparto.js";
+import { avanceSemanal, crearAligerado, estaParado, ponerAlDia, repartir } from "../plan/reparto.js";
 import { minutosHechos, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
 import { ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
 import { leerCopia } from "./copia.js";
@@ -105,6 +105,14 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     semana: objetivo.minutosSemana ? avanceSemanal(datos, objetivo, hoy()) : null,
     falta: reparto.falta.get(objetivo.id) ?? 0,
   });
+
+  /** Al volver a poner en marcha un proyecto, sus horas por semana cuentan desde hoy. */
+  function reanudar(datos, proyecto, cambiarProyecto) {
+    const antes = estaParado(datos, proyecto.objetivoId);
+    cambiarProyecto();
+    const objetivo = datos.objetivos.find((uno) => uno.id === proyecto.objetivoId);
+    if (antes && !estaParado(datos, proyecto.objetivoId) && objetivo?.minutosSemana) objetivo.semanalDesde = hoy();
+  }
 
   const estaVacio = (datos, id) => {
     if (id === "agua") return !datos.agua.objetivo;
@@ -194,6 +202,8 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         proximas,
         dias,
         vencido: objetivo.fechaLimite < hoy(),
+        proyecto: datos.proyectos.find((uno) => uno.objetivoId === id) ?? null,
+        parado: estaParado(datos, id),
         opciones: calcularOpciones(datos, id, hoy()),
       };
     },
@@ -227,7 +237,9 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
           if (limpio.minutosSemana) limpio.semanalDesde = (yaEra && anterior.semanalDesde) || hoy();
         }
         if (elemento.id) {
-          Object.assign(buscar(datos, coleccion, elemento.id), limpio);
+          const guardado = buscar(datos, coleccion, elemento.id);
+          if (coleccion === "proyectos") reanudar(datos, guardado, () => Object.assign(guardado, limpio));
+          else Object.assign(guardado, limpio);
           if (coleccion === "objetivos") reintentar(datos);
           return elemento.id;
         }
@@ -239,11 +251,32 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
 
     async borrar(coleccion, id) {
       cambiar((datos) => {
+        const borrado = lista(datos, coleccion).find((elemento) => elemento.id === id);
         datos[coleccion] = lista(datos, coleccion).filter((elemento) => elemento.id !== id);
-        // Las tareas de un objetivo borrado se quedan, sin objetivo.
+        // Las tareas y el proyecto de un objetivo borrado se quedan, sin objetivo.
         if (coleccion === "objetivos") {
+          for (const proyecto of datos.proyectos) {
+            if (proyecto.objetivoId !== id) continue;
+            proyecto.objetivoId = null;
+            if (borrado?.minutos) proyecto.minutos = borrado.minutos;
+          }
           for (const tarea of datos.tareas) if (tarea.objetivoId === id) tarea.objetivoId = null;
         }
+      });
+    },
+
+    /** Crea un objetivo a partir de un proyecto y los enlaza. Activa Visión, que es donde se ve. */
+    async convertirProyecto(id, objetivo) {
+      return cambiar((datos) => {
+        const proyecto = buscar(datos, "proyectos", id);
+        if (proyecto.objetivoId) throw new Error("Este proyecto ya es un objetivo.");
+        const nuevo = { id: crearId(), ...limpiar("objetivos", objetivo) };
+        if (nuevo.minutosSemana) nuevo.semanalDesde = hoy();
+        datos.objetivos.push(nuevo);
+        proyecto.objetivoId = nuevo.id;
+        const { modulos } = datos.preferencias;
+        if (!modulos.includes("vision")) modulos.push("vision");
+        return nuevo.id;
       });
     },
 

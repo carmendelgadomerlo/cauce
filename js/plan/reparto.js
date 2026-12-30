@@ -15,6 +15,12 @@ export const crearAligerado = () => ({ dia: null, minutos: 0, objetivos: [], vis
 const sumarMinutos = (lista) => lista.reduce((suma, uno) => suma + uno.minutos, 0);
 const esBloque = (actividad) => Boolean(actividad.objetivoId);
 
+/** Si el objetivo viene de un proyecto en pausa o terminado. Entonces no se reparten sus horas. */
+export const estaParado = (datos, objetivoId) =>
+  datos.proyectos.some(
+    (proyecto) => proyecto.objetivoId === objetivoId && ["en-pausa", "terminado"].includes(proyecto.estado),
+  );
+
 function contarDias(desde, hasta) {
   let dias = 0;
   for (let dia = desde; dia <= hasta; dia = sumarDias(dia, 1)) dias += 1;
@@ -146,7 +152,7 @@ function calcularReparto(datos, hoy, patron = null) {
 
   const objetivos = datos.objetivos
     .map((objetivo, indice) => ({ objetivo, indice }))
-    .filter(({ objetivo }) => objetivo.minutos || objetivo.minutosSemana)
+    .filter(({ objetivo }) => (objetivo.minutos || objetivo.minutosSemana) && !estaParado(datos, objetivo.id))
     .sort(
       (una, otra) =>
         una.objetivo.fechaLimite.localeCompare(otra.objetivo.fechaLimite) ||
