@@ -81,6 +81,8 @@ function empezar() {
 
 // --- Pantallas
 
+const PESTANAS_VISION = ["tablero", "montana"];
+
 // `menu`: enlace de la barra que se resalta, si no es el de la propia pantalla.
 // `sinBarra`: la pantalla se ve antes de entrar en la app.
 export const RUTAS = {
@@ -88,7 +90,7 @@ export const RUTAS = {
   calendario: { nombre: "Calendario", mostrar: mostrarCalendario },
   vision: {
     nombre: "Visión",
-    mostrar: (destino, datos, id) => (id ? mostrarObjetivo(destino, datos, id) : mostrarVision(destino, datos)),
+    mostrar: (destino, datos, id) => (!id || PESTANAS_VISION.includes(id) ? mostrarVision(destino, datos, id) : mostrarObjetivo(destino, datos, id)),
   },
   mas: { nombre: "Más", mostrar: mostrarMas },
   modulos: { nombre: "Mis módulos", mostrar: mostrarModulos, menu: "mas" },

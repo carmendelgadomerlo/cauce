@@ -2,10 +2,11 @@ import { crear, crearBoton, crearBotonIcono } from "../dom.js";
 import { formatearDuracion } from "../plan/duracion.js";
 import { deClave } from "../plan/fechas.js";
 import { estaConseguido } from "../plan/montana.js";
-import { crearBarra, crearFila, crearVacio, crearVolver, formatearFecha, montarPantalla, textoHoras } from "./comunes.js";
-import { abrirEditor } from "./editor.js";
+import { crearApagado, crearBarra, crearFila, crearVacio, crearVolver, formatearFecha, montarPantalla, textoHoras } from "./comunes.js";
+import { abrirEditor, abrirVentana, crearControl } from "./editor.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 import { crearMontana } from "./montana.js";
+import { crearMiTablero } from "./tablero.js";
 
 const PERIODOS = [
   { id: "mensual", nombre: "Este mes", vacio: "Sin objetivos mensuales." },
@@ -17,68 +18,123 @@ const DIAS_A_LA_VISTA = 7;
 
 const formatoDia = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" });
 
-export function mostrarVision(contenedor, almacen) {
-  const vista = { periodo: null }; // Se mantiene al recargar después de guardar.
+const PESTANAS = [
+  { id: "tablero", nombre: "Mi tablero" },
+  { id: "montana", nombre: "Mi montaña" },
+];
+
+/** `id`: la pestaña, «tablero» o «montana». */
+export function mostrarVision(contenedor, almacen, id = PESTANAS[0].id) {
+  const esTablero = id === "tablero";
+  // Se mantiene al recargar después de guardar. `anterior`: el tablero de otro periodo que se mira.
+  const vista = { periodo: "anual", anterior: null };
+  const pestanas = crear(
+    "nav",
+    { class: "pestanas", "aria-label": "Qué ver en Visión" },
+    ...PESTANAS.map((una) => crear("a", { href: `#/vision/${una.id}`, ...(una.id === id ? { "aria-current": "page" } : {}) }, una.nombre)),
+  );
   return montarPantalla(contenedor, {
     titulo: "Visión",
     lineas: [crear("p", {}, "Lo que quieres conseguir, con calma.")],
     clase: "columnas",
-    cargando: "Cargando tus objetivos…",
-    error: "No he podido cargar tus objetivos",
-    pedir: async () => ({ objetivos: await almacen.cargarObjetivos(), montanas: await almacen.cargarMontanas() }),
-    pintar: (datos, { recargar }) => crearVision(almacen, datos, vista, recargar),
+    cargando: "Cargando tu visión…",
+    error: "No he podido cargar tu visión",
+    pedir: async () => ({
+      activo: (await almacen.cargarMenu()).has("vision"),
+      ...(esTablero ? { tablero: await almacen.cargarTablero(vista.periodo, vista.anterior) } : { objetivos: await almacen.cargarObjetivos(), montanas: await almacen.cargarMontanas() }),
+    }),
+    pintar: ({ activo, ...datos }, { recargar }) => [
+      activo ? "" : crearApagado(),
+      crear("div", { class: "ancho-completo vision__barra" }, pestanas, crearSelectorPeriodo(vista, recargar)),
+      ...(esTablero ? crearMiTablero(almacen, datos.tablero, vista, recargar) : crearMiMontana(almacen, datos, vista, recargar)),
+    ],
   });
 }
 
-function crearVision(almacen, { objetivos, montanas }, vista, recargar) {
+function crearSelectorPeriodo(vista, recargar) {
+  const opciones = PERIODOS.filter(({ montana }) => montana).toReversed();
+  return crear(
+    "div",
+    { class: "botones", role: "group", "aria-label": "Periodo" },
+    ...opciones.map(({ id, montana }) => {
+      const boton = crearBoton(montana, () => {
+        Object.assign(vista, { periodo: id, anterior: null });
+        recargar([`periodo-${id}`]);
+      }, "opcion");
+      boton.setAttribute("aria-pressed", String(id === vista.periodo));
+      boton.dataset.foco = `periodo-${id}`;
+      return boton;
+    }),
+  );
+}
+
+function crearMiMontana(almacen, { objetivos, montanas }, { periodo }, recargar) {
   const anadir = crearBoton("Añadir objetivo", async () => {
     if (await abrirEditor(almacen, "objetivos")) recargar(["anadir-objetivo"]);
   });
   anadir.dataset.foco = "anadir-objetivo";
+  const irALista = () => document.querySelector(`#lista-${periodo}`)?.focus();
+  const montana = crearMontana(montanas[periodo], periodo, irALista);
+  // Si no se puede guardar que ya se ha visto, solo pasa que la próxima vez volverá a subir.
+  almacen.verMontana(periodo).catch(() => {});
   return [
-    crearMontanas(almacen, montanas, vista),
+    crear("div", { class: "ancho-completo" }, montana),
     ...(objetivos.length
-      ? PERIODOS.map((periodo) => crearPeriodo(periodo, objetivos))
+      ? PERIODOS.map((uno) => crearPeriodo(uno, objetivos, almacen, recargar))
       : [crearVacio("Aún no tienes objetivos", "Cuando añadas uno, aparecerá aquí.")]),
     crear("div", { class: "tarjeta ancho-completo" }, anadir),
   ];
 }
 
-/** Las dos montañas, con pestañas. `vista.periodo` es la que se está mirando. */
-function crearMontanas(almacen, montanas, vista) {
-  vista.periodo ??= montanas.anual.total || !montanas.semestral.total ? "anual" : "semestral";
-  const hueco = crear("div", {});
-  const pintar = () => {
-    const { periodo } = vista;
-    const irALista = () => document.querySelector(`#lista-${periodo}`)?.focus();
-    hueco.replaceChildren(crearMontana(montanas[periodo], periodo, irALista));
-    // Ya se ha visto subir: no se repite al volver a esta pestaña.
-    montanas[periodo] = { ...montanas[periodo], desde: montanas[periodo].avance, celebrar: false };
-    // Si no se puede guardar, solo pasa que la próxima vez volverá a subir.
-    almacen.verMontana(periodo).catch(() => {});
-  };
-  const opciones = PERIODOS.filter(({ montana }) => montana).map(({ id, montana }) => {
-    const control = crear("input", { class: "segmento__control", type: "radio", name: "montana", value: id });
-    control.checked = id === vista.periodo;
-    control.addEventListener("change", () => {
-      vista.periodo = id;
-      pintar();
+/** Botón de un objetivo conseguido. Si lo está por sus horas, pregunta cuántas más hacen falta. */
+function crearReanudar(almacen, { id, titulo, minutos, hechos }, recargar) {
+  const porHoras = minutos > 0 && hechos >= minutos;
+  const boton = crearBoton("Volver a ponerlo en marcha", async () => {
+    let deshacer;
+    if (porHoras) deshacer = await pedirMasHoras(almacen, id, titulo, hechos);
+    else if (!(await intentar(async () => (deshacer = await almacen.reanudarObjetivo(id))))) return;
+    if (!deshacer) return;
+    const foco = [`conseguido-${id}`];
+    recargar(foco);
+    mostrarMensaje("Vuelve a estar en marcha.", async () => {
+      await deshacer();
+      recargar(foco);
     });
-    return crear("label", { class: "segmento" }, control, montana);
-  });
-  pintar();
-  return crear(
-    "div",
-    { class: "ancho-completo pila" },
-    crear("div", { class: "tarjeta segmentos", role: "radiogroup", "aria-label": "Montaña" }, ...opciones),
-    hueco,
-  );
+  }, "boton boton--secundario");
+  boton.setAttribute("aria-label", `Volver a poner en marcha «${titulo}»`);
+  boton.dataset.foco = `conseguido-${id}`;
+  return boton;
 }
 
-function crearPeriodo({ id, nombre, vacio }, objetivos) {
+/** Devuelve cómo deshacerlo, o null si se cancela. */
+function pedirMasHoras(almacen, id, titulo, hechos) {
+  return abrirVentana("Volver a ponerlo en marcha", (cerrar) => {
+    const campo = crearControl({ id: "mas", etiqueta: "¿Cuántas horas más hacen falta?", tipo: "duracion", obligatorio: true, maximo: 9999 }, 0);
+    const error = crear("p", { class: "formulario__error", role: "alert" });
+    const formulario = crear(
+      "form",
+      { class: "pila" },
+      crear("p", {}, `En «${titulo}» llevas ${formatearDuracion(hechos)}, que se conservan.`),
+      campo.nodo,
+      error,
+      crear("div", { class: "botones" }, crear("button", { class: "boton", type: "submit" }, "Guardar"), crearBoton("Cancelar", () => cerrar(), "boton boton--secundario")),
+    );
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      try {
+        cerrar(await almacen.reanudarObjetivo(id, campo.leer()));
+      } catch (fallo) {
+        error.textContent = `No he podido guardar. ${fallo.message}`;
+      }
+    });
+    return formulario;
+  });
+}
+
+function crearPeriodo({ id, nombre, vacio }, objetivos, almacen, recargar) {
   const filas = objetivos
     .filter((objetivo) => objetivo.periodo === id)
-    .map(crearFilaObjetivo);
+    .map((objetivo) => crearFilaObjetivo(almacen, objetivo, recargar));
   return crear(
     "section",
     { class: "tarjeta" },
@@ -89,12 +145,17 @@ function crearPeriodo({ id, nombre, vacio }, objetivos) {
 
 const textoSemana = (hechos, minutos) => `Esta semana: ${textoHoras(hechos, minutos)}`;
 
-function crearFilaObjetivo({ id, titulo, fechaLimite, hechos, minutos, semana, falta, conseguido }) {
+/** Un objetivo conseguido sin horas solo dice que lo está. */
+const textoAvance = (conTick) => (hechos, minutos) => (conTick && !hechos && !minutos ? "" : textoHoras(hechos, minutos));
+
+function crearFilaObjetivo(almacen, objetivo, recargar) {
+  const { id, titulo, fechaLimite, hechos, minutos, semana, falta } = objetivo;
+  const conTick = estaConseguido(objetivo);
   const detalle = `Hasta el ${formatearFecha(fechaLimite)}`;
   // Sin horas totales, la barra sigue la semana.
-  const medida = semana ? { ...semana, texto: textoSemana } : { hechos, minutos };
+  const medida = semana ? { ...semana, texto: textoSemana } : { hechos, minutos, texto: textoAvance(conTick) };
   const fila = crearFila({ id, titulo, detalle, ...medida });
-  if (estaConseguido({ conseguido, minutos, hechos })) fila.append(crear("p", { class: "marcado--hecho" }, "✓ Conseguido"));
+  if (conTick) fila.append(crear("p", { class: "marcado--hecho" }, "✓ Conseguido"), crearReanudar(almacen, objetivo, recargar));
   if (falta) fila.append(crear("p", { class: "texto-suave" }, `No caben ${formatearDuracion(falta)}. Abre su plan para verlo.`));
   return fila;
 }
@@ -103,7 +164,7 @@ function crearFilaObjetivo({ id, titulo, fechaLimite, hechos, minutos, semana, f
 export function mostrarObjetivo(contenedor, almacen, id) {
   return montarPantalla(contenedor, {
     titulo: "Plan del objetivo",
-    lineas: [crearVolver("#/vision", "Visión")],
+    lineas: [crearVolver("#/vision/montana", "Mi montaña")],
     clase: "columnas",
     cargando: "Cargando el plan…",
     error: "No he podido cargar el plan",
@@ -117,21 +178,21 @@ function crearObjetivo(almacen, objetivo, recargar) {
 
   const editarObjetivo = async () => {
     const resultado = await abrirEditor(almacen, "objetivos", objetivo);
-    if (resultado === "borrado") location.hash = "#/vision";
+    if (resultado === "borrado") location.hash = "#/vision/montana";
     else if (resultado) recargar();
   };
-  const marcar = async (conseguido) => {
-    if (!(await intentar(() => almacen.marcarObjetivo(objetivo.id, conseguido)))) return;
-    recargar(["conseguido"]);
-    mostrarMensaje(conseguido ? "Conseguido. Su bandera ya tiene tick." : "Vuelve a estar en marcha.", async () => {
-      await almacen.marcarObjetivo(objetivo.id, !conseguido);
-      recargar(["conseguido"]);
+  const foco = [`conseguido-${objetivo.id}`];
+  const botonConseguir = crearBoton("Marcar como conseguido", async () => {
+    if (!(await intentar(() => almacen.marcarObjetivo(objetivo.id, true)))) return;
+    recargar(foco);
+    mostrarMensaje("Conseguido. Su bandera ya tiene tick.", async () => {
+      await almacen.marcarObjetivo(objetivo.id, false);
+      recargar(foco);
     });
-  };
-  const botonConseguido = crearBoton(objetivo.conseguido ? "Quitar «conseguido»" : "Marcar como conseguido", () => marcar(!objetivo.conseguido), "boton boton--secundario");
-  botonConseguido.dataset.foco = "conseguido";
-  // Con todas las horas hechas ya lleva tick: el botón sobra.
+  }, "boton boton--secundario");
+  botonConseguir.dataset.foco = foco[0];
   const conTick = estaConseguido(objetivo);
+  const avance = textoAvance(conTick)(objetivo.hechos, objetivo.minutos);
   const editarTarea = async (tarea) => {
     if (await abrirEditor(almacen, "tareas", tarea)) recargar();
   };
@@ -164,7 +225,7 @@ function crearObjetivo(almacen, objetivo, recargar) {
         "div",
         { class: "elemento__texto" },
         crear("p", {}, tarea.titulo),
-        crear("p", { class: "texto-suave" }, `${formatoDia.format(deClave(tarea.fecha))} · ${formatearDuracion(tarea.minutos)}`),
+        crear("p", { class: "texto-suave" }, `${formatoDia.format(deClave(tarea.fecha))} · ${tarea.minutos ? formatearDuracion(tarea.minutos) : "Sin tiempo"}`),
       ),
       crearBotonIcono("editar", `Editar «${tarea.titulo}»`, () => editarTarea(tarea)),
     ),
@@ -176,7 +237,7 @@ function crearObjetivo(almacen, objetivo, recargar) {
       { class: "tarjeta" },
       crear("h2", {}, titulo),
       conTick ? crear("p", { class: "marcado--hecho" }, "✓ Conseguido") : "",
-      crear("p", { class: "texto-grande" }, textoHoras(hechos, minutos)),
+      avance ? crear("p", { class: "texto-grande" }, avance) : "",
       minutos ? crearBarra("Horas hechas", hechos, minutos) : "",
       crear(
         "dl",
@@ -186,7 +247,7 @@ function crearObjetivo(almacen, objetivo, recargar) {
       crear(
         "div",
         { class: "botones" },
-        conTick && !objetivo.conseguido ? "" : botonConseguido,
+        conTick ? crearReanudar(almacen, objetivo, recargar) : botonConseguir,
         crearBoton("Editar objetivo", editarObjetivo, "boton boton--secundario"),
       ),
     ),

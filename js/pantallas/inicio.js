@@ -8,6 +8,7 @@ import { crearTuEstanteria } from "./libros.js";
 import { intentar } from "./mensajes.js";
 import { crearTuMontana } from "./montana.js";
 import { crearQueNoSeTePase } from "./renovaciones.js";
+import { crearTuTablero } from "./tablero.js";
 import { crearTarjetas } from "./tarjetas.js";
 import { crearTuDia } from "./tu-dia.js";
 
@@ -29,6 +30,7 @@ export function mostrarInicio(contenedor, almacen) {
       pintarFrase(frase, dia.frase);
       const parejas = [
         dia.modulos.has("renovaciones") ? crearQueNoSeTePase(dia) : null,
+        dia.tablero ? crearTuTablero(almacen, dia) : null,
         dia.montana ? crearTuMontana(dia) : null,
         dia.modulos.has("dias") ? crearTusDias(almacen, dia) : null,
         dia.modulos.has("libros") ? crearTuEstanteria(almacen, dia, pantalla.recargar) : null,

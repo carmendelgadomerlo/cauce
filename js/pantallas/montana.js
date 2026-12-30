@@ -4,6 +4,8 @@ import { crearTituloSeccion } from "./comunes.js";
 
 const DURACION = 1000; // Milisegundos de subida, como mucho.
 const SENDERO = "M122 236C180 226 260 222 268 200S180 176 206 156S290 150 280 126S252 112 270 98S302 82 304 60";
+const CERCA = 30; // Distancia a una bandera desde la que la persona empieza a apartarse.
+const PASO_ATRAS = 17;
 const PERIODOS = { semestral: "semestre", anual: "año" };
 
 const sinMovimiento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -19,7 +21,7 @@ export function crearTuMontana({ montana }) {
   return crear(
     "section",
     { "aria-labelledby": "titulo-montana" },
-    crearTituloSeccion("titulo-montana", "Tu montaña", { href: "#/vision", texto: "Visión" }),
+    crearTituloSeccion("titulo-montana", "Tu montaña", { href: "#/vision/montana", texto: "Abrir" }),
     crear("div", { class: "tarjeta montana montana--mini" }, crearDibujo(montana, "anual"), ...crearTextos(montana, "anual")),
   );
 }
@@ -53,8 +55,12 @@ function crearDibujo(montana, periodo, { alPulsarGrupo, desde = montana.avance }
   const puntoEn = (parte) => sendero.getPointAtLength(largo * Math.min(1, Math.max(0, parte)));
 
   const persona = crearPersona();
+  const mastiles = montana.banderas.map(({ posicion }) => puntoEn(posicion).x);
   const poner = (parte) => {
-    const { x, y } = puntoEn(parte);
+    const punto = puntoEn(parte);
+    // Al llegar a una bandera se queda a su izquierda, para que se vean las dos.
+    const apartar = Math.max(0, ...mastiles.map((x) => 1 - Math.abs(x - punto.x) / CERCA));
+    const [x, y] = [punto.x - PASO_ATRAS * apartar, punto.y + 3 * apartar];
     persona.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
   };
   const etiqueta =
