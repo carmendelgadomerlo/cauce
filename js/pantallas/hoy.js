@@ -9,6 +9,7 @@ import { abrirEditor } from "./editor.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 import { crearSkincare, crearSuplementos } from "./rutinas.js";
 
+const ENERGIA_BAJA = 2; // Con 1 o 2 se ofrece aligerar el día.
 const NIVELES_ENERGIA = ["Muy baja", "Baja", "Media", "Alta", "Muy alta"];
 
 const formatoFecha = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" });
@@ -32,7 +33,7 @@ export function mostrarHoy(contenedor, almacen) {
 function crearDia(almacen, dia, { recargar }) {
   const horas = crearHoras([...dia.tareas, ...dia.actividades]);
   const lateral = [];
-  if (dia.modulos.has("energia")) lateral.push(crearEnergia(almacen, dia));
+  if (dia.modulos.has("energia")) lateral.push(crearEnergia(almacen, dia, recargar));
   if (dia.vasos) lateral.push(crearAgua(almacen, dia));
   if (horas.hayMinutos) lateral.push(horas.tarjeta);
   if (dia.proyectos.length) lateral.push(crearProyectos(dia.proyectos));
@@ -41,7 +42,8 @@ function crearDia(almacen, dia, { recargar }) {
   if (dia.citas.length) {
     partes.push(crearTarjetaCitas("Citas de hoy", dia.citas, { clase: "tarjeta ancho-completo", fecha: dia.fecha }));
   }
-  if (dia.movidas.length) partes.push(crearAviso(almacen, dia, recargar));
+  if (dia.movidas.length) partes.push(crearAvisoMovidas(almacen, dia, recargar));
+  if (dia.aligerado) partes.push(crearAvisoAligerado(almacen, dia, recargar));
   if (dia.noCaben.length) partes.push(crearNoCaben(dia.noCaben));
   if (lateral.length) partes.push(crear("div", { class: "pila" }, ...lateral));
   const principal = crear("div", { class: "pila" }, crearTareas(almacen, dia, horas.actualizar, recargar));
@@ -53,32 +55,60 @@ function crearDia(almacen, dia, { recargar }) {
   return partes;
 }
 
-/** Qué tareas ha movido la app hoy, con la opción de deshacerlo. */
-function crearAviso(almacen, { movidas, fecha }, recargar) {
-  const frases = movidas.map(({ titulo, partes }) => {
-    const sitios = partes.map((parte) => `${formatearDuracion(parte.minutos)} ${textoDestino(parte.fecha, fecha)}`);
-    return `«${titulo}»: ${formatoLista.format(sitios)}.`;
+/** Tareas que la app ha movido hoy porque quedaron sin hacer. */
+function crearAvisoMovidas(almacen, { movidas, fecha }, recargar) {
+  return crearAviso({
+    titulo: `He movido ${movidas.length === 1 ? "una tarea" : `${movidas.length} tareas`} sin hacer`,
+    frases: movidas.map((movida) => describirMovida(movida, fecha)),
+    deshacer: () => almacen.deshacerMovidas(),
+    deshecho: "Deshecho. Tus tareas vuelven a pendientes.",
+    aceptar: () => almacen.aceptarMovidas(),
+    recargar,
   });
+}
+
+/** Lo que se ha pasado a otros días al aligerar. */
+function crearAvisoAligerado(almacen, { aligerado, fecha }, recargar) {
+  return crearAviso({
+    titulo: "He aligerado tu día",
+    frases: [
+      ...aligerado.movidas.map((movida) => describirMovida(movida, fecha)),
+      ...aligerado.objetivos.map(({ titulo, minutos }) => `«${titulo}»: ${formatearDuracion(minutos)} menos hoy, que se reparten en otros días.`),
+    ],
+    deshacer: () => almacen.deshacerAligerado(),
+    deshecho: "Deshecho. Tu día vuelve a estar como antes.",
+    aceptar: () => almacen.aceptarAligerado(),
+    recargar,
+  });
+}
+
+function describirMovida({ titulo, partes }, hoy) {
+  const sitios = partes.map((parte) => `${formatearDuracion(parte.minutos)} ${textoDestino(parte.fecha, hoy)}`);
+  return `«${titulo}»: ${formatoLista.format(sitios)}.`;
+}
+
+/** Aviso de algo que ha cambiado en el plan, con la opción de deshacerlo. */
+function crearAviso({ titulo, frases, deshacer, deshecho, aceptar, recargar }) {
   return crear(
     "section",
-    { class: "aviso ancho-completo", "aria-labelledby": "titulo-aviso" },
+    { class: "aviso ancho-completo", "aria-label": titulo },
     crearIcono("M4 12h15M13 6l6 6-6 6", "aviso__icono"),
     crear(
       "div",
       { class: "aviso__texto" },
-      crear("h2", { id: "titulo-aviso", class: "aviso__titulo" }, `He movido ${movidas.length === 1 ? "una tarea" : `${movidas.length} tareas`} sin hacer`),
+      crear("h2", { class: "aviso__titulo" }, titulo),
       crear("ul", {}, ...frases.map((frase) => crear("li", {}, frase))),
     ),
     crear(
       "div",
       { class: "aviso__acciones" },
       crearBoton("Deshacer", async () => {
-        if (!(await intentar(() => almacen.deshacerMovidas()))) return;
-        mostrarMensaje("Deshecho. Tus tareas vuelven a pendientes.");
+        if (!(await intentar(deshacer))) return;
+        mostrarMensaje(deshecho);
         recargar();
       }),
       crearBoton("Entendido", async () => {
-        if (await intentar(() => almacen.aceptarMovidas())) recargar();
+        if (await intentar(aceptar)) recargar();
       }),
     ),
   );
@@ -113,8 +143,9 @@ function crearNoCaben(objetivos) {
   );
 }
 
-function crearEnergia(almacen, dia) {
+function crearEnergia(almacen, dia, recargar) {
   const resumen = crear("p", { class: "texto-suave", "aria-live": "polite" });
+  const oferta = crear("div", { class: "energia__oferta", "aria-live": "polite" });
   let elegido = dia.energia;
   const controles = [];
 
@@ -125,6 +156,8 @@ function crearEnergia(almacen, dia) {
     resumen.textContent = elegido
       ? `Hoy: ${elegido}, ${NIVELES_ENERGIA[elegido - 1].toLowerCase()}.`
       : "Puedes marcarla o dejarla sin marcar.";
+    const esBaja = elegido && elegido <= ENERGIA_BAJA;
+    oferta.replaceChildren(...(esBaja ? crearOferta(almacen, dia.aligerar, recargar) : []));
   };
 
   const opciones = NIVELES_ENERGIA.map((nombre, indice) => {
@@ -152,7 +185,24 @@ function crearEnergia(almacen, dia) {
     crear("h2", { id: "titulo-energia" }, "¿Cómo estás de energía?"),
     crear("div", { class: "energia", role: "radiogroup", "aria-labelledby": "titulo-energia" }, ...opciones),
     resumen,
+    oferta,
   );
+}
+
+/** Con poca energía se ofrece aligerar. La app no lo hace sola. */
+function crearOferta(almacen, aligerar, recargar) {
+  if (aligerar === "no") {
+    return [crear("p", {}, "No puedo pasar a otro día lo que requiere concentración: no hay sitio o llegarías tarde a un objetivo.")];
+  }
+  if (aligerar !== "si") return [];
+  return [
+    crear("p", {}, "Si quieres, paso a otros días lo que requiere concentración."),
+    crearBoton("Aligerar el día", async () => {
+      if (!(await intentar(() => almacen.aligerarDia()))) return;
+      mostrarMensaje("He aligerado tu día.");
+      recargar();
+    }),
+  ];
 }
 
 function crearHoras(elementos) {

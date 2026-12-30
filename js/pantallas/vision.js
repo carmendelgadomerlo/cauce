@@ -114,6 +114,7 @@ function crearObjetivo(almacen, objetivo, recargar) {
       : []),
     ["Periodo", periodo],
     ["Prioridad", prioridad],
+    ...(objetivo.exigente ? [["Requiere concentración", "Sí"]] : []),
   ];
   const tareas = proximas.map((tarea) =>
     crear(
@@ -151,7 +152,7 @@ function crearObjetivo(almacen, objetivo, recargar) {
       tareas.length
         ? crear("ul", { class: "lista" }, ...tareas)
         : crear("p", { class: "texto-suave" }, "No hay tareas previstas."),
-      crearBoton("Añadir tarea", () => editarTarea({ objetivoId: objetivo.id })),
+      crearBoton("Añadir tarea", () => editarTarea({ objetivoId: objetivo.id, exigente: objetivo.exigente })),
     ),
   ];
 }

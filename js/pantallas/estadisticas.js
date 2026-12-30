@@ -1,5 +1,6 @@
 import { crear } from "../dom.js";
 import { textoVasos } from "../modulos/agua.js";
+import { DIAS } from "../modulos/colecciones.js";
 import { deClave } from "../plan/fechas.js";
 import { crearFila, crearVacio, crearVolver, crearBarra, montarPantalla, textoHoras } from "./comunes.js";
 import { textoMarcados, textoPasos } from "./rutinas.js";
@@ -8,6 +9,9 @@ const formato = (opciones) => new Intl.DateTimeFormat("es-ES", opciones);
 const dia = formato({ weekday: "long", day: "numeric" });
 const diaMes = formato({ day: "numeric", month: "long" });
 const mes = formato({ month: "long", year: "numeric" });
+
+const lista = new Intl.ListFormat("es-ES");
+const decimal = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
 
 const PERIODOS = [
   { id: "semana", nombre: "Semana", titulo: "Últimos 7 días", etiqueta: (fecha) => dia.format(fecha) },
@@ -30,6 +34,10 @@ export function mostrarEstadisticas(contenedor, almacen) {
 function crearEstadisticas(datos) {
   if (!datos) return [crearVacio("Aún no hay datos", "Cuando lleves unos días, verás aquí lo que has hecho.")];
 
+  const energia = datos.energia ? [crearEnergia(datos.energia)] : [];
+  // Puede haber energía marcada y nada más.
+  if (!datos.semana) return energia;
+
   const resultado = crear("div", { class: "dos-columnas" });
   const elegir = (periodo) => resultado.replaceChildren(...crearPeriodo(periodo, datos[periodo.id]));
 
@@ -44,6 +52,7 @@ function crearEstadisticas(datos) {
   return [
     crear("div", { class: "tarjeta segmentos", role: "radiogroup", "aria-label": "Periodo" }, ...opciones),
     resultado,
+    ...energia,
   ];
 }
 
@@ -89,4 +98,45 @@ function crearMedida(titulo, etiqueta, tramos, { nombre, texto }) {
       ),
     ),
   ];
+}
+
+/** Energía media de cada día de la semana. Son observaciones, no consejos. */
+function crearEnergia({ registros, medias, altos, bajos }) {
+  const tarjeta = crear("section", { class: "tarjeta" }, crear("h2", {}, "Tu energía"));
+  if (!medias) {
+    const llevas = `Llevas ${registros} ${registros === 1 ? "registro" : "registros"}.`;
+    tarjeta.append(
+      crear("p", {}, `${llevas} Con cuatro semanas y al menos tres registros de cada día, verás aquí tus patrones.`),
+    );
+    return tarjeta;
+  }
+  tarjeta.append(
+    crear("p", {}, describirPatron(altos, bajos)),
+    crear("p", { class: "texto-suave" }, "Sale de lo que has marcado tú. No es un consejo de salud."),
+    crear(
+      "ul",
+      { class: "lista" },
+      ...medias.map(({ dia, media }) =>
+        crearFila({
+          titulo: DIAS[dia - 1].nombre,
+          hechos: media,
+          minutos: 5,
+          texto: (valor) => `${decimal.format(valor)} de 5 de media`,
+          unidad: "Energía",
+        }),
+      ),
+    ),
+  );
+  return tarjeta;
+}
+
+/** «los lunes y los sábados». */
+const nombrar = (dias) =>
+  lista.format(dias.map((dia) => `los ${DIAS[dia - 1].nombre.toLowerCase()}${dia > 5 ? "s" : ""}`));
+
+function describirPatron(altos, bajos) {
+  if (altos.length && bajos.length) return `En tus registros, ${nombrar(altos)} sueles marcar más energía y ${nombrar(bajos)}, menos.`;
+  if (altos.length) return `En tus registros, ${nombrar(altos)} sueles marcar más energía.`;
+  if (bajos.length) return `En tus registros, ${nombrar(bajos)} sueles marcar menos energía.`;
+  return "En tus registros, tu energía es parecida todos los días.";
 }

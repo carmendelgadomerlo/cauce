@@ -120,6 +120,8 @@ function crearControl(campo, valor, objetivos) {
   switch (campo.tipo) {
     case "duracion":
       return crearDuracion(campo, valor);
+    case "casilla":
+      return crearCasilla(campo, valor);
     case "dias":
       return crearDias(campo, valor);
     case "opcion":
@@ -211,6 +213,21 @@ function crearDuracion(campo, valor = 0) {
       crear("div", { class: "grupo__duracion" }, horas.nodo, minutos.nodo),
     ),
     leer,
+  };
+}
+
+function crearCasilla(campo, valor = false) {
+  const idAyuda = `ayuda-${campo.id}`;
+  const casilla = crear("input", { class: "tarea__casilla", type: "checkbox", id: `campo-${campo.id}`, "aria-describedby": idAyuda });
+  casilla.checked = valor;
+  return {
+    nodo: crear(
+      "div",
+      {},
+      crear("label", { class: "casilla" }, casilla, campo.etiqueta),
+      crear("p", { class: "texto-suave", id: idAyuda }, campo.ayuda),
+    ),
+    leer: () => casilla.checked,
   };
 }
 

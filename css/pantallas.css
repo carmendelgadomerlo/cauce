@@ -180,6 +180,10 @@
   text-transform: uppercase;
 }
 
+.energia__oferta .boton {
+  margin-top: var(--espacio-s);
+}
+
 .opciones__opcion {
   padding: var(--espacio-s) 0;
 }

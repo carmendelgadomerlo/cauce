@@ -114,6 +114,15 @@
   font-weight: 700;
 }
 
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
+  min-height: var(--alto-tactil);
+  font-weight: 700;
+  cursor: pointer;
+}
+
 /* Interruptor ------------------------------------------------------------ */
 .interruptor {
   display: flex;
