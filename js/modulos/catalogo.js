@@ -14,7 +14,7 @@ export const MODULOS = [
   { id: "suplementos", nombre: "Suplementos", descripcion: "Los que añadas, con su momento del día.", disponible: true, coleccion: "suplementos", tarjeta: true },
   { id: "skincare", nombre: "Skincare", descripcion: "Rutinas de mañana y de noche.", disponible: true, coleccion: "skincare", tarjeta: true },
   { id: "proyectos", nombre: "Proyectos", descripcion: "Ideas, siguiente paso y horas.", disponible: true, coleccion: "proyectos", tarjeta: true },
-  { id: "libros", nombre: "Libros", descripcion: "Pendientes, leyendo y leídos.", disponible: true, coleccion: "libros", tarjeta: true },
+  { id: "libros", nombre: "Libros", descripcion: "Pendientes, leyendo y leídos.", disponible: true, coleccion: "libros", ruta: "#/libros", tarjeta: true },
   { id: "renovaciones", nombre: "Renovaciones", descripcion: "Lo que caduca, se repite o tiene un plazo.", disponible: true, coleccion: "renovaciones", ruta: "#/renovaciones", tarjeta: true },
   { id: "dias", nombre: "Tus días", descripcion: "Cómo ha ido cada día, con un toque.", disponible: true },
   { id: "guardados", nombre: "Guardados", descripcion: "Enlaces de sitios y planes." },

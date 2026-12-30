@@ -3,6 +3,7 @@ import { crear } from "../dom.js";
 import { saludar } from "../plan/saludo.js";
 import { crearCabecera, crearTituloSeccion, montarPantalla } from "./comunes.js";
 import { crearTusDias } from "./dias.js";
+import { crearTuEstanteria } from "./libros.js";
 import { crearTuMontana } from "./montana.js";
 import { crearQueNoSeTePase } from "./renovaciones.js";
 import { crearTarjetas } from "./tarjetas.js";
@@ -31,6 +32,7 @@ export function mostrarInicio(contenedor, almacen) {
         dia.modulos.has("renovaciones") ? crearQueNoSeTePase(dia) : null,
         dia.montana ? crearTuMontana(dia) : null,
         dia.modulos.has("dias") ? crearTusDias(almacen, dia) : null,
+        dia.modulos.has("libros") ? crearTuEstanteria(almacen, dia, pantalla.recargar) : null,
       ].filter(Boolean);
       return [
         crearDeUnVistazo(almacen, dia, pantalla.recargar),

@@ -8,6 +8,7 @@ import { mostrarCalendario } from "./pantallas/calendario.js";
 import { mostrarEntrada } from "./pantallas/entrada.js";
 import { mostrarEstadisticas } from "./pantallas/estadisticas.js";
 import { mostrarInicio } from "./pantallas/inicio.js";
+import { mostrarLibros } from "./pantallas/libros.js";
 import { mostrarMas } from "./pantallas/mas.js";
 import { mostrarModulo } from "./pantallas/modulo.js";
 import { mostrarModulos } from "./pantallas/modulos.js";
@@ -89,6 +90,7 @@ const RUTAS = {
   mas: { nombre: "Más", mostrar: mostrarMas },
   modulos: { nombre: "Mis módulos", mostrar: mostrarModulos, menu: "mas" },
   modulo: { nombre: (id) => buscarModulo(id)?.nombre ?? "Módulo", mostrar: mostrarModulo, menu: "inicio" },
+  libros: { nombre: "Libros", mostrar: mostrarLibros, menu: "inicio" },
   renovaciones: { nombre: "Renovaciones", mostrar: mostrarRenovaciones, menu: "inicio" },
   estadisticas: { nombre: "Estadísticas", mostrar: mostrarEstadisticas, menu: "mas" },
   ajustes: { nombre: "Ajustes", mostrar: mostrarAjustes, menu: "mas" },
