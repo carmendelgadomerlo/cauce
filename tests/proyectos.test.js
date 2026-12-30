@@ -100,9 +100,9 @@ test("deporte y lectura sin hacer no se acumulan al día siguiente", async () =>
   await almacen.activarModulo("deporte", true);
   await almacen.activarModulo("libros", true);
   await almacen.guardar("deporte", { tipo: "yoga", nota: "", dias: [3, 4], minutos: 60 });
-  await almacen.guardar("libros", { titulo: "Libro", estado: "leyendo", paginas: 10, minutos: 30 });
-  const resumir = async () => (await almacen.cargarDia()).actividades.filter((una) => !una.objetivoId).map((una) => una.minutos);
-  assert.deepEqual(await resumir(), [60, 30]);
+  await almacen.guardar("libros", { titulo: "Libro", estado: "leyendo", paginas: 10 });
+  const resumir = async () => (await almacen.cargarDia()).actividades.filter((una) => !una.objetivoId).map((una) => [una.minutos, una.paginas ?? 0]);
+  assert.deepEqual(await resumir(), [[60, 0], [0, 10]]);
   reloj.ahora = new Date(2027, 0, 7, 10);
-  assert.deepEqual(await resumir(), [60, 30]);
+  assert.deepEqual(await resumir(), [[60, 0], [0, 10]]);
 });

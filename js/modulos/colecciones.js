@@ -44,6 +44,8 @@ const TIPOS_CITA = [
 export const ESTADOS_LIBRO = [opcion("pendiente", "Pendiente"), opcion("leyendo", "Leyendo"), opcion("leido", "Leído")];
 
 export const CATEGORIAS_RENOVACION = [
+  opcion("comprar", "Comprar"),
+  opcion("cita", "Pedir cita"),
   opcion("documentos", "Documentos"),
   opcion("coche", "Coche"),
   opcion("seguros", "Seguros"),
@@ -61,6 +63,20 @@ const REPETICIONES = [
   opcion("12", "Cada 12 meses"),
   opcion("anios", "Cada varios años"),
 ];
+const ESTACIONES = [
+  opcion("primavera", "Primavera"),
+  opcion("verano", "Verano"),
+  opcion("otono", "Otoño"),
+  opcion("invierno", "Invierno"),
+];
+const TIPOS_GUARDADO = [opcion("sitio", "Sitio"), opcion("plan", "Plan")];
+export const ESTADOS_COMPRA = [opcion("hay", "Hay"), opcion("acaba", "Se acaba"), opcion("falta", "No hay")];
+
+/** Qué hacer con una tarea que un día no da tiempo a hacer. Se elige en Ajustes y en cada tarea. */
+export const MODOS_TAREA = [
+  opcion("partir", "Seguir otro día"),
+  opcion("completa", "Solo tareas completas"),
+];
 const AVISOS = [7, 15, 30, 60, 90].map((dias) => ({ id: dias, nombre: `${dias} días antes`, corto: `${dias} días` }));
 
 /** Momentos del día, en el orden en que se muestran. No son horas: la app no planifica por reloj. */
@@ -72,8 +88,24 @@ export const MOMENTOS = [
   opcion("cualquiera", "En cualquier momento"),
 ];
 
+const TOMAS_MAXIMAS = 8;
+
+/** Momento del día al que pertenece una hora. */
+const momentoDe = (hora) => (hora < "12:00" ? "manana" : hora < "16:00" ? "mediodia" : hora < "20:00" ? "tarde" : "noche");
+
+/** «09:00» o, si la toma no tiene hora, «Por la mañana». */
+export const textoToma = ({ momento, hora }) => hora ?? nombreDe(MOMENTOS, momento);
+
+/** Tomas en el orden del día. Las que tienen hora van detrás de las que solo dicen el momento. */
+export const ordenarTomas = (tomas) => {
+  const orden = ({ momento, hora }) => `${MOMENTOS.findIndex(({ id }) => id === momento)} ${hora ?? ""}`;
+  return [...tomas].sort((una, otra) => orden(una).localeCompare(orden(otra)));
+};
+
 /** Rutinas de skincare. Sus identificadores son también momentos del día. */
 export const RUTINAS_SKINCARE = [opcion("manana", "Rutina de mañana"), opcion("noche", "Rutina de noche")];
+
+const ANTELACIONES = [3, 7, 15, 30].map((dias) => opcion(String(dias), `${dias} días antes`));
 
 const EXIGENTE = {
   id: "exigente",
@@ -93,13 +125,20 @@ export const COLECCIONES = {
     femenino: true,
     campos: [
       { id: "titulo", etiqueta: "Tarea", tipo: "texto", obligatorio: true, maximo: 120 },
-      { id: "minutos", etiqueta: "Duración", tipo: "duracion", obligatorio: true, maximo: 24 },
+      { id: "minutos", etiqueta: "Duración", tipo: "duracion", maximo: 24, ayuda: "Sin duración, no cuenta en tus horas." },
       { id: "fecha", etiqueta: "Día", tipo: "fecha", obligatorio: true },
       { id: "objetivoId", etiqueta: "Objetivo", tipo: "objetivo" },
+      {
+        id: "modo",
+        etiqueta: "Si un día no me da tiempo",
+        tipo: "opcion",
+        opciones: [opcion("", "Lo que diga Ajustes"), ...MODOS_TAREA],
+        inicial: "",
+      },
       EXIGENTE,
     ],
     titulo: (tarea) => tarea.titulo,
-    detalle: (tarea, formatearFecha) => unir(formatearFecha(tarea.fecha), formatearDuracion(tarea.minutos), textoExigente(tarea)),
+    detalle: (tarea, formatearFecha) => unir(formatearFecha(tarea.fecha), tarea.minutos ? formatearDuracion(tarea.minutos) : "Sin tiempo", textoExigente(tarea)),
   },
   objetivos: {
     singular: "objetivo",
@@ -152,13 +191,26 @@ export const COLECCIONES = {
     nota: "Apunta solo los tuyos: Cauce no recomienda suplementos ni dosis.",
     campos: [
       { id: "nombre", etiqueta: "Suplemento", tipo: "texto", obligatorio: true, maximo: 80 },
-      { id: "momento", etiqueta: "Momento del día", tipo: "opcion", opciones: MOMENTOS },
       { id: "dias", etiqueta: "Días", tipo: "dias", obligatorio: true },
+      { id: "tomas", etiqueta: "Tomas al día", tipo: "tomas", obligatorio: true },
       { id: "nota", etiqueta: "Nota", tipo: "texto", maximo: 200 },
+      {
+        id: "reponer",
+        etiqueta: "Avisarme para comprar más",
+        tipo: "casilla",
+        ayuda: "Cada tick resta una toma del bote. Cuando queden pocas, Cauce crea un recordatorio.",
+      },
+      { id: "quedan", etiqueta: "Tomas que quedan en el bote", tipo: "entero", maximo: 5000, sinMarca: true, depende: { campo: "reponer", valor: true } },
+      { id: "antelacion", etiqueta: "Con cuánta antelación", tipo: "opcion", opciones: ANTELACIONES, inicial: "7", depende: { campo: "reponer", valor: true } },
     ],
     titulo: (suplemento) => suplemento.nombre,
     detalle: (suplemento) =>
-      unir(nombreDe(MOMENTOS, suplemento.momento), textoDias(suplemento.dias), suplemento.nota),
+      unir(
+        ordenarTomas(suplemento.tomas).map(textoToma).join(", "),
+        textoDias(suplemento.dias),
+        suplemento.nota,
+        suplemento.reponer ? `Quedan ${suplemento.quedan} ${suplemento.quedan === 1 ? "toma" : "tomas"}` : "",
+      ),
   },
   skincare: {
     singular: "paso",
@@ -213,7 +265,6 @@ export const COLECCIONES = {
       { id: "paginasTotales", etiqueta: "Páginas totales", tipo: "entero", maximo: 20000 },
       { id: "paginaActual", etiqueta: "Página actual", tipo: "entero", maximo: 20000 },
       { id: "paginas", etiqueta: "Páginas al día", tipo: "entero", maximo: 2000 },
-      { id: "minutos", etiqueta: "Tiempo de lectura al día", tipo: "duracion", maximo: 24 },
     ],
     revisar: ({ paginasTotales, paginaActual }) =>
       paginasTotales && paginaActual > paginasTotales ? "La página actual no puede pasar de las páginas totales." : "",
@@ -223,16 +274,14 @@ export const COLECCIONES = {
         libro.autor,
         nombreDe(ESTADOS_LIBRO, libro.estado),
         libro.paginas ? `${libro.paginas} páginas al día` : "",
-        libro.minutos ? formatearDuracion(libro.minutos) : "",
       ),
   },
   renovaciones: {
-    singular: "renovación",
-    femenino: true,
+    singular: "recordatorio",
     campos: [
       { id: "nombre", etiqueta: "Qué es", tipo: "texto", obligatorio: true, maximo: 120 },
       { id: "categoria", etiqueta: "Categoría", tipo: "opcion", opciones: CATEGORIAS_RENOVACION },
-      { id: "fecha", etiqueta: "Fecha", tipo: "fecha", obligatorio: true, sinInicial: true },
+      { id: "fecha", etiqueta: "Cuándo", tipo: "fecha", sinInicial: true, ayuda: "Si aún no lo sabes, déjalo vacío." },
       {
         id: "fin",
         etiqueta: "Fin del plazo",
@@ -260,9 +309,37 @@ export const COLECCIONES = {
         importe ? formatearImporte(importe) : "",
       ),
     revisar: ({ fecha, fin, repeticion, anios }) => {
+      if (fin && !fecha) return "Para poner el fin del plazo hace falta su inicio.";
       if (fin && fin < fecha) return "El fin del plazo no puede ser anterior a su inicio.";
       return repeticion === "anios" && !anios ? "Indica cada cuántos años se repite." : "";
     },
+  },
+  guardados: {
+    singular: "enlace",
+    campos: [
+      { id: "enlace", etiqueta: "Enlace", tipo: "enlace", maximo: 2000, ayuda: "Pégalo aquí. Cauce solo lo guarda: no lo abre ni lee su contenido." },
+      { id: "titulo", etiqueta: "Nombre", tipo: "texto", obligatorio: true, maximo: 120 },
+      { id: "tipo", etiqueta: "Qué es", tipo: "opcion", opciones: TIPOS_GUARDADO },
+      { id: "zona", etiqueta: "Zona", tipo: "texto", maximo: 120, depende: { campo: "tipo", valor: "sitio" } },
+      { id: "estaciones", etiqueta: "Cuándo pega", tipo: "varios", opciones: ESTACIONES, depende: { campo: "tipo", valor: "sitio" } },
+      { id: "fecha", etiqueta: "Fecha", tipo: "fecha", sinInicial: true, sinMarca: true, depende: { campo: "tipo", valor: "plan" } },
+      { id: "lugar", etiqueta: "Lugar", tipo: "texto", maximo: 120, depende: { campo: "tipo", valor: "plan" } },
+    ],
+    titulo: (guardado) => guardado.titulo,
+    detalle: ({ tipo, zona, estaciones, fecha, lugar }, formatearFecha) =>
+      tipo === "plan"
+        ? unir(formatearFecha(fecha), lugar)
+        : unir(zona, estaciones.length ? estaciones.map((id) => nombreDe(ESTACIONES, id)).join(", ") : "Todo el año"),
+    revisar: ({ tipo, fecha }) => (tipo === "plan" && !fecha ? "Un plan necesita una fecha." : ""),
+  },
+  compra: {
+    singular: "producto",
+    campos: [
+      { id: "nombre", etiqueta: "Producto", tipo: "texto", obligatorio: true, maximo: 80 },
+      { id: "estado", etiqueta: "Cuánto queda", tipo: "opcion", opciones: ESTADOS_COMPRA, inicial: "falta" },
+    ],
+    titulo: (producto) => producto.nombre,
+    detalle: (producto) => nombreDe(ESTADOS_COMPRA, producto.estado),
   },
   frases: {
     singular: "frase",
@@ -281,6 +358,32 @@ const formatoImporte = new Intl.NumberFormat("es-ES", { style: "currency", curre
 export const formatearImporte = (centimos) => formatoImporte.format(centimos / 100);
 
 const esEntero = (valor, maximo) => Number.isInteger(valor) && valor >= 0 && valor <= maximo;
+
+/** Enlace completo, o "" si está vacío. Solo páginas web: nunca `javascript:` ni otros. Null si no vale. */
+export function limpiarEnlace(valor) {
+  const texto = String(valor ?? "").trim();
+  if (!texto) return "";
+  try {
+    const { protocol, hostname, href } = new URL(/^[a-z][a-z\d+.-]*:/i.test(texto) ? texto : `https://${texto}`);
+    return ["https:", "http:"].includes(protocol) && hostname.includes(".") ? href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Tomas de un suplemento: { id, momento, hora }. Con hora, el momento sale de ella. */
+function limpiarTomas(valor) {
+  if (!Array.isArray(valor) || valor.length === 0 || valor.length > TOMAS_MAXIMAS) return null;
+  const ids = new Set();
+  const tomas = valor.map((toma) => {
+    const { id, momento, hora = null } = toma ?? {};
+    if (typeof id !== "string" || !/^[\w-]{1,20}$/.test(id) || ids.has(id)) return null;
+    ids.add(id);
+    if (hora ? !esHora(hora) : !MOMENTOS.some((uno) => uno.id === momento)) return null;
+    return { id, momento: hora ? momentoDe(hora) : momento, hora: hora || null };
+  });
+  return tomas.includes(null) ? null : ordenarTomas(tomas);
+}
 
 /** Devuelve el valor de un campo ya limpio, o lanza un error si no es válido. */
 function limpiarCampo(campo, valor) {
@@ -307,9 +410,21 @@ function limpiarCampo(campo, valor) {
     case "hora":
       if (valor && !esHora(valor)) throw fallo();
       return valor || null;
-    case "opcion":
-      if (!campo.opciones.some((una) => una.id === valor)) throw fallo();
-      return valor;
+    case "opcion": {
+      const elegida = valor ?? campo.inicial;
+      if (!campo.opciones.some((una) => una.id === elegida)) throw fallo();
+      return elegida;
+    }
+    case "enlace": {
+      const enlace = limpiarEnlace(valor);
+      if (enlace === null || enlace.length > campo.maximo) throw new Error("El enlace tiene que ser de una página web.");
+      return enlace;
+    }
+    case "tomas": {
+      const tomas = limpiarTomas(valor);
+      if (!tomas) throw fallo();
+      return tomas;
+    }
     case "dias": {
       const dias = DIAS.map((dia) => dia.id).filter((id) => valor?.includes(id));
       if (dias.length === 0) throw fallo();

@@ -9,7 +9,7 @@ test("restaurar una copia deja los datos como estaban", async () => {
   const datos = { ...crearDatosDemo(), recolocacion: { dia: null, deshecho: false, cambios: [] } };
   const texto = await crear(datos).exportar();
   const nuevo = crear();
-  assert.deepEqual(await nuevo.revisarCopia(texto), { tareas: datos.tareas.length, objetivos: datos.objetivos.length });
+  assert.deepEqual(await nuevo.revisarCopia(texto), { tareas: datos.tareas.length, objetivos: datos.objetivos.length, fotos: 0 });
   assert.equal((await nuevo.listar("objetivos")).length, 0, "revisar no guarda nada");
   await nuevo.restaurar(texto);
   assert.deepEqual(JSON.parse(await nuevo.exportar()), datos);
@@ -45,6 +45,19 @@ test("rechaza una copia no válida y conserva lo que había", async () => {
     romper((datos) => (datos.preferencias = null)),
     romper((datos) => (datos.citas[0].hora = "24:00")),
     romper((datos) => (datos.suplementos[0].dias = [])),
+    romper((datos) => (datos.suplementos[0].tomas = [])),
+    romper((datos) => (datos.suplementos[0].tomas[0].hora = "9")),
+    romper((datos) => (datos.suplementos[0].tomas = [datos.suplementos[0].tomas[0], datos.suplementos[0].tomas[0]])),
+    romper((datos) => (datos.guardados[0].enlace = "javascript:alert(1)")),
+    romper((datos) => (datos.compra[0].estado = "otro")),
+    romper((datos) => (datos.tablero = { ayer: { plantilla: "mosaico", piezas: [] } })),
+    romper((datos) => (Object.values(datos.tablero)[0].plantilla = "otra")),
+    romper((datos) => (Object.values(datos.tablero)[0].piezas[0].foto = "../x")),
+    romper((datos) => (Object.values(datos.tablero)[0].piezas = Array(13).fill(Object.values(datos.tablero)[0].piezas[0]))),
+    romper((datos) => (datos.ampliados = { "2027-01-01": 5000 })),
+    romper((datos) => (datos.preferencias.cuandoNoDaTiempo = "nunca")),
+    romper((datos) => (datos.preferencias.novedades = ["agua"])),
+    romper((datos) => (datos.proyectos[0].pasos = [{ texto: 3, fecha: "2027-01-01" }])),
     romper((datos) => (datos.rutinas["2027-01-01"] = [{ ...Object.values(datos.rutinas)[0][0], hora: "25:00" }])),
   ];
   for (const mala of malas) await assert.rejects(almacen.restaurar(mala), undefined, mala.slice(0, 40));

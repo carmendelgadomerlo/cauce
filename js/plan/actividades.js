@@ -3,7 +3,7 @@
 // La lectura lleva también `paginas`. Lo apuntado desde Inicio está en js/plan/apuntes.js.
 import { COLECCIONES } from "../modulos/colecciones.js";
 import { estaEmpezada } from "./duracion.js";
-import { diaSemana } from "./fechas.js";
+import { diaSemana, sumarDias } from "./fechas.js";
 
 const estaActivo = (datos, modulo) => datos.preferencias.modulos.includes(modulo);
 
@@ -24,14 +24,16 @@ export function actividadesPrevistas(datos, clave) {
   }
   if (estaActivo(datos, "libros")) {
     for (const libro of datos.libros) {
-      if (libro.estado !== "leyendo" || (!libro.paginas && !libro.minutos)) continue;
-      const cuanto = libro.paginas ? `${libro.paginas} ${libro.paginas === 1 ? "página" : "páginas"} de ` : "";
+      // Los libros se cuentan por páginas: no ocupan horas. Al final se piden solo las que quedan.
+      const quedan = libro.paginasTotales ? libro.paginasTotales - libro.paginaActual : Infinity;
+      const paginas = Math.min(libro.paginas, quedan);
+      if (libro.estado !== "leyendo" || paginas <= 0) continue;
       actividades.push({
         clave: `libros:${libro.id}`,
         modulo: "libros",
-        titulo: `Leer ${cuanto}«${libro.titulo}»`,
-        minutos: libro.minutos,
-        ...(libro.paginas ? { paginas: libro.paginas } : {}),
+        titulo: `Leer ${paginas} ${paginas === 1 ? "página" : "páginas"} de «${libro.titulo}»`,
+        minutos: 0,
+        paginas,
         hecha: false,
       });
     }
@@ -44,6 +46,16 @@ export function conservarHechas(antes, previstas) {
   const hechas = antes.filter(estaEmpezada);
   const nuevas = previstas.map((prevista) => hechas.find((hecha) => hecha.clave === prevista.clave) ?? prevista);
   return [...nuevas, ...hechas.filter((hecha) => !nuevas.includes(hecha))];
+}
+
+/** Lo próximo de deporte después de `hoy`: { fecha, titulo }. Null si no hay nada configurado. */
+export function proximoDeporte({ deporte }, hoy) {
+  for (let dias = 1; dias <= 7; dias += 1) {
+    const fecha = sumarDias(hoy, dias);
+    const toca = deporte.find((uno) => uno.dias.includes(diaSemana(fecha)));
+    if (toca) return { fecha, titulo: COLECCIONES.deporte.titulo(toca) };
+  }
+  return null;
 }
 
 /** Actividades de un día que pertenecen a módulos activos. */

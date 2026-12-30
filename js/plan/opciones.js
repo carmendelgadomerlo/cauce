@@ -1,7 +1,7 @@
 // Qué se puede hacer cuando las horas de un objetivo no caben. Aquí solo se calcula:
 // la app no cambia nada hasta que se elige una opción.
 import { sumarDias } from "./fechas.js";
-import { empeora, recolocar } from "./recolocacion.js";
+import { empeora, esDemasiadoLarga, recolocar } from "./recolocacion.js";
 import { BLOQUE, ORDEN_PRIORIDAD, repartir } from "./reparto.js";
 import { minutosHechos } from "./resumen.js";
 
@@ -107,9 +107,13 @@ export function calcularOpciones(datos, id, hoy) {
   ];
 }
 
-/** Horas máximas con las que cabrían todas las tareas atrasadas, o null si no basta con eso. */
+/**
+ * Horas máximas con las que cabrían las tareas atrasadas, o null si no basta con eso.
+ * No cuenta las que son más largas que el día: esas tienen su propio aviso.
+ */
 export function maximoParaPendientes(datos, hoy) {
   const { maximoDiario } = datos.preferencias;
+  const largas = new Set(datos.tareas.filter((tarea) => esDemasiadoLarga(datos, tarea)).map(({ id }) => id));
   const paso = primerPaso(Math.floor((MAXIMO_DIARIO - maximoDiario) / BLOQUE), (numero) => {
     const prueba = {
       ...datos,
@@ -118,7 +122,7 @@ export function maximoParaPendientes(datos, hoy) {
     };
     let numeroId = 0;
     recolocar(prueba, hoy, () => `prueba-${(numeroId += 1)}`);
-    return !prueba.tareas.some((tarea) => tarea.fecha < hoy && !tarea.hecha);
+    return !prueba.tareas.some((tarea) => tarea.fecha < hoy && !tarea.hecha && !largas.has(tarea.id));
   });
   return paso && maximoDiario + paso * BLOQUE;
 }

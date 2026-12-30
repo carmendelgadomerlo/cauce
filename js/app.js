@@ -1,5 +1,6 @@
 import { crearAlmacen, crearDatosVacios } from "./datos/almacen.js";
 import { crearDatosDemo, crearPersistenciaMemoria } from "./datos/demo.js";
+import { crearFotosNavegador } from "./datos/fotos.js";
 import { crearPersistenciaLocal } from "./datos/local.js";
 import { simularEstado } from "./datos/pruebas.js";
 import { buscarModulo } from "./modulos/catalogo.js";
@@ -28,7 +29,7 @@ const cintaDemo = document.querySelector(".cinta-demo");
 const CLAVE_MODO = "cauce:modo";
 
 const crearDemo = (datos) => ({ ...crearAlmacen(crearPersistenciaMemoria(datos)), esDemo: true });
-const crearPropio = () => ({ ...crearAlmacen(crearPersistenciaLocal(localStorage)), esDemo: false });
+const crearPropio = () => ({ ...crearAlmacen(crearPersistenciaLocal(localStorage), undefined, crearFotosNavegador()), esDemo: false });
 
 /** El navegador puede tener bloqueado el almacenamiento. En ese caso no hay datos propios. */
 function hayDatosPropios() {

@@ -1,4 +1,5 @@
-// Renovaciones: lo que caduca, se repite o tiene un plazo. Sin DOM ni red.
+// Recordatorios (en los datos, `renovaciones`): lo que caduca, se repite, tiene un plazo o no se quiere
+// olvidar. Sin DOM ni red. Sin fecha todavía, `fecha` es null. `pospuesto`: hasta qué día no sale en Inicio.
 // Cada una guarda `fecha` (y `fin`, si es un periodo) y el día del mes que le toca (`dia`, `diaFin`):
 // así una del día 31 pasa por el 28 de febrero y vuelve al 31 en marzo.
 import { deClave, sumarDias } from "./fechas.js";
@@ -53,11 +54,11 @@ const repetir = (renovacion, numero) => {
 };
 
 /** La siguiente, calculada desde la fecha prevista. Null si no se repite. */
-export const siguienteDe = (renovacion) => (mesesDe(renovacion) ? repetir(renovacion, 1) : null);
+export const siguienteDe = (renovacion) => (renovacion.fecha && mesesDe(renovacion) ? repetir(renovacion, 1) : null);
 
 /** La primera repetición que no ha pasado, y cuántas quedan por el camino. Null si no se repite. */
 export function proximaSinPasar(renovacion, hoy) {
-  if (!mesesDe(renovacion)) return null;
+  if (!renovacion.fecha || !mesesDe(renovacion)) return null;
   for (let numero = 1; numero < LIMITE; numero += 1) {
     const una = repetir(renovacion, numero);
     if ((una.fin ?? una.fecha) >= hoy) return { ...una, saltadas: numero - 1 };
@@ -65,9 +66,10 @@ export function proximaSinPasar(renovacion, hoy) {
   return null;
 }
 
-/** "adelante", "cerca", "hoy", "abierto", "pasada" o "hecha". */
+/** "adelante", "cerca", "hoy", "abierto", "pasada", "sin-fecha" o "hecha". */
 export function estadoDe({ fecha, fin, avisos, hecha }, hoy) {
   if (hecha) return "hecha";
+  if (!fecha) return "sin-fecha";
   if ((fin ?? fecha) < hoy) return "pasada";
   if (fin && fecha <= hoy) return "abierto";
   if (fecha === hoy) return "hoy";
@@ -77,17 +79,22 @@ export function estadoDe({ fecha, fin, avisos, hecha }, hoy) {
 /** El día que importa: el fin de un plazo ya abierto o, si no, la fecha. */
 export const diaClave = ({ fecha, fin }, hoy) => (fin && fecha <= hoy ? fin : fecha);
 
+const ordenDe = (renovacion, hoy) => diaClave(renovacion, hoy) ?? "9999";
+
 export const ordenarRenovaciones = (renovaciones, hoy) =>
-  [...renovaciones].sort((una, otra) => diaClave(una, hoy).localeCompare(diaClave(otra, hoy)));
+  [...renovaciones].sort((una, otra) => ordenDe(una, hoy).localeCompare(ordenDe(otra, hoy)));
+
+export const estaPospuesta = ({ pospuesto }, hoy) => Boolean(pospuesto) && pospuesto > hoy;
 
 /** Las próximas sin hacer. Las de fecha pasada van primero: siguen pendientes. */
 export const proximasRenovaciones = (renovaciones, hoy, cuantas) =>
-  ordenarRenovaciones(renovaciones.filter((una) => !una.hecha), hoy).slice(0, cuantas);
+  ordenarRenovaciones(renovaciones.filter((una) => !una.hecha && una.fecha && !estaPospuesta(una, hoy)), hoy).slice(0, cuantas);
 
 /** Marca una como hecha. `proxima`, { fecha, fin }, es la siguiente que se ha confirmado, o null. */
 export function marcarHecha(renovacion, hoy, proxima) {
   const { fecha, fin, dia, diaFin } = renovacion;
   renovacion.historial.push({ fecha, fin, dia, diaFin, hecha: hoy });
+  delete renovacion.pospuesto;
   if (proxima) Object.assign(renovacion, conDias({ fecha: proxima.fecha, fin: proxima.fin }, renovacion));
   else renovacion.hecha = true;
 }
@@ -102,7 +109,7 @@ export function deshacerHecha(renovacion) {
 
 /** Fechas de una renovación entre dos días, con sus repeticiones: [{ fecha, tipo }]. */
 export function ocurrencias(renovacion, desde, hasta) {
-  if (renovacion.hecha) return [];
+  if (renovacion.hecha || !renovacion.fecha) return [];
   const encontradas = [];
   const seRepite = mesesDe(renovacion) > 0;
   for (let numero = 0; numero < LIMITE; numero += 1) {

@@ -2,11 +2,12 @@
 // se comprueba entero y solo se aceptan los campos conocidos.
 import { buscarModulo } from "../modulos/catalogo.js";
 import { esObjetivoAgua } from "../modulos/agua.js";
-import { COLECCIONES, limpiar, MOMENTOS } from "../modulos/colecciones.js";
+import { COLECCIONES, limpiar, MODOS_TAREA, MOMENTOS } from "../modulos/colecciones.js";
 import { esAnimo } from "../plan/animo.js";
 import { esClave, esHora } from "../plan/fechas.js";
 import { crearSubida } from "../plan/montana.js";
-import { migrar } from "./migrar.js";
+import { esClaveTablero, PIEZAS_MAXIMAS, PLANTILLAS, TEXTO_MAXIMO } from "../plan/tablero.js";
+import { migrar, MODULOS_NUEVOS } from "./migrar.js";
 
 const exigir = (condicion) => {
   if (!condicion) throw new Error("La copia no es válida.");
@@ -16,6 +17,7 @@ const esId = (valor) => typeof valor === "string" && /^[\w-]{1,64}$/.test(valor)
 const esEntero = (valor, maximo) => Number.isInteger(valor) && valor >= 0 && valor <= maximo;
 const esMinutos = (valor) => esEntero(valor, 24 * 60);
 const esPaginas = (valor) => esEntero(valor, 20_000);
+const esBooleano = (valor) => typeof valor === "boolean";
 const ORIGENES_FRASES = ["todas", "cauce", "mias", "ninguna"];
 
 /** Copia los campos opcionales que existan, si son válidos. */
@@ -31,7 +33,7 @@ function leerOpcionales(origen, reglas) {
 
 function leerFechas({ fecha, fin, dia, diaFin }) {
   const esDia = (valor) => Number.isInteger(valor) && valor >= 1 && valor <= 31;
-  exigir(esClave(fecha) && esDia(dia) && (fin === null ? diaFin === null : esClave(fin) && esDia(diaFin)));
+  exigir((fecha === null ? dia === null && fin === null : esClave(fecha) && esDia(dia)) && (fin === null ? diaFin === null : esClave(fin) && esDia(diaFin)));
   return { fecha, fin, dia, diaFin };
 }
 
@@ -41,8 +43,15 @@ const EXTRAS = {
     exigir(typeof hecha === "boolean");
     return { hecha };
   },
-  objetivos: (objetivo) => leerOpcionales(objetivo, { semanalDesde: esClave, conseguido: (valor) => typeof valor === "boolean" }),
-  proyectos: (proyecto) => leerOpcionales(proyecto, { objetivoId: esId }),
+  objetivos: (objetivo) => leerOpcionales(objetivo, { semanalDesde: esClave, conseguido: esBooleano }),
+  proyectos: (proyecto) => ({
+    ...leerOpcionales(proyecto, { objetivoId: esId }),
+    ...(proyecto.pasos === undefined ? {} : { pasos: leerPasos(proyecto.pasos) }),
+  }),
+  suplementos: (suplemento) => leerOpcionales(suplemento, { avisado: esBooleano }),
+  // `minutos`: el tiempo de lectura de antes de contar por páginas. Ya no se usa, pero no se pierde.
+  libros: (libro) => leerOpcionales(libro, { minutos: esMinutos, foto: esId }),
+  guardados: (guardado) => leerOpcionales(guardado, { visitado: esBooleano, citaId: esId }),
   renovaciones: (renovacion) => {
     const { hecha, historial } = renovacion;
     exigir(typeof hecha === "boolean" && Array.isArray(historial));
@@ -53,9 +62,37 @@ const EXTRAS = {
         exigir(esObjeto(una) && esClave(una.hecha));
         return { ...leerFechas(una), hecha: una.hecha };
       }),
+      ...leerOpcionales(renovacion, { pospuesto: esClave, suplementoId: esId }),
     };
   },
 };
+
+/** Pasos ya hechos de un proyecto. */
+function leerPasos(pasos) {
+  exigir(Array.isArray(pasos));
+  return pasos.map((paso) => {
+    exigir(esObjeto(paso) && typeof paso.texto === "string" && paso.texto.length <= 120 && esClave(paso.fecha));
+    return { texto: paso.texto, fecha: paso.fecha };
+  });
+}
+
+function leerTablero(tablero) {
+  exigir(esObjeto(tablero));
+  return Object.fromEntries(
+    Object.entries(tablero).map(([clave, uno]) => {
+      exigir(esClaveTablero(clave) && esObjeto(uno) && PLANTILLAS.some(({ id }) => id === uno.plantilla));
+      exigir(Array.isArray(uno.piezas) && uno.piezas.length <= PIEZAS_MAXIMAS);
+      const piezas = uno.piezas.map((pieza) => {
+        exigir(esObjeto(pieza) && esId(pieza.id) && ["foto", "texto"].includes(pieza.tipo));
+        const { id, tipo, texto, foto, objetivoId } = pieza;
+        exigir(typeof texto === "string" && texto.length <= TEXTO_MAXIMO && (tipo === "foto" ? esId(foto) : foto === null));
+        exigir(objetivoId === null || esId(objetivoId));
+        return { id, tipo, texto, foto, objetivoId };
+      });
+      return [clave, { plantilla: uno.plantilla, piezas }];
+    }),
+  );
+}
 
 function leerLista(coleccion, elementos) {
   exigir(Array.isArray(elementos));
@@ -94,7 +131,7 @@ function leerRutina(rutina) {
   exigir([titulo, detalle].every((texto) => typeof texto === "string" && texto.length <= 300));
   exigir(MOMENTOS.some((uno) => uno.id === momento));
   exigir(hora === null || esHora(hora));
-  return { clave, modulo, titulo, detalle, momento, hora };
+  return { clave, modulo, titulo, detalle, momento, ...leerOpcionales(rutina, { prevista: esHora }), hora, ...leerOpcionales(rutina, { restada: esBooleano }) };
 }
 
 /** Convierte el texto de una copia en datos listos para guardar, o lanza un error. */
@@ -102,7 +139,9 @@ export function leerCopia(texto, vacios) {
   // Una copia antigua se pasa antes al formato actual.
   const datos = migrar(JSON.parse(texto), vacios);
 
-  const { maximoDiario, modulos, nombre, orden, frases } = datos.preferencias;
+  const { maximoDiario, modulos, nombre, orden, frases, cuandoNoDaTiempo, novedades } = datos.preferencias;
+  exigir(MODOS_TAREA.some(({ id }) => id === cuandoNoDaTiempo));
+  exigir(novedades === null || (Array.isArray(novedades) && novedades.every((id) => MODULOS_NUEVOS.includes(id))));
   exigir(Array.isArray(modulos) && Array.isArray(orden) && ORIGENES_FRASES.includes(frases));
   exigir(typeof nombre === "string" && nombre.length <= 40);
   exigir(Number.isInteger(maximoDiario) && maximoDiario >= 30 && maximoDiario <= 1440);
@@ -113,6 +152,10 @@ export function leerCopia(texto, vacios) {
   const objetivos = new Set(listas.objetivos.map((objetivo) => objetivo.id));
   for (const uno of [...listas.tareas, ...listas.proyectos]) {
     if (uno.objetivoId && !objetivos.has(uno.objetivoId)) uno.objetivoId = null;
+  }
+  const tablero = leerTablero(datos.tablero);
+  for (const pieza of Object.values(tablero).flatMap(({ piezas }) => piezas)) {
+    if (!objetivos.has(pieza.objetivoId)) pieza.objetivoId = null;
   }
 
   exigir(esObjeto(datos.agua) && (datos.agua.objetivo === null || esObjetivoAgua(datos.agua.objetivo)));
@@ -128,6 +171,11 @@ export function leerCopia(texto, vacios) {
   return {
     ...vacios,
     ...listas,
+    tablero,
+    ampliados: leerDias(datos.ampliados, (minutos) => {
+      exigir(esMinutos(minutos));
+      return minutos;
+    }),
     recolocacion: { dia, deshecho, cambios: [] },
     preferencias: {
       maximoDiario,
@@ -135,6 +183,8 @@ export function leerCopia(texto, vacios) {
       nombre: nombre.trim(),
       orden: [...new Set(orden.filter((id) => buscarModulo(id)?.tarjeta))],
       frases,
+      cuandoNoDaTiempo,
+      novedades,
     },
     frase: { dia: diaFrase, id: idFrase, vistas },
     montana: Object.fromEntries(

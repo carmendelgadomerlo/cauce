@@ -1,6 +1,7 @@
 // Cálculos a partir de los datos guardados. Sin DOM ni red.
 import { contarVasos } from "../modulos/agua.js";
 import { actividadesDe, actividadesPrevistas } from "./actividades.js";
+import { paginasLeidas } from "./apuntes.js";
 import { minutosHechosDe, minutosPrevistosDe } from "./duracion.js";
 import { aClave, deClave, limitesSemana, sumarDias } from "./fechas.js";
 import { bloquesDe, bloquesHechos, repartir } from "./reparto.js";
@@ -69,7 +70,23 @@ function sumarRutinas(datos, modulo, desde, hasta) {
   return total;
 }
 
-/** Horas, vasos, suplementos y pasos de skincare, previstos y hechos hasta `hoy`, por días, semanas y meses. */
+/** Tareas sin duración: se cuentan, porque no suman horas. */
+function contarSinTiempo(elementos) {
+  const tareas = elementos.filter((uno) => !uno.modulo && !uno.minutos);
+  return { hechos: tareas.filter(({ hecha }) => hecha).length, previstos: tareas.length };
+}
+
+/** Páginas de los libros. Lo leído de más no se compara con lo previsto: sube los dos. */
+function sumarPaginas(elementos) {
+  const total = { hechos: 0, previstos: 0 };
+  for (const actividad of elementos.filter(({ modulo }) => modulo === "libros")) {
+    total.hechos += paginasLeidas(actividad);
+    total.previstos += Math.max(actividad.paginas ?? 0, paginasLeidas(actividad));
+  }
+  return total;
+}
+
+/** Horas, tareas sin tiempo, páginas, vasos, suplementos y pasos de skincare, previstos y hechos hasta `hoy`, por días, semanas y meses. */
 export function resumirEstadisticas(datos, hoy) {
   const porDia = new Map();
   const apuntar = (clave, lista) => porDia.set(clave, [...(porDia.get(clave) ?? []), ...lista]);
@@ -85,6 +102,8 @@ export function resumirEstadisticas(datos, hoy) {
     return {
       fecha: desde,
       ...sumar(lista),
+      sinTiempo: contarSinTiempo(lista),
+      paginas: sumarPaginas(lista),
       agua: sumarAgua(datos, desde, fin),
       suplementos: sumarRutinas(datos, "suplementos", desde, fin),
       skincare: sumarRutinas(datos, "skincare", desde, fin),
@@ -101,7 +120,8 @@ export function resumirEstadisticas(datos, hoy) {
   });
 
   const hayDatos = [...semana, ...mes, ...anio].some(
-    (tramo) => tramo.minutos + tramo.agua.previstos + tramo.suplementos.previstos + tramo.skincare.previstos > 0,
+    ({ minutos, sinTiempo, paginas, agua, suplementos, skincare }) =>
+      minutos + [sinTiempo, paginas, agua, suplementos, skincare].reduce((suma, { previstos }) => suma + previstos, 0) > 0,
   );
   return hayDatos ? { semana, mes, anio } : null;
 }

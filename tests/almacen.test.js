@@ -77,7 +77,7 @@ test("crear, editar, ordenar y borrar", async () => {
 
 test("rechaza datos no válidos y no guarda nada", async () => {
   const { almacen } = preparar();
-  for (const cambio of [{ titulo: "  " }, { minutos: 0 }, { minutos: -30 }, { minutos: 1.5 }, { fecha: "2027-02-30" }]) {
+  for (const cambio of [{ titulo: "  " }, { modo: "otro" }, { minutos: -30 }, { minutos: 1.5 }, { fecha: "2027-02-30" }]) {
     await assert.rejects(almacen.guardar("tareas", { ...TAREA, ...cambio }));
   }
   await assert.rejects(almacen.guardar("deporte", { tipo: "yoga", nota: "", dias: [], minutos: 30 }));
@@ -178,7 +178,7 @@ test("la copia contiene todos los datos", async () => {
   const { almacen } = preparar();
   await almacen.guardar("tareas", TAREA);
   const copia = JSON.parse(await almacen.exportar());
-  assert.equal(copia.version, 2);
+  assert.equal(copia.version, 3);
   assert.equal(copia.tareas[0].titulo, "Estudiar");
 });
 

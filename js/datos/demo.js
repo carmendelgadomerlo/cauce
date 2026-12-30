@@ -2,6 +2,7 @@
 import { aClave, diaSemana, limitesSemana, sumarDias } from "../plan/fechas.js";
 import { conDias, sumarMeses } from "../plan/renovaciones.js";
 import { rutinasPrevistas } from "../plan/rutinas.js";
+import { clavesDe } from "../plan/tablero.js";
 import { crearDatosVacios } from "./almacen.js";
 
 /** Guarda en memoria. Da copias para que nadie cambie los datos por accidente. */
@@ -27,6 +28,7 @@ export function crearDatosDemo(ahora = new Date()) {
     minutos,
     fecha,
     objetivoId,
+    modo: "",
     exigente: objetivoId === "ingles",
     hecha,
   });
@@ -35,6 +37,7 @@ export function crearDatosDemo(ahora = new Date()) {
     tarea("Repasar el tema 4", 90, hoy, "ingles", true),
     tarea("Editar las fotos del mercado", 60, hoy, "fotos"),
     tarea("Llamar a la biblioteca", 15, hoy),
+    tarea("Regar las plantas", 0, hoy),
     // Sin hacer: el almacén las recoloca al abrir la demo.
     tarea("Ordenar los apuntes", 30, dentroDe(-1), "ingles"),
     tarea("Arreglar la bicicleta", 60, dentroDe(-2)),
@@ -60,7 +63,7 @@ export function crearDatosDemo(ahora = new Date()) {
   const actividades = {};
   for (let dias = 1; dias <= 365; dias += 1) {
     const caminar = { clave: "deporte:caminar", modulo: "deporte", titulo: "Otros · Caminar por el parque", minutos: 45 };
-    const leer = { clave: "libros:faro", modulo: "libros", titulo: "Leer 20 páginas de «El faro de papel»", minutos: 30 };
+    const leer = { clave: "libros:faro", modulo: "libros", titulo: "Leer 20 páginas de «El faro de papel»", minutos: 0, paginas: 20 };
     actividades[dentroDe(-dias)] = [
       { ...caminar, hecha: dias % 3 !== 0 },
       { ...leer, hecha: (dias * 7) % 5 !== 0 },
@@ -97,6 +100,7 @@ export function crearDatosDemo(ahora = new Date()) {
     conDias({ fin: null, repeticion: "no", anios: 0, avisos: [30], importe: 0, nota: "", hecha: false, historial: [], ...datos });
   const cuota = dentroDe(4);
   const renovaciones = [
+    { ...renovacion({ id: "taller", nombre: "Pedir cita en el taller de bicis", categoria: "cita", fecha: null, avisos: [] }) },
     renovacion({ id: "seguro", nombre: "Seguro del coche", categoria: "seguros", fecha: dentroDe(13), repeticion: "12", avisos: [15, 30] }),
     renovacion({ id: "natacion", nombre: "Matrícula de natación", categoria: "ninos", fecha: dentroDe(19), fin: dentroDe(33), avisos: [7, 30] }),
     renovacion({ id: "documento", nombre: "Renovar el DNI", categoria: "documentos", fecha: dentroDe(63), repeticion: "anios", anios: 10, avisos: [90] }),
@@ -108,9 +112,11 @@ export function crearDatosDemo(ahora = new Date()) {
   ];
 
   // Suplementos con nombres inventados. Los de hoy los prepara el almacén.
+  const suplemento = { dias: [1, 2, 3, 4, 5, 6, 7], reponer: false, quedan: 0, antelacion: "7" };
+  const toma = (id, momento, hora = null) => ({ id, momento, hora });
   const suplementos = [
-    { id: "capsula", nombre: "Cápsula de ejemplo", momento: "manana", dias: [1, 2, 3, 4, 5, 6, 7], nota: "Con el desayuno" },
-    { id: "sobre", nombre: "Sobre de ejemplo", momento: "noche", dias: [1, 2, 3, 4, 5, 6, 7], nota: "" },
+    { ...suplemento, id: "capsula", nombre: "Cápsula de ejemplo", tomas: [toma("1", "manana"), toma("2", "noche", "21:30")], nota: "Con comida" },
+    { ...suplemento, id: "sobre", nombre: "Sobre de ejemplo", tomas: [toma("1", "mediodia")], nota: "", reponer: true, quedan: 40 },
   ];
   const skincare = [
     { id: "gel", momento: "manana", nombre: "Limpieza", producto: "Gel de ejemplo", aparato: "", dias: [1, 2, 3, 4, 5, 6, 7] },
@@ -119,7 +125,11 @@ export function crearDatosDemo(ahora = new Date()) {
     { id: "mascarilla", momento: "noche", nombre: "Mascarilla", producto: "Mascarilla de ejemplo", aparato: "", dias: [3, 7] },
   ];
 
-  const libro = (datos) => ({ autor: "", estado: "pendiente", paginasTotales: 0, paginaActual: 0, paginas: 0, minutos: 0, ...datos });
+  const libro = (datos) => ({ autor: "", estado: "pendiente", paginasTotales: 0, paginaActual: 0, paginas: 0, ...datos });
+
+  const pieza = (id, foto, objetivoId = null) => ({ id, tipo: "foto", texto: "", foto: `cuadro-${foto}`, objetivoId });
+  const palabra = (id, texto, objetivoId = null) => ({ id, tipo: "texto", texto, foto: null, objetivoId });
+  const claves = clavesDe(hoy);
 
   const datos = {
     ...crearDatosVacios(),
@@ -127,8 +137,8 @@ export function crearDatosDemo(ahora = new Date()) {
       ...crearDatosVacios().preferencias,
       nombre: "Lucía",
       maximoDiario: 300,
-      modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "renovaciones", "dias", "calendario", "estadisticas"],
-      orden: ["agua", "suplementos", "skincare", "energia", "libros", "deporte", "proyectos", "renovaciones"],
+      modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "renovaciones", "dias", "guardados", "calendario", "compra", "estadisticas"],
+      orden: ["energia", "agua", "deporte", "suplementos", "skincare", "libros", "proyectos", "compra", "renovaciones"],
     },
     tareas,
     objetivos: [
@@ -140,13 +150,13 @@ export function crearDatosDemo(ahora = new Date()) {
     ],
     deporte: [{ id: "caminar", tipo: "otros", nota: "Caminar por el parque", dias: [1, 2, 3, 4, 5, 6, 7], minutos: 45 }],
     proyectos: [
-      { id: "huerto", nombre: "Huerto en la terraza", estado: "en-marcha", siguiente: "Medir las macetas", minutos: 600 },
+      { id: "huerto", nombre: "Huerto en la terraza", estado: "en-marcha", siguiente: "Medir las macetas", minutos: 600, pasos: [{ texto: "Elegir qué plantar", fecha: dentroDe(-9) }] },
       { id: "expo", nombre: "Exposición de fotos", estado: "en-marcha", siguiente: "Elegir los marcos", minutos: 0, objetivoId: "fotos" },
       { id: "recetas", nombre: "Cuaderno de recetas", estado: "idea", siguiente: "", minutos: 0 },
     ],
     libros: [
-      libro({ id: "faro", titulo: "El faro de papel", autor: "Inés Robledal", estado: "leyendo", paginasTotales: 320, paginaActual: 140, paginas: 20, minutos: 30 }),
-      libro({ id: "tren", titulo: "Trenes de madrugada", autor: "Bruno Salcedal" }),
+      libro({ id: "faro", titulo: "El faro de papel", autor: "Inés Robledal", estado: "leyendo", paginasTotales: 320, paginaActual: 140, paginas: 20 }),
+      libro({ id: "tren", titulo: "Trenes de madrugada", autor: "Bruno Salcedal", estado: "leyendo", paginaActual: 35 }),
       libro({ id: "agua", titulo: "La casa del agua", autor: "Marta Olivar", paginasTotales: 210 }),
       libro({ id: "mapas", titulo: "Mapas para volver" }),
       libro({ id: "oslo", titulo: "Un verano en Oslo", autor: "Teo Barranco", estado: "leido", paginasTotales: 260, paginaActual: 260 }),
@@ -154,6 +164,24 @@ export function crearDatosDemo(ahora = new Date()) {
       libro({ id: "jardin", titulo: "Pequeño manual de jardines imposibles", estado: "leido", paginasTotales: 180, paginaActual: 180 }),
     ],
     renovaciones,
+    guardados: [
+      { id: "mirador", enlace: "https://example.com/mirador", titulo: "Mirador del bosque", tipo: "sitio", zona: "Sierra inventada", estaciones: ["otono", "invierno"], fecha: null, lugar: "" },
+      { id: "cala", enlace: "https://example.com/cala", titulo: "Cala de las barcas", tipo: "sitio", zona: "Costa inventada", estaciones: ["primavera", "verano"], fecha: null, lugar: "" },
+      { id: "mercado", enlace: "https://example.com/mercado", titulo: "Mercado de artesanía", tipo: "plan", zona: "", estaciones: [], fecha: dentroDe(3), lugar: "Plaza Mayor" },
+    ],
+    compra: [
+      { id: "pan", nombre: "Pan", estado: "falta" },
+      { id: "cafe", nombre: "Café", estado: "acaba" },
+      { id: "arroz", nombre: "Arroz", estado: "hay" },
+    ],
+    // Con los cuadros del proyecto en lugar de fotos.
+    tablero: {
+      [claves.anual]: {
+        plantilla: "mosaico",
+        piezas: [pieza("p1", "05", "fotos"), palabra("p2", "Más tardes al aire libre"), pieza("p3", "08"), pieza("p4", "10"), palabra("p5", "Hablar inglés sin miedo", "ingles"), pieza("p6", "03")],
+      },
+      [claves.semestral]: { plantilla: "destacada", piezas: [pieza("s1", "07"), palabra("s2", "Con calma"), pieza("s3", "01")] },
+    },
     animo,
     citas: [
       { id: "cita-0", titulo: "Revisión del dentista", fecha: hoy, hora: "10:30", tipo: "medico", nota: "" },

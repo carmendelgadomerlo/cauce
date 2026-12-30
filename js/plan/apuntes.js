@@ -5,6 +5,9 @@ import { COLECCIONES } from "../modulos/colecciones.js";
 import { minutosHechosDe } from "./duracion.js";
 
 const MODULOS = ["deporte", "proyectos", "libros"];
+const PAGINAS_MAXIMAS = 2000; // Al día.
+/** Un salto mayor no es lo leído hoy: es que se pone por primera vez, o se corrige, por dónde se va. */
+const SALTO_MAXIMO = 100;
 
 /** Páginas leídas de una actividad. Marcada, al menos las previstas. */
 export const paginasLeidas = ({ hecha, paginas = 0, leidas = 0 }) => (hecha ? Math.max(paginas, leidas) : leidas);
@@ -30,15 +33,16 @@ export function actividadDe(datos, hoy, modulo, id) {
 
 /** Apunta el total de hoy: páginas en un libro y minutos en lo demás. */
 export function apuntar(datos, hoy, modulo, id, total) {
-  if (!Number.isInteger(total) || total < 0 || total > (modulo === "libros" ? 2000 : 1440)) {
+  if (!Number.isInteger(total) || total < 0 || total > (modulo === "libros" ? PAGINAS_MAXIMAS : 1440)) {
     throw new Error("Cantidad no válida.");
   }
   const actividad = actividadDe(datos, hoy, modulo, id);
   const { minutos, paginas } = actividad;
   if (modulo === "libros") {
-    actividad.leidas = total;
-    // El tiempo de lectura va en proporción a las páginas.
-    if (paginas) actividad.apuntado = Math.min(1440, Math.round((minutos * total) / paginas));
+    const { paginasTotales } = datos.libros.find((libro) => libro.id === id);
+    actividad.leidas = paginasTotales ? Math.min(total, paginasTotales - paginaInicial(datos, actividad)) : total;
+    // Solo lo de antes de contar por páginas lleva minutos: van en proporción.
+    if (paginas && minutos) actividad.apuntado = Math.min(1440, Math.round((minutos * total) / paginas));
     // Sin páginas al día no se sabe si está hecho: eso se marca en «Tu día».
     actividad.hecha = paginas ? total >= paginas : actividad.hecha;
   } else {
@@ -49,6 +53,29 @@ export function apuntar(datos, hoy, modulo, id, total) {
   datos.actividades[hoy] = lista.includes(actividad) ? lista : [...lista, actividad];
   ponerPagina(datos, actividad);
   return actividad;
+}
+
+const libroDe = (datos, actividad) => datos.libros.find((uno) => actividad.clave === `libros:${uno.id}`);
+
+/** Página en la que se empezó hoy. `sumadas` son las que ha avanzado ya esta actividad. */
+const paginaInicial = (datos, actividad) => Math.max(0, libroDe(datos, actividad).paginaActual - (actividad.sumadas ?? 0));
+
+/** Si se ha llegado a la última página. */
+export const estaAcabado = ({ paginasTotales, paginaActual }) => paginasTotales > 0 && paginaActual >= paginasTotales;
+
+/** «Voy por la página…». Cuenta como leído hoy lo que se avanza. Devuelve cuántas páginas cuenta. */
+export function irAPagina(datos, hoy, id, pagina) {
+  const actividad = actividadDe(datos, hoy, "libros", id);
+  const libro = libroDe(datos, actividad);
+  if (!Number.isInteger(pagina) || pagina < 0 || pagina > (libro.paginasTotales || 20_000)) throw new Error("Esa página no existe.");
+  const leidas = pagina - paginaInicial(datos, actividad);
+  if (leidas >= 0 && pagina - libro.paginaActual <= SALTO_MAXIMO) {
+    return paginasLeidas(apuntar(datos, hoy, "libros", id, leidas));
+  }
+  // Una corrección: se queda en esa página y lo de hoy vuelve a cero.
+  if (datos.actividades[hoy]?.includes(actividad)) Object.assign(actividad, { hecha: false, leidas: 0, sumadas: 0 });
+  libro.paginaActual = pagina;
+  return 0;
 }
 
 /** Marca o desmarca una actividad entera. */
@@ -64,11 +91,9 @@ export function marcarActividad(datos, actividad, hecha) {
 
 /** Avanza la página actual del libro. `sumadas` recuerda cuántas, para no sumarlas otra vez. */
 function ponerPagina(datos, actividad) {
-  if (actividad.modulo !== "libros") return;
-  const libro = datos.libros.find((uno) => actividad.clave === `libros:${uno.id}`);
-  // Si no se llevan sus páginas, no se empiezan a contar solas.
-  if (!libro || !(libro.paginaActual || libro.paginasTotales || actividad.sumadas)) return;
-  const antes = Math.max(0, libro.paginaActual - (actividad.sumadas ?? 0));
+  if (actividad.modulo !== "libros" || !libroDe(datos, actividad)) return;
+  const libro = libroDe(datos, actividad);
+  const antes = paginaInicial(datos, actividad);
   const despues = antes + paginasLeidas(actividad);
   libro.paginaActual = libro.paginasTotales ? Math.max(antes, Math.min(libro.paginasTotales, despues)) : despues;
   actividad.sumadas = libro.paginaActual - antes;

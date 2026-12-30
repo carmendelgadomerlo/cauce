@@ -1,34 +1,42 @@
 // La interfaz que usan las pantallas para leer y guardar.
 // `persistencia` decide dónde viven los datos: el navegador, la memoria (demo)
 // y, más adelante, Supabase. Las pantallas no notan la diferencia.
+import { crearAlbum } from "./album.js";
+import { crearFotosMemoria } from "./fotos.js";
 import { buscarModulo, MODULOS } from "../modulos/catalogo.js";
 import { contarVasos, esObjetivoAgua, ponerAguaAlDia } from "../modulos/agua.js";
-import { COLECCIONES, limpiar } from "../modulos/colecciones.js";
+import { COLECCIONES, ESTADOS_COMPRA, limpiar, MODOS_TAREA } from "../modulos/colecciones.js";
 import { ordenarCitas, proximasCitas } from "../plan/calendario.js";
-import { aClave, aHora } from "../plan/fechas.js";
-import { actividadesDe } from "../plan/actividades.js";
+import { aClave, aHora, esClave } from "../plan/fechas.js";
+import { actividadesDe, proximoDeporte } from "../plan/actividades.js";
 import { esAnimo, esEditable } from "../plan/animo.js";
-import { actividadDe, apuntar, marcarActividad, minutosDeProyecto, paginasLeidas } from "../plan/apuntes.js";
+import { actividadDe, apuntar, estaAcabado, irAPagina, marcarActividad, minutosDeProyecto, paginasLeidas } from "../plan/apuntes.js";
 import { minutosHechosDe, minutosPrevistosDe } from "../plan/duracion.js";
 import { aligerar, deshacerAligerar, puedeAligerar, resumirAligerado } from "../plan/aligerar.js";
 import { resumirEnergia } from "../plan/energia.js";
 import { aplicarOpcion, calcularOpciones, maximoParaPendientes } from "../plan/opciones.js";
+import { sugerirGuardados } from "../plan/guardados.js";
 import {
   cambiosVigentes,
   crearRecolocacion,
+  dejarAMedias,
   deshacerRecolocacion,
+  esDemasiadoLarga,
   olvidarCambios,
+  puedeQuedarAMedias,
   recolocar,
   recolocarAlDia,
 } from "../plan/recolocacion.js";
-import { avanceSemanal, bloquesDe, crearAligerado, estaParado, ponerAlDia, repartir } from "../plan/reparto.js";
+import { avanceSemanal, bloquesDe, crearAligerado, estaParado, minutosOcupados, ponerAlDia, repartir } from "../plan/reparto.js";
 import { apuntarSubida, calcularMontana, compararSubida, crearSubidas } from "../plan/montana.js";
 import { crearFrase, fraseDeHoy, ponerFraseAlDia } from "../plan/frases.js";
 import { conDias, deshacerHecha, marcarHecha, proximasRenovaciones } from "../plan/renovaciones.js";
+import { ponerReposicionAlDia } from "../plan/reponer.js";
 import { minutosHechos, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
-import { ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
+import { ponerHora, ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
+import { clavesDe, crearTablero } from "../plan/tablero.js";
 import { leerCopia } from "./copia.js";
-import { VERSION } from "./migrar.js";
+import { MODULOS_NUEVOS, VERSION } from "./migrar.js";
 
 const CITAS_EN_SEMANA = 5;
 const RENOVACIONES_EN_INICIO = 3;
@@ -38,7 +46,9 @@ export function crearDatosVacios() {
   return {
     version: VERSION,
     // orden: tarjetas de Inicio, de la primera a la última. frases: "todas", "cauce", "mias" o "ninguna".
-    preferencias: { maximoDiario: 240, modulos: ["plan"], nombre: "", orden: [], frases: "todas" },
+    // cuandoNoDaTiempo: "partir" o "completa". novedades: módulos encendidos al actualizar, hasta que se
+    // cierra el aviso; null si nunca se ha actualizado desde un formato anterior.
+    preferencias: { maximoDiario: 240, modulos: ["plan"], nombre: "", orden: [], frases: "todas", cuandoNoDaTiempo: "partir", novedades: null },
     tareas: [],
     objetivos: [],
     deporte: [],
@@ -49,6 +59,10 @@ export function crearDatosVacios() {
     renovaciones: [],
     frases: [], // las propias
     citas: [],
+    guardados: [],
+    compra: [],
+    tablero: {}, // un collage por año y otro por semestre; ver js/plan/tablero.js
+    ampliados: {}, // { "2026-12-30": 360 }: días con más horas de las habituales
     energia: {}, // { "2026-12-30": 3 }
     actividades: {}, // { "2026-12-30": [lo que ponen los módulos ese día] }
     rutinas: {}, // { "2026-12-30": [suplementos y pasos de skincare, con su hora] }
@@ -70,7 +84,7 @@ function crearId() {
   return texto.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
 }
 
-export function crearAlmacen(persistencia, ahora = () => new Date()) {
+export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = crearFotosMemoria()) {
   const leer = () => persistencia.leer();
   const hoy = () => aClave(ahora());
 
@@ -82,6 +96,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       ponerAlDia(datos, hoy()),
       ponerAguaAlDia(datos, hoy()),
       ponerRutinasAlDia(datos, hoy()),
+      ponerReposicionAlDia(datos, hoy(), crearId),
       ponerFraseAlDia(datos, hoy()),
     ];
     if (cambios.includes(true)) persistencia.escribir(datos);
@@ -140,16 +155,48 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     return [...orden.filter((id) => activas.includes(id)), ...activas.filter((id) => !orden.includes(id))];
   }
 
+  const album = crearAlbum({ leer, cambiar, hoy, fotos, crearId });
+
+  /** Guarda una cita y enciende el calendario, que es donde se ve. */
+  function anadirCita(datos, cita) {
+    const nueva = { id: crearId(), ...limpiar("citas", cita) };
+    datos.citas.push(nueva);
+    const { modulos } = datos.preferencias;
+    if (!modulos.includes("calendario")) modulos.push("calendario");
+    return nueva.id;
+  }
+
+  /** Cambia lo leído hoy de un libro. `cambio` recibe los datos. Devuelve cómo deshacerlo y si se ha acabado. */
+  function cambiarLectura(id, cambio) {
+    leerAlDia();
+    const fecha = hoy();
+    return cambiar((datos) => {
+      const { clave } = actividadDe(datos, fecha, "libros", id);
+      const libro = datos.libros.find((uno) => uno.id === id);
+      const antes = { actividad: structuredClone(datos.actividades[fecha]?.find((una) => una.clave === clave)), pagina: libro.paginaActual };
+      const resultado = cambio(datos, fecha);
+      const deshacer = async () =>
+        cambiar((ahora) => {
+          reponerActividad(ahora, fecha, clave, antes.actividad);
+          const suyo = ahora.libros.find((uno) => uno.id === id);
+          if (suyo) suyo.paginaActual = antes.pagina;
+        });
+      return { resultado, deshacer, acabado: estaAcabado(libro) };
+    });
+  }
+
+  function reponerActividad(datos, fecha, clave, anterior) {
+    const suyas = datos.actividades[fecha] ?? [];
+    const sitio = suyas.findIndex((una) => una.clave === clave);
+    if (sitio >= 0) suyas.splice(sitio, 1, ...(anterior ? [anterior] : []));
+  }
+
   /** Lo que se puede apuntar hoy en deporte, libros y proyectos, con lo que ya lleva cada uno. */
   function apuntesDe(datos) {
     const activo = (modulo) => datos.preferencias.modulos.includes(modulo);
-    const deHoy = (modulo, id) => {
-      const actividad = actividadDe(datos, hoy(), modulo, id);
-      return { hechos: minutosHechosDe(actividad), previstos: actividad.minutos, actividad };
-    };
     const minutosDe = (modulo, id) => {
-      const { hechos, previstos } = deHoy(modulo, id);
-      return { hechos, previstos };
+      const actividad = actividadDe(datos, hoy(), modulo, id);
+      return { hechos: minutosHechosDe(actividad), previstos: actividad.minutos };
     };
     return {
       deporte: !activo("deporte") ? [] : datos.deporte.map(({ id, ...deporte }) => ({ id, titulo: COLECCIONES.deporte.titulo(deporte), ...minutosDe("deporte", id) })),
@@ -157,20 +204,26 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         ? []
         : datos.libros
             .filter((libro) => libro.estado === "leyendo")
-            .map(({ id, titulo, paginas, paginaActual, paginasTotales }) => {
-              const { actividad, ...tiempo } = deHoy("libros", id);
-              return { id, titulo, paginas, paginaActual, paginasTotales, leidas: paginasLeidas(actividad), ...tiempo };
-            }),
+            .map(({ id, titulo, autor, foto = null, paginas, paginaActual, paginasTotales }) => ({
+              id,
+              titulo,
+              autor,
+              foto,
+              paginas,
+              paginaActual,
+              paginasTotales,
+              leidas: paginasLeidas(actividadDe(datos, hoy(), "libros", id)),
+            })),
       proyectos: !activo("proyectos")
         ? []
         : datos.proyectos
             .filter((proyecto) => proyecto.estado === "en-marcha")
-            .map(({ id, nombre, minutos, objetivoId }) => {
+            .map(({ id, nombre, siguiente, minutos, objetivoId }) => {
               const objetivo = datos.objetivos.find((uno) => uno.id === objetivoId);
               const total = objetivo
                 ? { hechosTotal: minutosHechos(datos, objetivo), minutosTotal: objetivo.minutos }
                 : { hechosTotal: minutosDeProyecto(datos, id), minutosTotal: minutos };
-              return { id, titulo: nombre, ...minutosDe("proyectos", id), ...total };
+              return { id, titulo: nombre, siguiente, ...minutosDe("proyectos", id), ...total };
             }),
     };
   }
@@ -193,11 +246,12 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       const fecha = hoy();
       const { modulos } = datos.preferencias;
       const pendientes = datos.tareas.filter((tarea) => tarea.fecha < fecha && !tarea.hecha);
-      const sinSitio = pendientes.length > 0 && !datos.recolocacion.deshecho;
+      const sinSitio = pendientes.some((tarea) => !esDemasiadoLarga(datos, tarea)) && !datos.recolocacion.deshecho;
       const { falta } = repartir(datos, fecha);
       const noCaben = datos.objetivos
         .filter((objetivo) => falta.get(objetivo.id) && objetivo.fechaLimite >= fecha)
         .map(({ id, titulo, minutosSemana }) => ({ id, titulo, falta: falta.get(id), porSemana: minutosSemana > 0 }));
+      const largas = new Set(pendientes.filter((tarea) => esDemasiadoLarga(datos, tarea)).map(({ id }) => id));
       const conTitulo = ({ id, partes }) => ({ titulo: datos.tareas.find((tarea) => tarea.id === id).titulo, partes });
       const movidas = cambiosVigentes(datos, "atraso").map(conTitulo);
       const aligerado = resumirAligerado(datos, fecha);
@@ -208,10 +262,17 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       return {
         fecha,
         nombre: datos.preferencias.nombre,
+        novedades: (datos.preferencias.novedades ?? []).filter((id) => modulos.includes(id)),
         frase: fraseDeHoy(datos),
         tarjetas: tarjetasDe(datos),
         apuntes: apuntesDe(datos),
+        proximoDeporte: proximoDeporte(datos, fecha),
         renovaciones: modulos.includes("renovaciones") ? proximasRenovaciones(datos.renovaciones, fecha, RENOVACIONES_EN_INICIO) : [],
+        sinFecha: modulos.includes("renovaciones") ? datos.renovaciones.filter((una) => !una.hecha && !una.fecha).length : 0,
+        guardados: modulos.includes("guardados") ? { ...sugerirGuardados(datos.guardados, fecha), total: datos.guardados.length } : null,
+        compra: modulos.includes("compra") ? datos.compra : [],
+        tablero: modulos.includes("vision") ? (datos.tablero[clavesDe(fecha).anual] ?? crearTablero()) : null,
+        reposiciones: datos.suplementos.filter(({ reponer, avisado }) => reponer && avisado).map(({ nombre, quedan }) => ({ nombre, quedan })),
         montana: modulos.includes("vision") ? montanaDe(datos, "anual") : null,
         animo: modulos.includes("dias") ? datos.animo : null,
         libros: modulos.includes("libros") ? datos.libros : [],
@@ -223,8 +284,8 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         aligerar: modulos.includes("energia") ? puedeAligerar(datos, fecha) : null,
         citas: modulos.includes("calendario") ? ordenarCitas(datos.citas.filter((cita) => cita.fecha === fecha)) : [],
         energia: datos.energia[fecha] ?? null,
-        tareas: datos.tareas.filter((tarea) => tarea.fecha === fecha).map(objetivoDe),
-        pendientes,
+        tareas: datos.tareas.filter((tarea) => tarea.fecha === fecha).map((tarea) => ({ ...objetivoDe(tarea), aMedias: puedeQuedarAMedias(datos, tarea) })),
+        pendientes: pendientes.map((tarea) => ({ ...tarea, larga: largas.has(tarea.id) })),
         // Solo si la app no ha encontrado sitio. `maximo`: horas al día con las que cabrían.
         sinSitio: sinSitio ? { maximo: maximoParaPendientes(datos, fecha) } : null,
         actividades: actividadesDe(datos, fecha),
@@ -323,9 +384,10 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
 
     async cargarPreferencias() {
       const datos = leer();
-      const { maximoDiario, modulos, nombre, frases } = datos.preferencias;
+      const { maximoDiario, modulos, nombre, frases, cuandoNoDaTiempo } = datos.preferencias;
       return {
         maximoDiario,
+        cuandoNoDaTiempo,
         nombre,
         frases,
         misFrases: datos.frases,
@@ -356,7 +418,10 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
           limpio = conDias(limpio, anterior);
           // Con otra fecha, una que ya estaba hecha vuelve a estar pendiente.
           if (!anterior) Object.assign(limpio, { hecha: false, historial: [] });
-          else if (anterior.fecha !== limpio.fecha) limpio.hecha = false;
+          else if (anterior.fecha !== limpio.fecha) {
+            limpio.hecha = false;
+            delete anterior.pospuesto;
+          }
         }
         if (coleccion === "objetivos") {
           // Desde qué día cuentan las horas por semana, para no pedir la semana entera si ya ha empezado.
@@ -378,19 +443,22 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     },
 
     async borrar(coleccion, id) {
-      cambiar((datos) => {
+      const foto = cambiar((datos) => {
         const borrado = lista(datos, coleccion).find((elemento) => elemento.id === id);
         datos[coleccion] = lista(datos, coleccion).filter((elemento) => elemento.id !== id);
-        // Las tareas y el proyecto de un objetivo borrado se quedan, sin objetivo.
+        // Las tareas, el proyecto y las piezas del tablero de un objetivo borrado se quedan, sin objetivo.
         if (coleccion === "objetivos") {
           for (const proyecto of datos.proyectos) {
             if (proyecto.objetivoId !== id) continue;
             proyecto.objetivoId = null;
             if (borrado?.minutos) proyecto.minutos = borrado.minutos;
           }
-          for (const tarea of datos.tareas) if (tarea.objetivoId === id) tarea.objetivoId = null;
+          const piezas = Object.values(datos.tablero).flatMap((tablero) => tablero.piezas);
+          for (const uno of [...datos.tareas, ...piezas]) if (uno.objetivoId === id) uno.objetivoId = null;
         }
+        return borrado?.foto;
       });
+      await album.borrarFoto(foto);
     },
 
     /** Crea un objetivo a partir de un proyecto y los enlaza. Activa Visión, que es donde se ve. */
@@ -432,22 +500,89 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       });
     },
 
+    /** Guarda lo hecho y pasa el resto a otro día. Devuelve { partes, deshacer }. */
+    async dejarAMedias(id, hechos) {
+      return cambiar((datos) => {
+        const { antes, partes } = dejarAMedias(datos, id, hechos, hoy(), crearId);
+        const deshacer = async () =>
+          cambiar((ahora) => {
+            const nuevas = new Set(partes.map((parte) => parte.id));
+            ahora.tareas = ahora.tareas.filter((tarea) => !nuevas.has(tarea.id)).map((tarea) => (tarea.id === id ? antes : tarea));
+          });
+        return { partes, deshacer };
+      });
+    },
+
+    /** Permite partir una tarea que no cabe entera en ningún día, y le busca sitio. */
+    async partirTarea(id) {
+      cambiar((datos) => {
+        buscar(datos, "tareas", id).modo = "partir";
+        reintentar(datos);
+      });
+    },
+
+    /** Pasa una tarea a hoy y da a hoy las horas que haga falta para que quepa. */
+    async ampliarHoy(id) {
+      return cambiar((datos) => {
+        const tarea = buscar(datos, "tareas", id);
+        const bloques = (repartir(datos, hoy()).porDia.get(hoy()) ?? []).reduce((suma, { minutos }) => suma + minutos, 0);
+        const total = Math.min(1440, minutosOcupados(datos, hoy(), hoy()).get(hoy()) + bloques + tarea.minutos);
+        tarea.fecha = hoy();
+        datos.ampliados[hoy()] = Math.max(total, datos.preferencias.maximoDiario);
+        return datos.ampliados[hoy()];
+      });
+    },
+
     async pasarAHoy(id) {
       cambiar((datos) => {
         buscar(datos, "tareas", id).fecha = hoy();
       });
     },
 
+    /** Devuelve el id del libro si con esto se ha llegado a su última página, o null. */
     async marcarActividad(fecha, clave, hecha) {
-      cambiar((datos) => {
+      return cambiar((datos) => {
         const actividad = datos.actividades[fecha]?.find((una) => una.clave === clave);
         if (!actividad) throw new Error("Esa actividad ya no existe.");
         marcarActividad(datos, actividad, hecha);
+        const libro = datos.libros.find(({ id }) => clave === `libros:${id}`);
+        return hecha && libro && estaAcabado(libro) ? libro.id : null;
+      });
+    },
+
+    /** Páginas leídas hoy de un libro, en total. */
+    async apuntarPaginas(id, total) {
+      return cambiarLectura(id, (datos, fecha) => apuntar(datos, fecha, "libros", id, total));
+    },
+
+    /** «Voy por la página…». `resultado`: cuántas cuentan como leídas hoy. */
+    async irAPagina(id, pagina) {
+      return cambiarLectura(id, (datos, fecha) => irAPagina(datos, fecha, id, pagina));
+    },
+
+    /** Da por hecho el siguiente paso de un proyecto y pone el próximo, que puede ir vacío. */
+    async completarPaso(id, proximo) {
+      const limpio = String(proximo).trim();
+      return cambiar((datos) => {
+        const proyecto = buscar(datos, "proyectos", id);
+        const antes = structuredClone(proyecto);
+        if (!proyecto.siguiente) throw new Error("No hay ningún paso que marcar.");
+        limpiar("proyectos", { ...proyecto, siguiente: limpio });
+        proyecto.pasos = [...(proyecto.pasos ?? []), { texto: proyecto.siguiente, fecha: hoy() }];
+        proyecto.siguiente = limpio;
+        return async () => cambiar((ahora) => Object.assign(buscar(ahora, "proyectos", id), { siguiente: antes.siguiente, pasos: antes.pasos ?? [] }));
+      });
+    },
+
+    async ponerSiguientePaso(id, siguiente) {
+      cambiar((datos) => {
+        const proyecto = buscar(datos, "proyectos", id);
+        proyecto.siguiente = limpiar("proyectos", { ...proyecto, siguiente }).siguiente;
       });
     },
 
     /**
-     * Apunta el total de hoy: páginas de un libro, o minutos de deporte o de un proyecto.
+     * Apunta el total de hoy: minutos de deporte o de un proyecto.
      * Devuelve una función que lo deja como estaba.
      */
     async apuntar(modulo, id, total) {
@@ -456,16 +591,8 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       return cambiar((datos) => {
         const { clave } = actividadDe(datos, fecha, modulo, id);
         const anterior = structuredClone(datos.actividades[fecha]?.find((una) => una.clave === clave));
-        const pagina = datos.libros.find((libro) => libro.id === id)?.paginaActual;
         apuntar(datos, fecha, modulo, id, total);
-        return async () =>
-          cambiar((ahora) => {
-            const lista = ahora.actividades[fecha] ?? [];
-            const sitio = lista.findIndex((una) => una.clave === clave);
-            if (sitio >= 0) lista.splice(sitio, 1, ...(anterior ? [anterior] : []));
-            const libro = modulo === "libros" && ahora.libros.find((uno) => uno.id === id);
-            if (libro) libro.paginaActual = pagina;
-          });
+        return async () => cambiar((ahora) => reponerActividad(ahora, fecha, clave, anterior));
       });
     },
 
@@ -478,7 +605,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         claves.map((clave) => {
           const rutina = datos.rutinas[fecha]?.find((una) => una.clave === clave);
           if (!rutina) throw new Error("Eso ya no está en la lista de hoy.");
-          rutina.hora = hecha ? (rutina.hora ?? aHora(ahora())) : null;
+          ponerHora(datos, rutina, hecha ? (rutina.hora ?? aHora(ahora())) : null);
           return rutina.hora;
         }),
       );
@@ -488,8 +615,16 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     async ponerRutinas(fecha, horas) {
       cambiar((datos) => {
         for (const rutina of datos.rutinas[fecha] ?? []) {
-          if (Object.hasOwn(horas, rutina.clave)) rutina.hora = horas[rutina.clave];
+          if (Object.hasOwn(horas, rutina.clave)) ponerHora(datos, rutina, horas[rutina.clave]);
         }
+      });
+    },
+
+    /** Suma al bote las tomas que trae uno nuevo. */
+    async reponerSuplemento(id, tomas) {
+      cambiar((datos) => {
+        const suplemento = buscar(datos, "suplementos", id);
+        suplemento.quedan = limpiar("suplementos", { ...suplemento, quedan: suplemento.quedan + tomas }).quedan;
       });
     },
 
@@ -540,7 +675,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       });
     },
 
-    // --- Renovaciones
+    // --- Recordatorios
     /** Marca como hecha. `proxima`, { fecha, fin }, es la siguiente ya confirmada, o null. */
     async renovar(id, proxima = null) {
       cambiar((datos) => {
@@ -549,6 +684,55 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         // Se comprueba igual que en el formulario.
         if (proxima) limpiar("renovaciones", { ...renovacion, ...proxima });
         marcarHecha(renovacion, hoy(), proxima);
+      });
+    },
+
+    /** No sale en Inicio hasta `fecha`. Su fecha no cambia. Con null, vuelve a salir. */
+    async posponer(id, fecha) {
+      if (fecha !== null && (!esClave(fecha) || fecha <= hoy())) throw new Error("Elige un día a partir de mañana.");
+      cambiar((datos) => {
+        const renovacion = buscar(datos, "renovaciones", id);
+        if (fecha) renovacion.pospuesto = fecha;
+        else delete renovacion.pospuesto;
+      });
+    },
+
+    async anadirCita(cita) {
+      return cambiar((datos) => anadirCita(datos, cita));
+    },
+
+    // --- Guardados y lista de la compra
+    async marcarVisitado(id, visitado) {
+      cambiar((datos) => {
+        buscar(datos, "guardados", id).visitado = visitado;
+      });
+    },
+
+    /** «Me apetece»: crea su cita. Se recuerda cuál es, para no ofrecerlo dos veces. */
+    async pasarACalendario(id, cita) {
+      return cambiar((datos) => {
+        const guardado = buscar(datos, "guardados", id);
+        guardado.citaId = anadirCita(datos, cita);
+        return guardado.citaId;
+      });
+    },
+
+    async ponerCompra(id, estado) {
+      if (!ESTADOS_COMPRA.some((uno) => uno.id === estado)) throw new Error("Estado no válido.");
+      cambiar((datos) => {
+        buscar(datos, "compra", id).estado = estado;
+      });
+    },
+
+    /** Añade un producto que falta. Si ya estaba, solo cambia su estado. Devuelve cómo deshacerlo. */
+    async anadirCompra(nombre) {
+      return cambiar((datos) => {
+        const nuevo = limpiar("compra", { nombre, estado: "falta" });
+        const igual = datos.compra.find((uno) => uno.nombre.toLocaleLowerCase("es") === nuevo.nombre.toLocaleLowerCase("es"));
+        const { id, estado } = igual ?? { id: crearId() };
+        if (igual) igual.estado = "falta";
+        else datos.compra.push({ id, ...nuevo });
+        return async () => (igual ? this.ponerCompra(id, estado) : this.borrar("compra", id));
       });
     },
 
@@ -563,6 +747,25 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         const objetivo = buscar(datos, "objetivos", id);
         objetivo.conseguido = conseguido;
         if (!conseguido && objetivo.minutosSemana) objetivo.semanalDesde = hoy();
+      });
+    },
+
+    /**
+     * Vuelve a poner en marcha un objetivo conseguido. Si ya tenía todas sus horas, `mas` son los
+     * minutos que hacen falta ahora. Devuelve cómo deshacerlo.
+     */
+    async reanudarObjetivo(id, mas = 0) {
+      return cambiar((datos) => {
+        const objetivo = buscar(datos, "objetivos", id);
+        const { conseguido = false, minutos } = objetivo;
+        const hechos = minutosHechos(datos, objetivo);
+        objetivo.conseguido = false;
+        if (minutos && hechos >= minutos) {
+          if (!Number.isInteger(mas) || mas < 1) throw new Error("Pon cuántas horas más hacen falta.");
+          objetivo.minutos = limpiar("objetivos", { ...objetivo, minutos: hechos + mas }).minutos;
+        }
+        if (objetivo.minutosSemana) objetivo.semanalDesde = hoy();
+        return async () => cambiar((ahora) => Object.assign(buscar(ahora, "objetivos", id), { conseguido, minutos }));
       });
     },
 
@@ -616,6 +819,22 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       });
     },
 
+    /** Cierra el aviso de los módulos encendidos al actualizar. */
+    async aceptarNovedades() {
+      cambiar(({ preferencias }) => {
+        preferencias.novedades = [];
+      });
+    },
+
+    /** Qué hacer con las tareas que no da tiempo a hacer: "partir" o "completa". */
+    async elegirCuandoNoDaTiempo(modo) {
+      if (!MODOS_TAREA.some(({ id }) => id === modo)) throw new Error("Opción no válida.");
+      cambiar((datos) => {
+        datos.preferencias.cuandoNoDaTiempo = modo;
+        reintentar(datos);
+      });
+    },
+
     async guardarNombre(nombre) {
       const limpio = String(nombre).trim();
       if (limpio.length > 40) throw new Error("El nombre es demasiado largo.");
@@ -654,20 +873,33 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       });
     },
 
-    /** Copia de todos los datos, en texto JSON. */
-    async exportar() {
-      return JSON.stringify(leer(), null, 2);
-    },
+    // --- Fotos, tablero y copias
+    ...album,
 
     /** Comprueba una copia sin guardar nada y dice qué contiene. */
     async revisarCopia(texto) {
       const { tareas, objetivos } = leerCopia(texto, crearDatosVacios());
-      return { tareas: tareas.length, objetivos: objetivos.length };
+      return { tareas: tareas.length, objetivos: objetivos.length, fotos: Object.keys(JSON.parse(texto).fotos ?? {}).length };
     },
 
-    /** Sustituye todos los datos por los de la copia. */
+    /** Sustituye todos los datos por los de la copia. Devuelve cuántas fotos no se han podido guardar. */
     async restaurar(texto) {
-      persistencia.escribir(leerCopia(texto, crearDatosVacios()));
+      const nuevos = leerCopia(texto, crearDatosVacios());
+      const { preferencias } = nuevos;
+      let antes = null;
+      try {
+        antes = leer().preferencias;
+      } catch {
+        // Si lo que había está dañado, manda la copia.
+      }
+      // Los módulos nuevos se encienden una vez por navegador: con una copia antigua se respeta lo elegido aquí.
+      if (JSON.parse(texto).version !== VERSION && antes?.novedades) {
+        const encendidos = preferencias.novedades.filter((id) => !antes.modulos.includes(id));
+        preferencias.modulos = preferencias.modulos.filter((id) => !encendidos.includes(id));
+        preferencias.novedades = antes.novedades;
+      }
+      persistencia.escribir(nuevos);
+      return album.restaurarFotos(texto);
     },
   };
 }

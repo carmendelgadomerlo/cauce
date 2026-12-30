@@ -11,7 +11,7 @@ async function preparar(...modulos) {
   return { almacen, reloj, horas };
 }
 const YOGA = { tipo: "yoga", nota: "", dias: [3], minutos: 45 };
-const LIBRO = { titulo: "El faro de papel", estado: "leyendo", paginas: 20, minutos: 30, paginaActual: 100, paginasTotales: 300 };
+const LIBRO = { titulo: "El faro de papel", estado: "leyendo", paginas: 20, paginaActual: 100, paginasTotales: 300 };
 const OBJETIVO = { titulo: "Huerto", periodo: "mensual", fechaLimite: "2027-01-15", minutos: 600, minutosSemana: 0, prioridad: "media" };
 
 test("apuntar deporte y marcarlo en Tu día no cuenta dos veces", async () => {
@@ -48,31 +48,84 @@ test("deshacer un apunte lo deja como estaba, también si no estaba previsto", a
 test("las páginas avanzan el libro una sola vez, se marque o se apunte", async () => {
   const { almacen, horas } = await preparar("libros");
   const id = await almacen.guardar("libros", LIBRO);
+  const paginas = async () => (await almacen.cargarEstadisticas()).semana.at(-1).paginas;
   const { fecha } = await almacen.cargarDia();
   const pagina = async () => (await almacen.listar("libros"))[0].paginaActual;
 
-  const deshacer = await almacen.apuntar("libros", id, 10);
-  assert.deepEqual([await pagina(), (await horas()).hechos], [110, 15]);
+  const { deshacer } = await almacen.apuntarPaginas(id, 10);
+  assert.deepEqual([await pagina(), await paginas()], [110, { hechos: 10, previstos: 20 }]);
   await almacen.marcarActividad(fecha, `libros:${id}`, true);
-  assert.deepEqual([await pagina(), (await horas()).hechos], [120, 30]);
-  await almacen.apuntar("libros", id, 25);
+  assert.deepEqual([await pagina(), await paginas()], [120, { hechos: 20, previstos: 20 }]);
+  await almacen.apuntarPaginas(id, 25);
   assert.equal(await pagina(), 125);
   await almacen.marcarActividad(fecha, `libros:${id}`, false);
   assert.equal(await pagina(), 100);
-  await almacen.apuntar("libros", id, 250);
+  assert.equal((await almacen.apuntarPaginas(id, 250)).acabado, true);
   assert.equal(await pagina(), 300, "no pasa del final");
-  await almacen.apuntar("libros", id, 0);
+  await almacen.apuntarPaginas(id, 0);
   assert.equal(await pagina(), 100);
   await deshacer();
-  assert.deepEqual([await pagina(), (await horas()).hechos], [100, 0]);
+  assert.equal(await pagina(), 100);
+  const { minutos, hechos } = await horas();
+  assert.deepEqual([minutos, hechos], [0, 0], "leer no suma ni resta horas");
 });
 
-test("un libro sin páginas apuntadas no empieza a contarlas solo", async () => {
+test("un libro sin páginas totales funciona igual", async () => {
   const { almacen } = await preparar("libros");
   const id = await almacen.guardar("libros", { ...LIBRO, paginaActual: 0, paginasTotales: 0 });
   await almacen.cargarDia();
-  await almacen.apuntar("libros", id, 20);
-  assert.equal((await almacen.listar("libros"))[0].paginaActual, 0);
+  await almacen.apuntarPaginas(id, 20);
+  assert.equal((await almacen.listar("libros"))[0].paginaActual, 20);
+  await assert.rejects(almacen.apuntarPaginas(id, -1));
+});
+
+test("«Voy por la página…» cuenta lo avanzado hoy, y no un salto grande ni un paso atrás", async () => {
+  const { almacen } = await preparar("libros");
+  const id = await almacen.guardar("libros", LIBRO);
+  await almacen.cargarDia();
+  const estado = async () => {
+    const [{ paginaActual, leidas }] = (await almacen.cargarDia()).apuntes.libros;
+    return [paginaActual, leidas];
+  };
+  await almacen.irAPagina(id, 112);
+  assert.deepEqual(await estado(), [112, 12]);
+  await almacen.irAPagina(id, 105);
+  assert.deepEqual(await estado(), [105, 5]);
+  const { resultado, deshacer } = await almacen.irAPagina(id, 90);
+  assert.deepEqual([resultado, ...(await estado())], [0, 90, 0]);
+  await deshacer();
+  assert.deepEqual(await estado(), [105, 5]);
+  await almacen.irAPagina(id, 280); // Más de cien de golpe: es dónde va, no lo leído hoy.
+  assert.deepEqual(await estado(), [280, 0]);
+  await almacen.apuntarPaginas(id, 1);
+  assert.deepEqual(await estado(), [281, 1]);
+  for (const pagina of [-1, 301, 1.5, NaN]) await assert.rejects(almacen.irAPagina(id, pagina));
+  assert.equal((await almacen.irAPagina(id, 300)).acabado, true);
+});
+
+test("al final del libro solo se piden las páginas que quedan", async () => {
+  const { almacen } = await preparar("libros");
+  const id = await almacen.guardar("libros", { ...LIBRO, paginaActual: 292 });
+  const { fecha, actividades } = await almacen.cargarDia();
+  assert.equal(actividades[0].titulo, "Leer 8 páginas de «El faro de papel»");
+  assert.equal(await almacen.marcarActividad(fecha, `libros:${id}`, true), id);
+  assert.equal((await almacen.listar("libros"))[0].paginaActual, 300);
+  assert.equal(await almacen.marcarActividad(fecha, `libros:${id}`, false), null);
+  assert.equal((await almacen.listar("libros"))[0].paginaActual, 292);
+});
+
+test("los pasos hechos se guardan en su proyecto y se pueden deshacer", async () => {
+  const { almacen } = await preparar("proyectos");
+  const id = await almacen.guardar("proyectos", { nombre: "Huerto", estado: "en-marcha", siguiente: "Medir", minutos: 0 });
+  const leer = async () => (await almacen.listar("proyectos"))[0];
+  const deshacer = await almacen.completarPaso(id, "Comprar tierra");
+  assert.deepEqual([(await leer()).siguiente, (await leer()).pasos], ["Comprar tierra", [{ texto: "Medir", fecha: "2027-01-06" }]]);
+  await deshacer();
+  assert.deepEqual([(await leer()).siguiente, (await leer()).pasos], ["Medir", []]);
+  await almacen.completarPaso(id, "");
+  await assert.rejects(almacen.completarPaso(id, "Otro"), undefined, "sin siguiente paso no hay nada que marcar");
+  await almacen.guardar("proyectos", { ...(await leer()), nombre: "Huerto nuevo" });
+  assert.equal((await leer()).pasos.length, 1, "editar no los pierde");
 });
 
 test("el tiempo de un proyecto suma una vez y sigue contando al convertirlo", async () => {

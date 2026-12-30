@@ -115,19 +115,29 @@ function colocar(minutos, dias, libre, poner, turnos = [dias]) {
   return Math.max(0, resto);
 }
 
+/** Horas máximas de un día: las de Ajustes o, si ese día se ha ampliado, las suyas. */
+const maximoDe = ({ preferencias, ampliados }, dia) => Math.max(preferencias.maximoDiario, ampliados[dia] ?? 0);
+
 /** Minutos libres de cada día, de `hoy` a `ultimo`, sin contar los bloques por hacer. */
 export function minutosLibres(datos, hoy, ultimo) {
+  const libre = new Map();
+  for (const [dia, ocupado] of minutosOcupados(datos, hoy, ultimo)) libre.set(dia, Math.max(0, maximoDe(datos, dia) - ocupado));
+  return libre;
+}
+
+/** Minutos ocupados de cada día, de `hoy` a `ultimo`, sin contar los bloques por hacer. */
+export function minutosOcupados(datos, hoy, ultimo) {
   const ocupado = new Map();
   const ocupar = (dia, minutos) => ocupado.set(dia, (ocupado.get(dia) ?? 0) + minutos);
   for (const tarea of datos.tareas) ocupar(tarea.fecha, tarea.minutos);
   for (const bloque of bloquesHechos(datos, hoy)) if (bloque.fecha === hoy) ocupar(hoy, bloque.minutos);
   if (datos.aligerado.dia === hoy) ocupar(hoy, datos.aligerado.minutos);
-  const libre = new Map();
-  for (let dia = hoy; dia <= ultimo && libre.size < DIAS_MAXIMOS; dia = sumarDias(dia, 1)) {
+  const total = new Map();
+  for (let dia = hoy; dia <= ultimo && total.size < DIAS_MAXIMOS; dia = sumarDias(dia, 1)) {
     const otras = dia === hoy ? otrasDeHoy(datos, hoy) : actividadesPrevistas(datos, dia);
-    libre.set(dia, Math.max(0, datos.preferencias.maximoDiario - (ocupado.get(dia) ?? 0) - otras.reduce((suma, una) => suma + minutosPrevistosDe(una), 0)));
+    total.set(dia, (ocupado.get(dia) ?? 0) + otras.reduce((suma, una) => suma + minutosPrevistosDe(una), 0));
   }
-  return libre;
+  return total;
 }
 
 /** Lo exigente va antes a los días altos y deja los bajos para el final. Lo ligero, al revés. */

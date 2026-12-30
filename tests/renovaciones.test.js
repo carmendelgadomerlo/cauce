@@ -124,7 +124,7 @@ test("guardar, marcar y restaurar desde el almacén", async () => {
   await almacen.restaurar(copia);
   assert.deepEqual([(await leer()).fecha, (await leer()).historial[0].fecha], ["2027-02-28", "2027-01-31"]);
 
-  const malas = [{ fin: "2027-01-01" }, { repeticion: "anios" }, { fecha: "" }, { importe: -1 }, { avisos: "7" }, { categoria: "x" }];
+  const malas = [{ fin: "2027-01-01" }, { repeticion: "anios" }, { fecha: "ayer" }, { fecha: "", fin: "2027-02-01" }, { importe: -1 }, { avisos: "7" }, { categoria: "x" }];
   for (const mala of malas) await assert.rejects(almacen.guardar("renovaciones", { ...datos, ...mala }), undefined, JSON.stringify(mala));
   await assert.rejects(almacen.renovar(id, { fecha: "ayer", fin: null }));
 });

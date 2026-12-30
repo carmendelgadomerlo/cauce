@@ -1,27 +1,21 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { crearAlmacen, crearDatosVacios } from "../js/datos/almacen.js";
-import { crearDatosDemo, crearPersistenciaMemoria } from "../js/datos/demo.js";
+import { crearPersistenciaMemoria } from "../js/datos/demo.js";
 import { crearPersistenciaLocal } from "../js/datos/local.js";
 
 const AHORA = () => new Date(2027, 0, 6, 10);
-
-/** Datos con la forma de la versión 1: sin nada de lo que llegó con la 2. */
-function crearAntiguos(datos) {
-  const { renovaciones, frases, frase, animo, montana, ...resto } = structuredClone(datos);
-  const { maximoDiario, modulos } = resto.preferencias;
-  return {
-    ...resto,
-    version: 1,
-    preferencias: { maximoDiario, modulos: modulos.filter((id) => !["renovaciones", "dias"].includes(id)) },
-    libros: resto.libros.map(({ autor, paginasTotales, paginaActual, ...libro }) => libro),
-  };
-}
+const HOY = "2027-01-06";
+// Copias hechas con las versiones anteriores de la app, con sus datos inventados.
+const leer = (version) => readFileSync(new URL(`datos/version-${version}.json`, import.meta.url), "utf8").trim();
+const ANTIGUAS = [1, 2].map((version) => ({ version, texto: leer(version) }));
 
 function crearGuardado(texto) {
   const mapa = new Map([["cauce:datos", texto]]);
   return { mapa, getItem: (clave) => mapa.get(clave) ?? null, setItem: (clave, valor) => mapa.set(clave, valor) };
 }
+const abrir = (guardado) => crearAlmacen(crearPersistenciaLocal(guardado), AHORA);
 
 /** Todo lo que había antes tiene que seguir igual, aunque haya campos de más. */
 function contiene(actual, antiguo, ruta = "") {
@@ -30,44 +24,100 @@ function contiene(actual, antiguo, ruta = "") {
   for (const clave of Object.keys(antiguo)) contiene(actual[clave], antiguo[clave], `${ruta}.${clave}`);
 }
 
-test("los datos antiguos completos pasan al formato nuevo sin perder nada, con una copia intacta", async () => {
-  const { version, ...antiguos } = crearAntiguos(crearDatosDemo(AHORA()));
-  const texto = JSON.stringify({ version, ...antiguos });
-  const guardado = crearGuardado(texto);
-  const leidos = crearPersistenciaLocal(guardado).leer();
-  assert.equal(leidos.version, 2);
-  contiene(leidos, antiguos);
-  assert.equal(guardado.mapa.get("cauce:datos:v1"), texto);
-  contiene(JSON.parse(guardado.mapa.get("cauce:datos")), antiguos);
+/** Lo antiguo, salvo lo que cambia de forma a propósito, que se comprueba aparte. */
+function sinCambios(texto) {
+  const { version, suplementos, rutinas, preferencias, recolocacion, aligerado, ...resto } = JSON.parse(texto);
+  const { modulos, ...otras } = preferencias;
+  return { ...resto, preferencias: otras };
+}
+function comprobar(datos, texto) {
+  const antes = JSON.parse(texto);
+  contiene(datos, sinCambios(texto));
+  // Cada suplemento conserva su momento, ahora como su única toma.
+  assert.deepEqual(datos.suplementos.map(({ nombre, dias, nota, tomas }) => [nombre, dias, nota, tomas]),
+    antes.suplementos.map(({ nombre, dias, nota, momento }) => [nombre, dias, nota, [{ id: "1", momento, hora: null }]]));
+  // Y cada registro, su hora.
+  for (const [dia, lista] of Object.entries(antes.rutinas)) {
+    assert.deepEqual(datos.rutinas[dia].map(({ titulo, hora }) => [titulo, hora]), lista.map(({ titulo, hora }) => [titulo, hora]), dia);
+  }
+}
 
-  const almacen = crearAlmacen(crearPersistenciaLocal(guardado), AHORA);
-  assert.ok((await almacen.cargarDia()).citas.length);
-  assert.equal((await almacen.listar("libros"))[0].titulo, "El faro de papel");
-  assert.equal(guardado.mapa.get("cauce:datos:v1"), texto, "la copia no cambia después");
+for (const { version, texto } of ANTIGUAS) {
+  test(`los datos de la versión ${version} pasan a la 3 sin perder nada, con una copia intacta`, async () => {
+    const guardado = crearGuardado(texto);
+    const datos = crearPersistenciaLocal(guardado).leer();
+    assert.equal(datos.version, 3);
+    comprobar(datos, texto);
+    comprobar(JSON.parse(guardado.mapa.get("cauce:datos")), texto);
+
+    const antes = JSON.parse(texto);
+    const almacen = abrir(guardado);
+    const dia = await almacen.cargarDia();
+    // Lo que ya estaba marcado hoy sigue marcado, y no sale dos veces.
+    assert.equal(dia.suplementos.length, antes.suplementos.length);
+    assert.equal(dia.suplementos.filter(({ hora }) => hora).length, 1);
+    // El tiempo de lectura ya registrado no cambia, aunque los libros se cuenten ahora por páginas.
+    const minutosDeLibros = (datos) => Object.values(datos.actividades).flat().filter(({ modulo }) => modulo === "libros").reduce((suma, { minutos }) => suma + minutos, 0);
+    assert.ok(minutosDeLibros(antes) > 0);
+    assert.equal(minutosDeLibros(JSON.parse(guardado.mapa.get("cauce:datos"))), minutosDeLibros(antes));
+    assert.equal(guardado.mapa.get(`cauce:datos:v${version}`), texto, "la copia no cambia después");
+  });
+
+  test(`una copia de la versión ${version} se puede restaurar`, async () => {
+    const almacen = crearAlmacen(crearPersistenciaMemoria(crearDatosVacios()), AHORA);
+    await almacen.restaurar(texto);
+    comprobar(JSON.parse(await almacen.exportar()), texto);
+  });
+}
+
+/** Datos de la versión 2 con otros módulos y listas. */
+const deLa2 = (modulos, cambios = {}) => {
+  const datos = JSON.parse(leer(2));
+  return JSON.stringify({ ...datos, preferencias: { ...datos.preferencias, modulos }, renovaciones: [], animo: {}, ...cambios });
+};
+
+test("al actualizar se encienden una vez los módulos nuevos, sin tocar los demás", async () => {
+  const guardado = crearGuardado(deLa2(["plan", "agua"]));
+  const almacen = abrir(guardado);
+  const dia = await almacen.cargarDia();
+  assert.deepEqual([[...dia.modulos], dia.novedades], [["plan", "agua", "renovaciones", "dias"], ["renovaciones", "dias"]]);
+
+  await almacen.activarModulo("dias", false);
+  assert.deepEqual((await almacen.cargarDia()).novedades, ["renovaciones"]);
+  await almacen.aceptarNovedades();
+  const despues = await abrir(guardado).cargarDia();
+  assert.deepEqual([[...despues.modulos], despues.novedades], [["plan", "agua", "renovaciones"], []]);
+  // Tampoco vuelve si luego se restaura aquí una copia antigua.
+  await almacen.restaurar(deLa2(["plan", "agua"]));
+  const restaurado = await almacen.cargarDia();
+  assert.deepEqual([[...restaurado.modulos], restaurado.novedades], [["plan", "agua", "renovaciones"], []]);
+});
+
+test("si ya se habían usado y están apagados, se respeta", async () => {
+  const { renovaciones, animo } = JSON.parse(leer(2));
+  const dia = await abrir(crearGuardado(deLa2(["plan"], { renovaciones, animo }))).cargarDia();
+  assert.deepEqual([[...dia.modulos], dia.novedades], [["plan"], []]);
+  const activos = await abrir(crearGuardado(leer(2))).cargarDia();
+  assert.deepEqual(activos.novedades, [], "con los módulos ya encendidos no hay aviso");
+});
+
+test("quien empieza de cero no recibe módulos encendidos ni avisos", async () => {
+  const dia = await crearAlmacen(crearPersistenciaMemoria(crearDatosVacios()), AHORA).cargarDia();
+  assert.deepEqual([[...dia.modulos], dia.novedades], [["plan"], []]);
 });
 
 test("los datos antiguos vacíos, o de antes de tener agua y citas, también sirven", async () => {
-  const vacios = crearAntiguos(crearDatosVacios());
-  const { agua, citas, suplementos, skincare, rutinas, aligerado, recolocacion, ...muyAntiguos } = vacios;
-  for (const datos of [vacios, muyAntiguos]) {
-    const guardado = crearGuardado(JSON.stringify(datos));
-    const almacen = crearAlmacen(crearPersistenciaLocal(guardado), AHORA);
-    assert.deepEqual([...(await almacen.cargarDia()).modulos], ["plan"]);
-    assert.equal(await almacen.guardar("frases", { texto: "Una frase inventada", autor: "" }).then(Boolean), true);
-  }
-});
-
-test("una copia antigua se puede restaurar", async () => {
-  const antiguos = crearAntiguos(crearDatosDemo(AHORA()));
-  const almacen = crearAlmacen(crearPersistenciaMemoria(crearDatosVacios()), AHORA);
-  await almacen.restaurar(JSON.stringify(antiguos));
-  const { recolocacion, aligerado, version, ...esperado } = antiguos;
-  contiene(JSON.parse(await almacen.exportar()), esperado);
+  const { maximoDiario } = crearDatosVacios().preferencias;
+  const base = { version: 1, preferencias: { maximoDiario, modulos: ["plan"] }, tareas: [], objetivos: [], deporte: [], proyectos: [], libros: [], energia: {}, actividades: {} };
+  const guardado = crearGuardado(JSON.stringify(base));
+  const almacen = abrir(guardado);
+  assert.equal((await almacen.cargarDia()).fecha, HOY);
+  assert.ok(await almacen.guardar("frases", { texto: "Una frase inventada", autor: "" }));
 });
 
 test("con datos dañados o de una versión futura avisa y no toca nada", () => {
-  const roto = (cambio) => JSON.stringify({ ...crearAntiguos(crearDatosVacios()), ...cambio });
-  const casos = ["{roto", "null", "[]", "{}", roto({ version: 3 }), roto({ preferencias: null }), roto({ tareas: {} }), roto({ agua: [] })];
+  const roto = (cambio) => JSON.stringify({ ...JSON.parse(leer(1)), ...cambio });
+  const casos = ["{roto", "null", "[]", "{}", roto({ version: 4 }), roto({ preferencias: null }), roto({ preferencias: { modulos: "plan" } }), roto({ tareas: {} }), roto({ agua: [] })];
   for (const texto of casos) {
     const guardado = crearGuardado(texto);
     assert.throws(() => crearPersistenciaLocal(guardado).leer(), undefined, texto.slice(0, 30));
@@ -76,11 +126,10 @@ test("con datos dañados o de una versión futura avisa y no toca nada", () => {
 });
 
 test("si no se puede guardar la copia previa, los datos se quedan como estaban", () => {
-  const texto = JSON.stringify(crearAntiguos(crearDatosDemo(AHORA())));
-  const guardado = crearGuardado(texto);
+  const guardado = crearGuardado(leer(2));
   guardado.setItem = () => {
     throw new Error("Sin espacio");
   };
   assert.throws(() => crearPersistenciaLocal(guardado).leer());
-  assert.deepEqual([...guardado.mapa], [["cauce:datos", texto]]);
+  assert.deepEqual([...guardado.mapa], [["cauce:datos", leer(2)]]);
 });

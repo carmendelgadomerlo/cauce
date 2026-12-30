@@ -9,6 +9,7 @@ const CONSULTAS = [
   "cargarAgua",
   "cargarCalendario",
   "cargarMontanas",
+  "cargarTablero",
   "cargarAnimo",
   "listar",
 ];
