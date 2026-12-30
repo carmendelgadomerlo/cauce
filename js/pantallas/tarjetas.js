@@ -14,7 +14,7 @@ import { abrirApunte } from "./paneles.js";
 import { crearInsignia } from "./plazos.js";
 import { crearSiguientePaso } from "./proyectos.js";
 import { crearRenovacion } from "./renovar.js";
-import { crearFilaRutina, crearMarcarTodo } from "./rutinas.js";
+import { crearFilaRutina, crearMarcarTodo, textoRecuento } from "./rutinas.js";
 import { crearMarcable } from "./tu-dia.js";
 
 const HORA_RUTINA_NOCHE = 17; // Desde las 17:00 toca la rutina de noche.
@@ -193,7 +193,7 @@ const TARJETAS = {
     return {
       ancho: "lista",
       partes: [
-        crearTexto(`${nombre}, ${contarMarcadas(pasos)} de ${pasos.length}`),
+        crearTexto([nombre, textoRecuento(pasos)].filter(Boolean).join(", ")),
         crear("ul", { class: "lista" }, ...pasos.map((paso) => crearFilaRutina(almacen, fecha, paso, recargar))),
         crear(
           "div",

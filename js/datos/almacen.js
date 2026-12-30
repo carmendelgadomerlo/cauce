@@ -5,7 +5,7 @@ import { crearAlbum } from "./album.js";
 import { crearFotosMemoria } from "./fotos.js";
 import { buscarModulo, MODULOS } from "../modulos/catalogo.js";
 import { contarVasos, esObjetivoAgua, ponerAguaAlDia } from "../modulos/agua.js";
-import { COLECCIONES, ESTADOS_COMPRA, limpiar, MODOS_TAREA } from "../modulos/colecciones.js";
+import { COLECCIONES, ESTADOS_COMPRA, LAS_DOS, limpiar, MODOS_TAREA } from "../modulos/colecciones.js";
 import { ordenarCitas, proximasCitas } from "../plan/calendario.js";
 import { aClave, aHora, esClave } from "../plan/fechas.js";
 import { actividadesDe, proximoDeporte } from "../plan/actividades.js";
@@ -33,7 +33,7 @@ import { crearFrase, fraseDeHoy, ponerFraseAlDia } from "../plan/frases.js";
 import { conDias, deshacerHecha, marcarHecha, proximasRenovaciones } from "../plan/renovaciones.js";
 import { ponerReposicionAlDia } from "../plan/reponer.js";
 import { minutosHechos, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
-import { ponerHora, ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
+import { diasHechos, ponerHora, ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
 import { clavesDe, crearTablero } from "../plan/tablero.js";
 import { leerCopia } from "./copia.js";
 import { VERSION } from "./migrar.js";
@@ -293,7 +293,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
         sinSitio: sinSitio ? { maximo: maximoParaPendientes(datos, fecha) } : null,
         actividades: actividadesDe(datos, fecha),
         suplementos: rutinasDe(datos, fecha, "suplementos"),
-        skincare: rutinasDe(datos, fecha, "skincare"),
+        skincare: rutinasDe(datos, fecha, "skincare").map((paso) => ({ ...paso, ...(paso.porSemana ? { estaSemana: diasHechos(datos, paso.clave, fecha) } : {}) })),
         vasos: modulos.includes("agua") ? (datos.agua.dias[fecha] ?? null) : null,
       };
     },
@@ -485,13 +485,16 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
       });
     },
 
-    /** Cambia el orden: pone cada elemento en el sitio del otro. */
+    /**
+     * Cambia el orden de dos elementos que se ven seguidos. Entre ellos puede haber otros que no se ven,
+     * como los pasos de la otra rutina: se mueve el que no esté en las dos, para no cambiarla.
+     */
     async intercambiar(coleccion, unId, otroId) {
       cambiar((datos) => {
         const elementos = lista(datos, coleccion);
-        const uno = elementos.indexOf(buscar(datos, coleccion, unId));
-        const otro = elementos.indexOf(buscar(datos, coleccion, otroId));
-        [elementos[uno], elementos[otro]] = [elementos[otro], elementos[uno]];
+        const [primero, segundo] = [unId, otroId].map((id) => elementos.indexOf(buscar(datos, coleccion, id))).sort((uno, otro) => uno - otro);
+        const [desde, hasta] = elementos[segundo].momento === LAS_DOS ? [primero, segundo] : [segundo, primero];
+        elementos.splice(hasta, 0, ...elementos.splice(desde, 1));
       });
     },
 

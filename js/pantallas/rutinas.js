@@ -1,13 +1,14 @@
 // Ticks que no suman horas: suplementos y skincare. Los usan Inicio y el apartado de cada módulo.
 import { crear, crearBoton } from "../dom.js";
 import { MOMENTOS, RUTINAS_SKINCARE } from "../modulos/colecciones.js";
-import { contarMarcadas } from "../plan/rutinas.js";
+import { contarMarcadas, contarPrevistas } from "../plan/rutinas.js";
 import { confirmar } from "./editor.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 
 export const textoMarcados = (hechos, total) => `${hechos} de ${total}`;
 export const textoPasos = (hechos, total) => `${hechos} de ${total} ${total === 1 ? "paso" : "pasos"}`;
-const textoRecuento = (elementos) => textoMarcados(contarMarcadas(elementos), elementos.length);
+/** «1 de 3». Vacío si no hay nada fijo: lo que va por semana lleva su propia cuenta. */
+export const textoRecuento = (elementos) => (contarPrevistas(elementos) ? textoMarcados(contarMarcadas(elementos), contarPrevistas(elementos)) : "");
 
 /** Suplementos de hoy, por momento del día y con la hora a la vista, para no tomarlos dos veces. */
 export function crearSuplementos(almacen, { fecha, suplementos }, recargar) {
@@ -41,7 +42,10 @@ export function crearSkincare(almacen, { fecha, skincare }, recargar) {
   );
 }
 
-export function crearMarcarTodo(almacen, fecha, pasos, nombre, recargar) {
+/** Marca los pasos fijos. Los que van por semana los elige la persona cada día. */
+export function crearMarcarTodo(almacen, fecha, todos, nombre, recargar) {
+  const pasos = todos.filter(({ porSemana }) => !porSemana);
+  if (!pasos.length) return "";
   const boton = crearBoton(
     "Marcar todo",
     async () => {
@@ -69,7 +73,7 @@ const agrupar = (elementos, momentos) =>
 
 /** Fila con tick. `focoAlternativo`: a dónde va el foco si la fila desaparece al marcarla. */
 export function crearFilaRutina(almacen, fecha, elemento, recargar, focoAlternativo = []) {
-  const { clave, modulo, titulo, detalle, momento, prevista, hora } = elemento;
+  const { clave, modulo, titulo, detalle, momento, prevista, hora, porSemana, estaSemana } = elemento;
   const esSuplemento = modulo === "suplementos";
   const foco = [`rutina-${clave}`, ...focoAlternativo];
   const casilla = crear("input", { class: "tarea__casilla", type: "checkbox", "data-foco": foco[0] });
@@ -96,6 +100,7 @@ export function crearFilaRutina(almacen, fecha, elemento, recargar, focoAlternat
   });
 
   const cuando = esSuplemento ? (prevista ?? MOMENTOS.find(({ id }) => id === momento).nombre) : "";
+  const semana = porSemana ? `${Math.min(estaSemana, porSemana)} de ${porSemana} esta semana` : "";
   const estado = hora ? (esSuplemento ? `✓ Marcado a las ${hora}` : "✓ Hecho") : "";
   return crear(
     "li",
@@ -108,7 +113,7 @@ export function crearFilaRutina(almacen, fecha, elemento, recargar, focoAlternat
         "span",
         { class: "tarea__texto" },
         `${titulo} `,
-        crear("span", { class: "tarea__detalle" }, [cuando, detalle].filter(Boolean).join(" · "), " ", estado ? crear("span", { class: "marcado--hecho" }, estado) : ""),
+        crear("span", { class: "tarea__detalle" }, [cuando, detalle, semana].filter(Boolean).join(" · "), " ", estado ? crear("span", { class: "marcado--hecho" }, estado) : ""),
       ),
     ),
   );

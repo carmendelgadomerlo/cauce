@@ -9,7 +9,7 @@ const AHORA = () => new Date(2027, 0, 6, 10);
 const HOY = "2027-01-06";
 // Copias hechas con las versiones anteriores de la app, con sus datos inventados.
 const leer = (version) => readFileSync(new URL(`datos/version-${version}.json`, import.meta.url), "utf8").trim();
-const ANTIGUAS = [1, 2].map((version) => ({ version, texto: leer(version) }));
+const ANTIGUAS = [1, 2, 3].map((version) => ({ version, texto: leer(version) }));
 
 function crearGuardado(texto) {
   const mapa = new Map([["cauce:datos", texto]]);
@@ -26,7 +26,7 @@ function contiene(actual, antiguo, ruta = "") {
 
 /** Lo antiguo, salvo lo que cambia de forma a propósito, que se comprueba aparte. */
 function sinCambios(texto) {
-  const { version, suplementos, rutinas, preferencias, recolocacion, aligerado, ...resto } = JSON.parse(texto);
+  const { version, suplementos, skincare, rutinas, preferencias, recolocacion, aligerado, ...resto } = JSON.parse(texto);
   const { modulos, ...otras } = preferencias;
   return { ...resto, preferencias: otras };
 }
@@ -35,7 +35,11 @@ function comprobar(datos, texto) {
   contiene(datos, sinCambios(texto));
   // Cada suplemento conserva su momento, ahora como su única toma.
   assert.deepEqual(datos.suplementos.map(({ nombre, dias, nota, tomas }) => [nombre, dias, nota, tomas]),
-    antes.suplementos.map(({ nombre, dias, nota, momento }) => [nombre, dias, nota, [{ id: "1", momento, hora: null }]]));
+    antes.suplementos.map(({ nombre, dias, nota, momento, tomas }) => [nombre, dias, nota, tomas ?? [{ id: "1", momento, hora: null }]]));
+  // Los pasos de skincare no se juntan ni cambian de rutina o de días.
+  assert.deepEqual(datos.skincare.map(({ id, nombre, producto, aparato, momento, dias, modo }) => [id, nombre, producto, aparato, momento, dias, modo]),
+    antes.skincare.map(({ id, nombre, producto, aparato, momento, dias }) => [id, nombre, producto, aparato, momento, dias, ""]));
+  assert.ok(datos.skincare.every(({ frecuencia, dias }) => frecuencia === (dias.length === 7 ? "diaria" : "dias")));
   // Y cada registro, su hora.
   for (const [dia, lista] of Object.entries(antes.rutinas)) {
     assert.deepEqual(datos.rutinas[dia].map(({ titulo, hora }) => [titulo, hora]), lista.map(({ titulo, hora }) => [titulo, hora]), dia);
@@ -43,10 +47,10 @@ function comprobar(datos, texto) {
 }
 
 for (const { version, texto } of ANTIGUAS) {
-  test(`los datos de la versión ${version} pasan a la 3 sin perder nada, con una copia intacta`, async () => {
+  test(`los datos de la versión ${version} pasan a la 4 sin perder nada, con una copia intacta`, async () => {
     const guardado = crearGuardado(texto);
     const datos = crearPersistenciaLocal(guardado).leer();
-    assert.equal(datos.version, 3);
+    assert.equal(datos.version, 4);
     comprobar(datos, texto);
     comprobar(JSON.parse(guardado.mapa.get("cauce:datos")), texto);
 
@@ -54,11 +58,11 @@ for (const { version, texto } of ANTIGUAS) {
     const almacen = abrir(guardado);
     const dia = await almacen.cargarDia();
     // Lo que ya estaba marcado hoy sigue marcado, y no sale dos veces.
-    assert.equal(dia.suplementos.length, antes.suplementos.length);
+    assert.equal(dia.suplementos.length, antes.suplementos.reduce((suma, { tomas = [1] }) => suma + tomas.length, 0));
     assert.equal(dia.suplementos.filter(({ hora }) => hora).length, 1);
     // El tiempo de lectura ya registrado no cambia, aunque los libros se cuenten ahora por páginas.
     const minutosDeLibros = (datos) => Object.values(datos.actividades).flat().filter(({ modulo }) => modulo === "libros").reduce((suma, { minutos }) => suma + minutos, 0);
-    assert.ok(minutosDeLibros(antes) > 0);
+    if (version < 3) assert.ok(minutosDeLibros(antes) > 0);
     assert.equal(minutosDeLibros(JSON.parse(guardado.mapa.get("cauce:datos"))), minutosDeLibros(antes));
     assert.equal(guardado.mapa.get(`cauce:datos:v${version}`), texto, "la copia no cambia después");
   });
@@ -117,7 +121,7 @@ test("los datos antiguos vacíos, o de antes de tener agua y citas, también sir
 
 test("con datos dañados o de una versión futura avisa y no toca nada", () => {
   const roto = (cambio) => JSON.stringify({ ...JSON.parse(leer(1)), ...cambio });
-  const casos = ["{roto", "null", "[]", "{}", roto({ version: 4 }), roto({ preferencias: null }), roto({ preferencias: { modulos: "plan" } }), roto({ tareas: {} }), roto({ agua: [] })];
+  const casos = ["{roto", "null", "[]", "{}", roto({ version: 5 }), roto({ preferencias: null }), roto({ preferencias: { modulos: "plan" } }), roto({ tareas: {} }), roto({ agua: [] })];
   for (const texto of casos) {
     const guardado = crearGuardado(texto);
     assert.throws(() => crearPersistenciaLocal(guardado).leer(), undefined, texto.slice(0, 30));

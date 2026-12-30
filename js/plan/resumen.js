@@ -5,7 +5,7 @@ import { paginasLeidas } from "./apuntes.js";
 import { minutosHechosDe, minutosPrevistosDe } from "./duracion.js";
 import { aClave, deClave, limitesSemana, sumarDias } from "./fechas.js";
 import { bloquesDe, bloquesHechos, repartir } from "./reparto.js";
-import { contarMarcadas, rutinasDe } from "./rutinas.js";
+import { contarMarcadas, contarPrevistas, rutinasDe } from "./rutinas.js";
 
 const estaActivo = (datos, modulo) => datos.preferencias.modulos.includes(modulo);
 
@@ -65,7 +65,7 @@ function sumarRutinas(datos, modulo, desde, hasta) {
     if (clave < desde || clave > hasta) continue;
     const rutinas = rutinasDe(datos, clave, modulo);
     total.hechos += contarMarcadas(rutinas);
-    total.previstos += rutinas.length;
+    total.previstos += contarPrevistas(rutinas);
   }
   return total;
 }

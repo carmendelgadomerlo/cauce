@@ -17,6 +17,7 @@ const esId = (valor) => typeof valor === "string" && /^[\w-]{1,64}$/.test(valor)
 const esEntero = (valor, maximo) => Number.isInteger(valor) && valor >= 0 && valor <= maximo;
 const esMinutos = (valor) => esEntero(valor, 24 * 60);
 const esPaginas = (valor) => esEntero(valor, 20_000);
+const esVeces = (valor) => esEntero(valor, 6) && valor > 0;
 const esBooleano = (valor) => typeof valor === "boolean";
 const ORIGENES_FRASES = ["todas", "cauce", "mias", "ninguna"];
 
@@ -131,7 +132,7 @@ function leerRutina(rutina) {
   exigir([titulo, detalle].every((texto) => typeof texto === "string" && texto.length <= 300));
   exigir(MOMENTOS.some((uno) => uno.id === momento));
   exigir(hora === null || esHora(hora));
-  return { clave, modulo, titulo, detalle, momento, ...leerOpcionales(rutina, { prevista: esHora }), hora, ...leerOpcionales(rutina, { restada: esBooleano }) };
+  return { clave, modulo, titulo, detalle, momento, ...leerOpcionales(rutina, { prevista: esHora, porSemana: esVeces }), hora, ...leerOpcionales(rutina, { restada: esBooleano }) };
 }
 
 /** Convierte el texto de una copia en datos listos para guardar, o lanza un error. */

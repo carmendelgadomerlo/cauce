@@ -2,7 +2,8 @@
 // Versión 1: hasta diciembre de 2026.
 // Versión 2: nombre, frases, renovaciones, «Tus días», montaña, y autor y páginas de los libros.
 // Versión 3: tomas de los suplementos, tareas sin tiempo, tablero, guardados y lista de la compra.
-export const VERSION = 3;
+// Versión 4: modo y frecuencia de los pasos de skincare.
+export const VERSION = 4;
 
 /** Módulos que nacieron apagados para quien ya tenía datos. Al actualizar se encienden una sola vez. */
 export const MODULOS_NUEVOS = ["renovaciones", "dias"];
@@ -13,7 +14,7 @@ const PRIMERA_TOMA = "1";
 
 /** Devuelve los datos en el formato actual. Si están dañados o son de otra versión, falla sin tocarlos. */
 export function migrar(datos, vacios) {
-  if (!esObjeto(datos) || ![1, 2, VERSION].includes(datos.version)) throw new Error("Versión de datos desconocida.");
+  if (!esObjeto(datos) || ![1, 2, 3, VERSION].includes(datos.version)) throw new Error("Versión de datos desconocida.");
   if (!esObjeto(datos.preferencias)) throw new Error("Los datos están dañados.");
   for (const [campo, valor] of Object.entries(vacios)) {
     if (campo === "version" || datos[campo] === undefined) continue;
@@ -26,8 +27,25 @@ export function migrar(datos, vacios) {
     version: VERSION,
     preferencias: { ...vacios.preferencias, ...datos.preferencias },
   };
-  return datos.version === VERSION ? completos : aVersion3(completos);
+  if (datos.version === VERSION) return completos;
+  return aVersion4(datos.version === 3 ? completos : aVersion3(completos));
 }
+
+function aVersion4(datos) {
+  return {
+    ...datos,
+    // Cada paso sigue siendo uno, con su rutina y sus días.
+    skincare: datos.skincare.map((paso) => ({ modo: "", frecuencia: paso.dias.length === 7 ? "diaria" : "dias", veces: 0, ...paso })),
+    // La clave de cada registro dice ahora también de qué rutina es. Lo demás no cambia.
+    rutinas: cambiarRutinas(datos, "skincare", ({ clave, momento }) => `${clave}:${momento}`),
+  };
+}
+
+/** Cambia la clave de los registros de un módulo, en todos los días. */
+const cambiarRutinas = ({ rutinas }, modulo, claveNueva) =>
+  Object.fromEntries(
+    Object.entries(rutinas).map(([dia, lista]) => [dia, lista.map((rutina) => (rutina.modulo === modulo ? { ...rutina, clave: claveNueva(rutina) } : rutina))]),
+  );
 
 function aVersion3(datos) {
   return {
@@ -44,12 +62,7 @@ function aVersion3(datos) {
       antelacion: "7",
     })),
     // Lo ya marcado se queda como estaba. Solo cambia la clave, que ahora dice también la toma.
-    rutinas: Object.fromEntries(
-      Object.entries(datos.rutinas).map(([dia, lista]) => [
-        dia,
-        lista.map((rutina) => (rutina.modulo === "suplementos" ? { ...rutina, clave: `${rutina.clave}:${PRIMERA_TOMA}` } : rutina)),
-      ]),
-    ),
+    rutinas: cambiarRutinas(datos, "suplementos", ({ clave }) => `${clave}:${PRIMERA_TOMA}`),
   };
 }
 

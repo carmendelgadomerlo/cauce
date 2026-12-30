@@ -118,11 +118,12 @@ export function crearDatosDemo(ahora = new Date()) {
     { ...suplemento, id: "capsula", nombre: "Cápsula de ejemplo", tomas: [toma("1", "manana"), toma("2", "noche", "21:30")], nota: "Con comida" },
     { ...suplemento, id: "sobre", nombre: "Sobre de ejemplo", tomas: [toma("1", "mediodia")], nota: "", reponer: true, quedan: 40 },
   ];
+  const paso = (datos) => ({ producto: "", aparato: "", modo: "", momento: "noche", frecuencia: "diaria", dias: [1, 2, 3, 4, 5, 6, 7], veces: 0, ...datos });
   const skincare = [
-    { id: "gel", momento: "manana", nombre: "Limpieza", producto: "Gel de ejemplo", aparato: "", dias: [1, 2, 3, 4, 5, 6, 7] },
-    { id: "crema", momento: "manana", nombre: "Hidratación", producto: "Crema de ejemplo", aparato: "", dias: [1, 2, 3, 4, 5, 6, 7] },
-    { id: "gel-noche", momento: "noche", nombre: "Limpieza", producto: "Gel de ejemplo", aparato: "Cepillo, modo suave", dias: [1, 2, 3, 4, 5, 6, 7] },
-    { id: "mascarilla", momento: "noche", nombre: "Mascarilla", producto: "Mascarilla de ejemplo", aparato: "", dias: [3, 7] },
+    paso({ id: "limpieza", nombre: "Limpieza", producto: "Gel de ejemplo", momento: "ambas" }),
+    paso({ id: "crema", nombre: "Hidratación", producto: "Crema de ejemplo", momento: "manana" }),
+    paso({ id: "luz", nombre: "Luz", producto: "Gel conductor de ejemplo", aparato: "Aparato de ejemplo", modo: "Luz azul", frecuencia: "semana", veces: 2 }),
+    paso({ id: "mascarilla", nombre: "Mascarilla", producto: "Mascarilla de ejemplo", frecuencia: "dias", dias: [3, 7] }),
   ];
 
   const libro = (datos) => ({ autor: "", estado: "pendiente", paginasTotales: 0, paginaActual: 0, paginas: 0, ...datos });
@@ -199,7 +200,8 @@ export function crearDatosDemo(ahora = new Date()) {
   };
 
   // Un año de suplementos y skincare, con algún olvido.
-  for (let dias = 1; dias <= 365; dias += 1) {
+  // Del más antiguo al más reciente: lo que va por semana depende de los días anteriores.
+  for (let dias = 365; dias >= 1; dias -= 1) {
     const clave = dentroDe(-dias);
     datos.rutinas[clave] = rutinasPrevistas(datos, clave).map((rutina, indice) => ({
       ...rutina,

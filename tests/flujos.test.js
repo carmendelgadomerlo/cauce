@@ -132,3 +132,16 @@ test("Inicio dice cuántos proyectos hay sin empezar y lleva a su apartado", asy
   assert.equal(enlace.getAttribute("href"), "#/modulo/proyectos");
   assert.doesNotMatch(pantalla().textContent, /Dos|Tres/);
 });
+
+test("«Marcar todo» no marca lo que va por semana, y un paso se puede duplicar", async () => {
+  const paso = (id, mas) => ({ id, nombre: id, producto: "", aparato: "", modo: "", momento: "manana", frecuencia: "diaria", dias: [1, 2, 3, 4, 5, 6, 7], veces: 0, ...mas });
+  await empezar("modulo/skincare", { rutinas: {}, skincare: [paso("Limpieza"), paso("Luz", { frecuencia: "semana", veces: 2, aparato: "Lámpara", modo: "Azul" })] });
+  assert.match(pantalla().textContent, /Lámpara · Azul · 0 de 2 esta semana/);
+  await pulsar("Marcar todo");
+  assert.deepEqual(leer().rutinas[HOY].filter(({ modulo }) => modulo === "skincare").map(({ hora }) => Boolean(hora)), [true, false]);
+  await pulsar("Duplicar «Luz»");
+  assert.equal(ventana().querySelector("#campo-modo").parentElement.hidden, false);
+  ventana().querySelector("#campo-nombre").value = "Luz de noche";
+  await enviar();
+  assert.deepEqual(leer().skincare.map(({ nombre, veces }) => [nombre, veces]), [["Limpieza", 0], ["Luz", 2], ["Luz de noche", 2]]);
+});

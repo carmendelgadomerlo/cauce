@@ -2,10 +2,12 @@
 // Cada día guarda su propia lista, con la hora a la que se marcó cada una:
 //   { clave, modulo, titulo, detalle, momento, hora: "09:05" o null }
 // Un suplemento pone una por toma. `prevista` es la hora elegida, si la hay, y `restada` dice si al
-// marcarla se quitó una del bote.
+// marcarla se quitó una del bote. Un paso de skincare de mañana y noche pone una en cada rutina.
+// `porSemana`: el paso va por veces a la semana y son esas veces. Sale cada día hasta completarlas, pero
+// dejarlo sin marcar no cuenta como no hecho.
 // Lo olvidado se queda en su día: no se acumula para el siguiente.
-import { ordenarTomas, unir } from "../modulos/colecciones.js";
-import { diaSemana } from "./fechas.js";
+import { LAS_DOS, ordenarTomas, RUTINAS_SKINCARE, textoMedios } from "../modulos/colecciones.js";
+import { diaSemana, limitesSemana, sumarDias } from "./fechas.js";
 
 const estaActivo = (datos, modulo) => datos.preferencias.modulos.includes(modulo);
 
@@ -19,10 +21,33 @@ const FILAS = {
       momento: toma.momento,
       ...(toma.hora ? { prevista: toma.hora } : {}),
     })),
-  skincare: ({ id, nombre, producto, aparato, momento }) => [
-    { clave: `skincare:${id}`, titulo: nombre, detalle: unir(producto, aparato), momento },
-  ],
+  skincare: (paso) =>
+    RUTINAS_SKINCARE.filter(({ id }) => paso.momento === id || paso.momento === LAS_DOS).map(({ id: momento }) => ({
+      clave: `skincare:${paso.id}:${momento}`,
+      titulo: paso.nombre,
+      detalle: textoMedios(paso),
+      momento,
+      ...(paso.frecuencia === "semana" ? { porSemana: paso.veces } : {}),
+    })),
 };
+
+/** Días de la semana de `dia`, hasta él, en que se ha hecho algo. Mañana y noche cuentan una vez. */
+export function diasHechos(datos, clave, dia, conEse = true) {
+  const suyas = clave.slice(0, clave.lastIndexOf(":") + 1);
+  let hechos = 0;
+  for (let uno = limitesSemana(dia).lunes; uno < dia || (conEse && uno === dia); uno = sumarDias(uno, 1)) {
+    if (datos.rutinas[uno]?.some((rutina) => rutina.hora && rutina.clave.startsWith(suyas))) hechos += 1;
+  }
+  return hechos;
+}
+
+/** Si un elemento toca ese día. Un paso por semana, mientras le queden veces de los días anteriores. */
+function toca(datos, modulo, elemento, dia) {
+  if (modulo === "skincare" && elemento.frecuencia === "diaria") return true;
+  if (modulo === "skincare" && elemento.frecuencia === "semana") return diasHechos(datos, `skincare:${elemento.id}:`, dia, false) < elemento.veces;
+  return elemento.dias.includes(diaSemana(dia));
+}
+
 /** Los suplementos van en orden de toma; los pasos, como los haya ordenado la persona. */
 const ordenar = (modulo, filas) =>
   modulo === "suplementos" ? ordenarTomas(filas.map((fila) => ({ momento: fila.momento, hora: fila.prevista ?? null, fila }))).map(({ fila }) => fila) : filas;
@@ -32,7 +57,7 @@ export function rutinasPrevistas(datos, clave) {
   return Object.keys(FILAS)
     .filter((modulo) => estaActivo(datos, modulo))
     .flatMap((modulo) => {
-      const suyos = datos[modulo].filter((elemento) => elemento.dias.includes(diaSemana(clave)));
+      const suyos = datos[modulo].filter((elemento) => toca(datos, modulo, elemento, clave));
       return ordenar(modulo, suyos.flatMap(FILAS[modulo])).map(({ clave: suya, ...fila }) => ({ clave: suya, modulo, ...fila, hora: null }));
     });
 }
@@ -75,3 +100,5 @@ export function ponerHora(datos, rutina, hora) {
 }
 
 export const contarMarcadas = (rutinas) => rutinas.filter((rutina) => rutina.hora).length;
+/** Las que cuentan como previstas: las fijas y, de las que van por semana, solo las hechas. */
+export const contarPrevistas = (rutinas) => rutinas.filter((rutina) => rutina.hora || !rutina.porSemana).length;

@@ -89,9 +89,10 @@ export async function abrirEditor(almacen, coleccion, elemento = {}, { titulo, g
       const buscar = (idCampo) => controles.find(([uno]) => uno === idCampo)[1];
       const origen = buscar(depende.campo);
       const actualizar = () => {
-        buscar(id).nodo.hidden = origen.leer() !== depende.valor;
+        const valor = origen.leer();
+        buscar(id).nodo.hidden = depende.relleno ? !valor.trim() : valor !== depende.valor;
       };
-      origen.nodo.addEventListener("change", actualizar);
+      origen.nodo.addEventListener(depende.relleno ? "input" : "change", actualizar);
       actualizar();
     }
     const error = crear("p", { class: "formulario__error", role: "alert" });

@@ -102,24 +102,30 @@ export function crearLista(almacen, coleccion, elementos, { recargar }, crearExt
   const borrar = async (elemento) => {
     if (await borrarElemento(almacen, coleccion, elemento)) recargar();
   };
-  /** El elemento de al lado: el anterior (-1) o el siguiente (1) de su mismo grupo. */
-  const buscarVecino = (elemento, paso) => {
-    const grupo = grupos ? elementos.filter((uno) => uno[grupos.campo] === elemento[grupos.campo]) : elementos;
-    return grupo[grupo.indexOf(elemento) + paso];
+  const duplicar = async ({ id, ...copia }) => {
+    if (await abrirEditor(almacen, coleccion, copia, { titulo: `Duplicar «${titulo(copia)}»` })) recargar([`duplicar-${id}`]);
   };
-  const mover = async (elemento, paso) => {
-    const { id } = elemento;
+  /** Los elementos de un grupo. Uno puede estar en todos, como un paso de mañana y noche. */
+  const delGrupo = (id) => elementos.filter((uno) => [id, grupos.enTodos].includes(uno[grupos.campo]));
+  /** El elemento de al lado en su lista: el anterior (-1) o el siguiente (1). */
+  const buscarVecino = (lista, elemento, paso) => {
+    return lista[lista.indexOf(elemento) + paso];
+  };
+  const crearFlecha = (lista, elemento, paso, grupo) => {
+    const vecino = buscarVecino(lista, elemento, paso);
     // El foco sigue en la misma flecha o, si ya no se puede usar, en la contraria.
-    const foco = paso < 0 ? [`subir-${id}`, `bajar-${id}`] : [`bajar-${id}`, `subir-${id}`];
-    const vecino = buscarVecino(elemento, paso);
-    if (await intentar(() => almacen.intercambiar(coleccion, id, vecino.id))) recargar(foco);
+    const [icono, contrario] = paso < 0 ? ["subir", "bajar"] : ["bajar", "subir"];
+    const foco = [icono, contrario].map((uno) => `${uno}-${grupo}${elemento.id}`);
+    const boton = crearBotonIcono(icono, `${paso < 0 ? "Subir" : "Bajar"} «${titulo(elemento)}»`, async () => {
+      if (await intentar(() => almacen.intercambiar(coleccion, elemento.id, vecino.id))) recargar(foco);
+    });
+    boton.dataset.foco = foco[0];
+    boton.disabled = !vecino;
+    return boton;
   };
-
-  const crearFlecha = (elemento, paso) => {
-    const icono = paso < 0 ? "subir" : "bajar";
-    const boton = crearBotonIcono(icono, `${paso < 0 ? "Subir" : "Bajar"} «${titulo(elemento)}»`, () => mover(elemento, paso));
-    boton.dataset.foco = `${icono}-${elemento.id}`;
-    boton.disabled = !buscarVecino(elemento, paso);
+  const crearDuplicar = (elemento) => {
+    const boton = crearBotonIcono("duplicar", `Duplicar «${titulo(elemento)}»`, () => duplicar(elemento));
+    boton.dataset.foco = `duplicar-${elemento.id}`;
     return boton;
   };
 
@@ -149,7 +155,7 @@ export function crearLista(almacen, coleccion, elementos, { recargar }, crearExt
     return boton;
   };
 
-  const crearElemento = (elemento) =>
+  const crearElemento = (elemento, lista, grupo) =>
     crear(
       "li",
       { class: "elemento" },
@@ -164,16 +170,17 @@ export function crearLista(almacen, coleccion, elementos, { recargar }, crearExt
       crear(
         "div",
         { class: "elemento__acciones" },
-        crearFlecha(elemento, -1),
-        crearFlecha(elemento, 1),
+        crearFlecha(lista, elemento, -1, grupo),
+        crearFlecha(lista, elemento, 1, grupo),
+        coleccion === "skincare" ? crearDuplicar(elemento) : "",
         crearBotonIcono("editar", `Editar «${titulo(elemento)}»`, () => editar(elemento)),
         crearBotonIcono("borrar", `Borrar «${titulo(elemento)}»`, () => borrar(elemento)),
       ),
     );
-  const crearUl = (lista) => crear("ul", { class: "lista" }, ...lista.map(crearElemento));
+  const crearUl = (lista, grupo = "") => crear("ul", { class: "lista" }, ...lista.map((elemento) => crearElemento(elemento, lista, grupo)));
   const crearGrupo = ({ id, nombre }) => {
-    const lista = elementos.filter((elemento) => elemento[grupos.campo] === id);
-    return lista.length ? [crear("h3", {}, nombre), crearUl(lista)] : [];
+    const lista = delGrupo(id);
+    return lista.length ? [crear("h3", {}, nombre), crearUl(lista, `${id}-`)] : [];
   };
 
   return [

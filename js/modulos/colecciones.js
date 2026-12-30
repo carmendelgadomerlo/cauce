@@ -107,6 +107,16 @@ export const ordenarTomas = (tomas) => {
 
 /** Rutinas de skincare. Sus identificadores son también momentos del día. */
 export const RUTINAS_SKINCARE = [opcion("manana", "Rutina de mañana"), opcion("noche", "Rutina de noche")];
+/** Un paso puede estar en las dos: se configura una vez y tiene un tick en cada una. */
+export const LAS_DOS = "ambas";
+const CUANDO_SKINCARE = [opcion("manana", "Por la mañana"), opcion("noche", "Por la noche"), opcion(LAS_DOS, "Las dos")];
+const FRECUENCIAS = [opcion("diaria", "Todos los días"), opcion("dias", "Días concretos"), opcion("semana", "Veces por semana")];
+const VECES_MAXIMAS = 6;
+
+const textoFrecuencia = ({ frecuencia, dias, veces }) =>
+  frecuencia === "semana" ? `${veces} ${veces === 1 ? "vez" : "veces"} por semana` : frecuencia === "dias" ? textoDias(dias) : "Todos los días";
+/** Con qué se hace un paso: «Gel · Cepillo · Modo suave». */
+export const textoMedios = ({ producto, aparato, modo }) => unir(producto, aparato, aparato && modo);
 
 const ANTELACIONES = [3, 7, 15, 30].map((dias) => opcion(String(dias), `${dias} días antes`));
 
@@ -120,8 +130,8 @@ const textoExigente = ({ exigente }) => (exigente ? EXIGENTE.etiqueta : "");
 
 // `revisar`: comprobación entre varios campos. Devuelve el fallo, o nada si está bien.
 // `oculto`, en un campo: cuándo no se muestra en el formulario. Conserva su valor.
-// `depende`, en un campo: solo se ve si otro campo tiene ese valor.
-// `grupos`: campo por el que se separa la lista en su pantalla «Configurar».
+// `depende`, en un campo: solo se ve si otro campo tiene ese `valor` o, con `relleno`, si tiene algo.
+// `grupos`: campo por el que se separa la lista en su apartado. `enTodos`: valor que va en todos los grupos.
 export const COLECCIONES = {
   tareas: {
     singular: "tarea",
@@ -217,16 +227,32 @@ export const COLECCIONES = {
   },
   skincare: {
     singular: "paso",
-    grupos: { campo: "momento", opciones: RUTINAS_SKINCARE },
+    nota: "Apunta solo lo tuyo: Cauce no recomienda productos, frecuencias ni combinaciones.",
+    grupos: { campo: "momento", opciones: RUTINAS_SKINCARE, enTodos: LAS_DOS },
     campos: [
-      { id: "momento", etiqueta: "Rutina", tipo: "opcion", opciones: RUTINAS_SKINCARE },
-      { id: "nombre", etiqueta: "Paso", tipo: "texto", obligatorio: true, maximo: 80 },
-      { id: "producto", etiqueta: "Producto", tipo: "texto", maximo: 120 },
-      { id: "aparato", etiqueta: "Aparato o modo", tipo: "texto", maximo: 120 },
-      { id: "dias", etiqueta: "Días", tipo: "dias", obligatorio: true },
+      { id: "nombre", etiqueta: "Qué hago", tipo: "texto", obligatorio: true, maximo: 80, ayuda: "Por ejemplo: limpieza, mascarilla, luz." },
+      { id: "producto", etiqueta: "Producto", tipo: "texto", maximo: 120, ayuda: "Crema, sérum, gel conductor…" },
+      { id: "aparato", etiqueta: "Aparato", tipo: "texto", maximo: 120 },
+      { id: "modo", etiqueta: "Modo o color", tipo: "texto", maximo: 80, depende: { campo: "aparato", relleno: true } },
+      { id: "momento", etiqueta: "Cuándo", tipo: "opcion", opciones: CUANDO_SKINCARE },
+      { id: "frecuencia", etiqueta: "Con qué frecuencia", tipo: "opcion", opciones: FRECUENCIAS, inicial: "diaria" },
+      { id: "dias", etiqueta: "Días", tipo: "dias", sinMarca: true, inicial: TODOS_LOS_DIAS, depende: { campo: "frecuencia", valor: "dias" } },
+      {
+        id: "veces",
+        etiqueta: "Cuántas veces por semana",
+        tipo: "entero",
+        maximo: VECES_MAXIMAS,
+        sinMarca: true,
+        ayuda: `Del 1 al ${VECES_MAXIMAS}. Eliges el día sobre la marcha, y el lunes se empieza de nuevo.`,
+        depende: { campo: "frecuencia", valor: "semana" },
+      },
     ],
+    revisar: ({ frecuencia, dias, veces }) => {
+      if (frecuencia === "dias" && !dias.length) return "Elige al menos un día.";
+      return frecuencia === "semana" && !veces ? `Pon cuántas veces por semana, del 1 al ${VECES_MAXIMAS}.` : "";
+    },
     titulo: (paso) => paso.nombre,
-    detalle: (paso) => unir(paso.producto, paso.aparato, textoDias(paso.dias)),
+    detalle: (paso) => unir(textoMedios(paso), textoFrecuencia(paso)),
   },
   proyectos: {
     singular: "proyecto",
@@ -430,7 +456,7 @@ function limpiarCampo(campo, valor) {
     }
     case "dias": {
       const dias = DIAS.map((dia) => dia.id).filter((id) => valor?.includes(id));
-      if (dias.length === 0) throw fallo();
+      if (dias.length === 0 && campo.obligatorio) throw fallo();
       return dias;
     }
     case "varios":
