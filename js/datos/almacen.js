@@ -5,7 +5,7 @@ import { crearAlbum } from "./album.js";
 import { crearFotosMemoria } from "./fotos.js";
 import { buscarModulo, MODULOS } from "../modulos/catalogo.js";
 import { contarVasos, esObjetivoAgua, ponerAguaAlDia } from "../modulos/agua.js";
-import { COLECCIONES, ESTADOS_COMPRA, LAS_DOS, limpiar, MODOS_TAREA } from "../modulos/colecciones.js";
+import { COLECCIONES, esFigura, ESTADOS_COMPRA, LAS_DOS, limpiar, MODOS_TAREA } from "../modulos/colecciones.js";
 import { ordenarCitas, proximasCitas } from "../plan/calendario.js";
 import { aClave, aHora, esClave } from "../plan/fechas.js";
 import { actividadesDe, proximoDeporte } from "../plan/actividades.js";
@@ -48,8 +48,9 @@ export function crearDatosVacios() {
     version: VERSION,
     // orden: tarjetas de Inicio, de la primera a la última. frases: "todas", "cauce", "mias" o "ninguna".
     // cuandoNoDaTiempo: "partir" o "completa". novedades: módulos encendidos al actualizar, hasta que se
-    // cierra el aviso; null si nunca se ha actualizado desde un formato anterior.
-    preferencias: { maximoDiario: 240, modulos: ["plan"], nombre: "", orden: [], frases: "todas", cuandoNoDaTiempo: "partir", novedades: null },
+    // cierra el aviso; null si nunca se ha actualizado desde un formato anterior. figura: el dibujo de
+    // deporte, "mujer", "hombre" o "ninguna"; null hasta que se elige.
+    preferencias: { maximoDiario: 240, modulos: ["plan"], nombre: "", orden: [], frases: "todas", cuandoNoDaTiempo: "partir", novedades: null, figura: null },
     tareas: [],
     objetivos: [],
     deporte: [],
@@ -283,6 +284,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
         apuntes: apuntesDe(datos),
         proyectosAparte: { ideas: contarProyectos(datos, "idea"), enPausa: contarProyectos(datos, "en-pausa") },
         proximoDeporte: proximoDeporte(datos, fecha),
+        figura: datos.preferencias.figura,
         recordatorios: recordatoriosDeInicio(modulos.includes("renovaciones") ? datos.renovaciones : [], fecha, RECORDATORIOS_PROXIMOS),
         sinFecha: modulos.includes("renovaciones") ? datos.renovaciones.filter((una) => !una.hecha && !una.fecha).length : 0,
         guardados: modulos.includes("guardados") ? { ...sugerirGuardados(datos.guardados, fecha), total: datos.guardados.length } : null,
@@ -877,6 +879,14 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
       if (limpio.length > 40) throw new Error("El nombre es demasiado largo.");
       cambiar(({ preferencias }) => {
         preferencias.nombre = limpio;
+      });
+    },
+
+    /** El dibujo de la tarjeta de Deporte: "mujer", "hombre" o "ninguna". */
+    async elegirFigura(figura) {
+      if (!esFigura(figura)) throw new Error("Opción no válida.");
+      cambiar(({ preferencias }) => {
+        preferencias.figura = figura;
       });
     },
 

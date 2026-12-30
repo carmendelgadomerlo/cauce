@@ -6,6 +6,7 @@ import { formatearDuracion } from "../plan/duracion.js";
 import { deClave } from "../plan/fechas.js";
 import { contarMarcadas } from "../plan/rutinas.js";
 import { crearTarjetaCompra } from "./compra.js";
+import { FIGURAS } from "../modulos/colecciones.js";
 import { crearDeportista, crearVaso } from "./dibujos.js";
 import { crearEscala, NIVELES_ENERGIA } from "./energia.js";
 import { crearLectura } from "./lectura.js";
@@ -55,6 +56,19 @@ function avisar(cambio, recargar, foco) {
 
 const crearTexto = (texto) => crear("p", { class: "texto-suave" }, texto);
 const crearEnlace = (texto, href) => crear("a", { class: "enlace-suelto", href }, texto);
+
+/** «¿Qué figura prefieres?». Se pregunta una vez en la tarjeta y se cambia en el apartado de Deporte. */
+export function crearElegirFigura(almacen, figura, alElegir) {
+  const botones = FIGURAS.map(({ id, nombre }) => {
+    const boton = crearBoton(nombre, async () => {
+      if (await intentar(() => almacen.elegirFigura(id))) alElegir(id);
+    }, "opcion");
+    boton.dataset.foco = `figura-${id}`;
+    boton.setAttribute("aria-pressed", String(id === figura));
+    return boton;
+  });
+  return crear("div", { role: "group", "aria-label": "Figura de deporte" }, crear("p", { class: "etiqueta" }, "¿Qué figura prefieres?"), crear("div", { class: "botones" }, ...botones));
+}
 
 /** Botón discreto, para lo que no es la acción principal de la tarjeta. */
 function crearSecundario(texto, foco, alPulsar) {
@@ -124,15 +138,20 @@ const TARJETAS = {
     };
   },
 
-  deporte(almacen, { fecha, actividades, apuntes: { deporte }, proximoDeporte }, { vista, recargar }) {
+  deporte(almacen, { fecha, actividades, apuntes: { deporte }, proximoDeporte, figura }, { vista, recargar }) {
     const deHoy = actividades.filter(({ modulo }) => modulo === "deporte");
     const { gesto } = vista;
-    vista.gesto = null;
+    vista.gesto = false;
     const tipoDe = (clave) => deporte.find(({ id }) => clave === `deporte:${id}`)?.tipo;
     const marcar = (clave) => async (hecha) => {
       await almacen.marcarActividad(fecha, clave, hecha);
-      vista.gesto = hecha ? clave : null;
+      vista.gesto = hecha;
     };
+    // Una sola figura: la de lo primero que falta hoy o, si hoy no toca, la de lo próximo, más suave.
+    const actual = deHoy.find(({ hecha }) => !hecha) ?? deHoy.at(-1);
+    const tipo = actual ? tipoDe(actual.clave) : proximoDeporte?.tipo;
+    const conFigura = tipo && figura && figura !== "ninguna";
+    const clase = actual ? (gesto ? "deportista--gesto" : "") : "deportista--proximo";
     const ids = new Set(deHoy.map(({ clave }) => clave));
     const apuntarOtro = async () => {
       // Lo que toca hoy va primero, para apuntarlo sin buscar.
@@ -142,15 +161,19 @@ const TARJETAS = {
     return {
       ancho: "lista",
       partes: [
-        deHoy.length
-          ? crear(
-              "ul",
-              { class: "lista" },
-              ...deHoy.map((actividad) =>
-                crearMarcable(actividad, `tarjeta-${actividad.clave}`, "", marcar(actividad.clave), recargar, crearDeportista(tipoDe(actividad.clave), gesto === actividad.clave)),
-              ),
-            )
-          : crearTexto(proximoDeporte ? `Hoy no toca. Próximo: ${formatoDia.format(deClave(proximoDeporte.fecha))}, ${proximoDeporte.titulo.toLowerCase()}` : "Hoy no toca"),
+        crear(
+          "div",
+          { class: "vistazo__deporte" },
+          crear(
+            "div",
+            {},
+            deHoy.length
+              ? crear("ul", { class: "lista" }, ...deHoy.map((actividad) => crearMarcable(actividad, `tarjeta-${actividad.clave}`, "", marcar(actividad.clave), recargar)))
+              : crearTexto(proximoDeporte ? `Hoy no toca. Próximo: ${formatoDia.format(deClave(proximoDeporte.fecha))}, ${proximoDeporte.titulo.toLowerCase()}` : "Hoy no toca"),
+          ),
+          conFigura ? crearDeportista(tipo, figura, clase) : "",
+        ),
+        figura ? "" : crearElegirFigura(almacen, figura, () => recargar(["otro-deporte"])),
         crearSecundario(deHoy.length ? "He hecho otro tiempo" : "Apuntar algo suelto", "otro-deporte", apuntarOtro),
       ],
     };

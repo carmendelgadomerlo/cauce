@@ -134,6 +134,7 @@ export function crearDatosDemo(ahora = new Date()) {
     preferencias: {
       ...crearDatosVacios().preferencias,
       nombre: "Lucía",
+      figura: "mujer",
       maximoDiario: 300,
       modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "renovaciones", "dias", "guardados", "calendario", "compra", "estadisticas"],
       orden: ["energia", "agua", "deporte", "suplementos", "skincare", "libros", "proyectos", "compra"],

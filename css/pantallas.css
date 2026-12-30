@@ -475,58 +475,38 @@
   stroke-linecap: round;
 }
 
-/* Deporte en Inicio: quieto, con un solo gesto al marcarlo */
+/* Deporte en Inicio: una figura quieta, con un solo gesto al marcarlo */
+.vistazo__deporte {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-m);
+}
+
+.vistazo__deporte > div {
+  flex: 1;
+  min-width: 0;
+}
+
 .deportista {
   flex: none;
-  width: 2.5rem;
-  height: 3rem;
-  margin-left: var(--espacio-s);
+  width: auto;
+  height: 6rem;
+}
+
+.deportista--proximo {
+  opacity: 0.45;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .deportista--gesto .deportista__gesto {
-    animation: 700ms ease-in-out both;
-  }
-
-  .deportista--gesto .deportista__gesto--pesas {
-    animation-name: levantar;
-  }
-
-  .deportista--gesto .deportista__gesto--correr {
-    animation-name: zancada;
-  }
-
-  .deportista--gesto .deportista__gesto--yoga {
-    animation-name: estirar;
-  }
-
-  .deportista--gesto .deportista__gesto--pie {
-    transform-origin: 6px -26px;
-    animation-name: saludar;
+  .deportista--gesto {
+    transform-origin: bottom;
+    animation: gesto-deporte 600ms ease-in-out;
   }
 }
 
-@keyframes levantar {
+@keyframes gesto-deporte {
   40% {
-    transform: translateY(9px);
-  }
-}
-
-@keyframes zancada {
-  40% {
-    transform: translate(3px, -5px);
-  }
-}
-
-@keyframes estirar {
-  40% {
-    transform: translateY(-3px);
-  }
-}
-
-@keyframes saludar {
-  40% {
-    transform: rotate(-150deg);
+    transform: translateY(-8px) rotate(-3deg);
   }
 }
 

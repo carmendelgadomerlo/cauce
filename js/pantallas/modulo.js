@@ -10,6 +10,7 @@ import { intentar, mostrarMensaje } from "./mensajes.js";
 import { abrirApunte } from "./paneles.js";
 import { crearPasosHechos } from "./proyectos.js";
 import { crearSkincare, crearSuplementos } from "./rutinas.js";
+import { crearElegirFigura } from "./tarjetas.js";
 
 /** Apartado de un módulo: lo de hoy y, debajo, su configuración. */
 export function mostrarModulo(contenedor, almacen, id) {
@@ -56,8 +57,10 @@ const HOY = {
   skincare: (almacen, dia, recargar) => (dia.skincare.length ? [crearSkincare(almacen, dia, recargar)] : []),
   dias: (almacen, dia, recargar) => [crearTusDias(almacen, dia, recargar)],
   energia: (almacen, dia, recargar) => [crearEnergia(almacen, dia, recargar)],
-  deporte: (almacen, { apuntes: { deporte } }, recargar) =>
-    crearApuntes(almacen, "deporte", "Apuntar minutos", deporte, recargar, ({ titulo, hechos, previstos }) => ({ titulo, hechos, minutos: previstos, detalle: "Hoy" })),
+  deporte: (almacen, { apuntes: { deporte }, figura }, recargar) => [
+    ...crearApuntes(almacen, "deporte", "Apuntar minutos", deporte, recargar, ({ titulo, hechos, previstos }) => ({ titulo, hechos, minutos: previstos, detalle: "Hoy" })),
+    crear("section", { class: "tarjeta" }, crear("h2", {}, "Dibujo en Inicio"), crearElegirFigura(almacen, figura, (id) => recargar([`figura-${id}`]))),
+  ],
   proyectos: (almacen, { apuntes: { proyectos } }, recargar) =>
     crearApuntes(almacen, "proyectos", "Apuntar tiempo", proyectos, recargar, ({ titulo, hechosTotal, minutosTotal }) => ({ titulo, hechos: hechosTotal, minutos: minutosTotal })),
 };

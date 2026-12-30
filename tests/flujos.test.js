@@ -204,3 +204,18 @@ test("«Tus días» cuenta lo hecho, y el color se cambia a mano y vuelve a sali
   assert.match(hoy(), /: Buena parte$/);
   assert.deepEqual(leer().animo, {});
 });
+
+test("deporte: pregunta una vez la figura y enseña solo una, la de lo que falta", async () => {
+  const uno = (id, tipo) => ({ id, tipo, nota: "", dias: [1, 2, 3, 4, 5, 6, 7], minutos: 30 });
+  await empezar("inicio", { preferencias: { ...conModulos(crearDatosDemo(), TODOS).preferencias, figura: null }, actividades: {}, deporte: [uno("a", "yoga"), uno("b", "correr")] });
+  const figuras = () => pantalla().querySelectorAll(".deportista").map((una) => una.getAttribute("src"));
+  assert.deepEqual([figuras(), seVe("¿Qué figura prefieres?")], [[], 1]);
+  await pulsar("Hombre");
+  assert.deepEqual([figuras(), seVe("¿Qué figura prefieres?")], [["assets/deporte/yoga-hombre.svg"], 0]);
+  assert.equal(pantalla().querySelector(".deportista").getAttribute("alt"), "");
+  await marcar("Yoga");
+  assert.deepEqual(figuras(), ["assets/deporte/correr-hombre.svg"]);
+  await empezar("modulo/deporte", leer());
+  await pulsar("Sin dibujo");
+  assert.equal(leer().preferencias.figura, "ninguna");
+});

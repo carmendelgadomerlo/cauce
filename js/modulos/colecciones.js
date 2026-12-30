@@ -32,6 +32,9 @@ const DEPORTES = [
   opcion("yoga", "Yoga"),
   opcion("otros", "Otros"),
 ];
+// El dibujo de la tarjeta de Deporte. Es solo una preferencia de dibujo: no se usa para nada más.
+export const FIGURAS = [opcion("mujer", "Mujer"), opcion("hombre", "Hombre"), opcion("ninguna", "Sin dibujo")];
+export const esFigura = (figura) => FIGURAS.some(({ id }) => id === figura);
 const ESTADOS_PROYECTO = [
   opcion("idea", "Idea"),
   opcion("en-marcha", "En marcha"),

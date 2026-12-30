@@ -48,12 +48,12 @@ export function conservarHechas(antes, previstas) {
   return [...nuevas, ...hechas.filter((hecha) => !nuevas.includes(hecha))];
 }
 
-/** Lo próximo de deporte después de `hoy`: { fecha, titulo }. Null si no hay nada configurado. */
+/** Lo próximo de deporte después de `hoy`: { fecha, titulo, tipo }. Null si no hay nada configurado. */
 export function proximoDeporte({ deporte }, hoy) {
   for (let dias = 1; dias <= 7; dias += 1) {
     const fecha = sumarDias(hoy, dias);
     const toca = deporte.find((uno) => uno.dias.includes(diaSemana(fecha)));
-    if (toca) return { fecha, titulo: COLECCIONES.deporte.titulo(toca) };
+    if (toca) return { fecha, titulo: COLECCIONES.deporte.titulo(toca), tipo: toca.tipo };
   }
   return null;
 }

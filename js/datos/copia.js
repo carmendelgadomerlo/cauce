@@ -2,7 +2,7 @@
 // se comprueba entero y solo se aceptan los campos conocidos.
 import { buscarModulo } from "../modulos/catalogo.js";
 import { esObjetivoAgua } from "../modulos/agua.js";
-import { COLECCIONES, limpiar, MODOS_TAREA, MOMENTOS } from "../modulos/colecciones.js";
+import { COLECCIONES, esFigura, limpiar, MODOS_TAREA, MOMENTOS } from "../modulos/colecciones.js";
 import { esAnimo } from "../plan/animo.js";
 import { esClave, esHora } from "../plan/fechas.js";
 import { crearSubida } from "../plan/montana.js";
@@ -150,7 +150,8 @@ export function leerCopia(texto, vacios) {
   // Una copia antigua se pasa antes al formato actual.
   const datos = migrar(JSON.parse(texto), vacios);
 
-  const { maximoDiario, modulos, nombre, orden, frases, cuandoNoDaTiempo, novedades } = datos.preferencias;
+  const { maximoDiario, modulos, nombre, orden, frases, cuandoNoDaTiempo, novedades, figura } = datos.preferencias;
+  exigir(figura === null || esFigura(figura));
   exigir(MODOS_TAREA.some(({ id }) => id === cuandoNoDaTiempo));
   exigir(novedades === null || (Array.isArray(novedades) && novedades.every((id) => MODULOS_NUEVOS.includes(id))));
   exigir(Array.isArray(modulos) && Array.isArray(orden) && ORIGENES_FRASES.includes(frases));
@@ -198,6 +199,7 @@ export function leerCopia(texto, vacios) {
       frases,
       cuandoNoDaTiempo,
       novedades,
+      figura,
     },
     frase: { dia: diaFrase, id: idFrase, vistas },
     montana: Object.fromEntries(
