@@ -30,7 +30,7 @@ function crearHoras({ objetivos, sinObjetivo }) {
   if (sinObjetivo.minutos > 0) filas.push({ titulo: "Sin objetivo", ...sinObjetivo });
 
   if (filas.length === 0) {
-    return [crearVacio("Tu semana está libre", "Cuando añadas tareas en Hoy, verás aquí sus horas.")];
+    return [crearVacio("Tu semana está libre", "Cuando añadas tareas u objetivos con horas, los verás aquí.")];
   }
 
   const minutos = filas.reduce((suma, fila) => suma + fila.minutos, 0);

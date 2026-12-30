@@ -10,6 +10,8 @@ const PERIODOS = [
   { id: "anual", nombre: "Este año", vacio: "Sin objetivos anuales." },
 ];
 
+const DIAS_A_LA_VISTA = 7;
+
 const formatoDia = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" });
 
 export function mostrarVision(contenedor, almacen) {
@@ -49,15 +51,24 @@ function crearVision(almacen, objetivos, recargar) {
 function crearPeriodo({ id, nombre, vacio }, objetivos) {
   const filas = objetivos
     .filter((objetivo) => objetivo.periodo === id)
-    .map((objetivo) =>
-      crearFila({ ...objetivo, detalle: `Hasta el ${formatearFecha(objetivo.fechaLimite)}` }),
-    );
+    .map(crearFilaObjetivo);
   return crear(
     "section",
     { class: "tarjeta" },
     crear("h2", {}, nombre),
     filas.length ? crear("ul", { class: "lista" }, ...filas) : crear("p", { class: "texto-suave" }, vacio),
   );
+}
+
+const textoSemana = (hechos, minutos) => `Esta semana: ${textoHoras(hechos, minutos)}`;
+
+function crearFilaObjetivo({ id, titulo, fechaLimite, hechos, minutos, semana, falta }) {
+  const detalle = `Hasta el ${formatearFecha(fechaLimite)}`;
+  // Sin horas totales, la barra sigue la semana.
+  const medida = semana ? { ...semana, texto: textoSemana } : { hechos, minutos };
+  const fila = crearFila({ id, titulo, detalle, ...medida });
+  if (falta) fila.append(crear("p", { class: "texto-suave" }, `No caben ${formatearDuracion(falta)}. Abre su plan para verlo.`));
+  return fila;
 }
 
 /** Plan de un objetivo: sus datos y las próximas tareas. */
@@ -85,13 +96,19 @@ function crearObjetivo(almacen, objetivo, recargar) {
     if (await abrirEditor(almacen, "tareas", tarea)) recargar();
   };
 
-  const { titulo, periodo, fechaLimite, minutos, hechos, prioridad, proximas } = objetivo;
+  const { titulo, periodo, fechaLimite, minutos, minutosSemana, semana, hechos, prioridad, proximas } = objetivo;
   const datos = [
     ["Fecha límite", formatearFecha(fechaLimite)],
     ...(minutos
       ? [
           ["Horas totales", formatearDuracion(minutos)],
           ["Faltan", formatearDuracion(Math.max(0, minutos - hechos))],
+        ]
+      : []),
+    ...(semana
+      ? [
+          ["Horas por semana", formatearDuracion(minutosSemana)],
+          ["Esta semana", textoHoras(semana.hechos, semana.minutos)],
         ]
       : []),
     ["Periodo", periodo],
@@ -125,6 +142,7 @@ function crearObjetivo(almacen, objetivo, recargar) {
       ),
       crearBoton("Editar objetivo", editarObjetivo, "boton boton--secundario"),
     ),
+    crearReparto(objetivo),
     crear(
       "section",
       { class: "tarjeta" },
@@ -135,4 +153,45 @@ function crearObjetivo(almacen, objetivo, recargar) {
       crearBoton("Añadir tarea", () => editarTarea({ objetivoId: objetivo.id })),
     ),
   ];
+}
+
+/** Cómo se reparten las horas que faltan: resumen y próximos días. */
+function crearReparto(objetivo) {
+  const { dias } = objetivo;
+  const visibles = dias.slice(0, DIAS_A_LA_VISTA);
+  const resto = dias.length - visibles.length;
+  return crear(
+    "section",
+    { class: "tarjeta" },
+    crear("h2", {}, "Reparto de horas"),
+    ...explicarReparto(objetivo).map((texto) => crear("p", {}, texto)),
+    visibles.length
+      ? crear(
+          "ul",
+          { class: "lista" },
+          ...visibles.map(({ fecha, minutos }) =>
+            crear("li", { class: "reparto__dia" }, crear("span", {}, formatoDia.format(deClave(fecha))), crear("strong", {}, formatearDuracion(minutos))),
+          ),
+        )
+      : "",
+    resto ? crear("p", { class: "texto-suave" }, `Y ${resto} ${resto === 1 ? "día" : "días"} más.`) : "",
+  );
+}
+
+function explicarReparto({ minutos, semana, hechos, dias, falta, vencido, proximas }) {
+  if (!minutos && !semana) {
+    return ["Este objetivo no tiene horas totales ni por semana. Ponlas en «Editar objetivo» y Cauce las repartirá."];
+  }
+  if (minutos && hechos >= minutos) return ["Ya has hecho todas las horas de este objetivo."];
+  if (vencido) return ["Su fecha límite ya ha pasado. Si quieres seguir, cámbiala en «Editar objetivo»."];
+  if (falta) {
+    const plazo = semana ? "esta semana" : "antes de la fecha límite";
+    return [
+      `No caben ${formatearDuracion(falta)} ${plazo} con tus horas máximas al día.`,
+      "Puedes subir ese máximo en Ajustes, mover la fecha límite o reducir las horas. Cauce no cambia nada por ti.",
+    ];
+  }
+  if (dias.length === 0) return [proximas.length ? "Tus tareas ya cubren las horas que faltan." : "No queda nada por repartir."];
+  if (semana) return ["Tus horas de cada semana caben. Si un día no puedes, se reparten en los que quedan de esa semana."];
+  return [`Llegas a tiempo: con este reparto terminas el ${formatearFecha(dias.at(-1).fecha)}.`];
 }

@@ -101,7 +101,7 @@ export function crearHorasMaximas(almacen, preferencias) {
     "section",
     { class: "tarjeta" },
     crear("h2", {}, crear("label", { for: "horas-maximas" }, "Horas máximas al día")),
-    crear("p", { id: "ayuda-horas" }, "Cuando Cauce reparta tus horas, no pondrá más que estas en un mismo día."),
+    crear("p", { id: "ayuda-horas" }, "Cauce no reparte más horas que estas en un mismo día, contando lo que ya tengas."),
     selector,
   );
 }

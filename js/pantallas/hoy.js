@@ -196,7 +196,7 @@ function crearTareas(almacen, dia, alCambiar, recargar) {
   );
   for (const id of new Set(dia.actividades.map((actividad) => actividad.modulo))) {
     anadirGrupo(
-      buscarModulo(id).nombre,
+      id === "vision" ? "Para tus objetivos" : buscarModulo(id).nombre,
       dia.actividades
         .filter((actividad) => actividad.modulo === id)
         .map((actividad) =>

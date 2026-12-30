@@ -180,6 +180,21 @@
   text-transform: uppercase;
 }
 
+.reparto__dia {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-m);
+  padding: var(--espacio-s) 0;
+}
+
+.reparto__dia span::first-letter {
+  text-transform: uppercase;
+}
+
+.reparto__dia span {
+  display: inline-block;
+}
+
 .proxima {
   padding: var(--espacio-s) 0;
 }
