@@ -2,6 +2,7 @@
 // El plan no se guarda: se calcula siempre a partir de lo hecho, así que lo que no se
 // hizo ayer vuelve a repartirse solo y no puede duplicarse. Solo se guarda la lista de hoy.
 import { actividadesPrevistas, conservarHechas } from "./actividades.js";
+import { estaEmpezada, minutosHechosDe, minutosPrevistosDe } from "./duracion.js";
 import { patronEnergia } from "./energia.js";
 import { diaSemana, limitesSemana, sumarDias } from "./fechas.js";
 
@@ -27,12 +28,19 @@ function contarDias(desde, hasta) {
   return dias;
 }
 
-/** Bloques ya marcados, de cualquier día: [{ fecha, objetivoId, minutos }]. */
-export function bloquesHechos(datos) {
+/**
+ * Bloques hechos o empezados, de cualquier día: [{ fecha, objetivoId, minutos }].
+ * Con `hoy`, los de ese día cuentan enteros: lo que les falta sigue previsto para hoy.
+ */
+export function bloquesHechos(datos, hoy = null) {
   return Object.entries(datos.actividades).flatMap(([fecha, lista]) =>
     lista
-      .filter((actividad) => actividad.hecha && esBloque(actividad))
-      .map(({ objetivoId, minutos }) => ({ fecha, objetivoId, minutos })),
+      .filter((actividad) => estaEmpezada(actividad) && esBloque(actividad))
+      .map((actividad) => ({
+        fecha,
+        objetivoId: actividad.objetivoId,
+        minutos: fecha === hoy ? minutosPrevistosDe(actividad) : minutosHechosDe(actividad),
+      })),
   );
 }
 
@@ -112,12 +120,12 @@ export function minutosLibres(datos, hoy, ultimo) {
   const ocupado = new Map();
   const ocupar = (dia, minutos) => ocupado.set(dia, (ocupado.get(dia) ?? 0) + minutos);
   for (const tarea of datos.tareas) ocupar(tarea.fecha, tarea.minutos);
-  for (const bloque of bloquesHechos(datos)) if (bloque.fecha === hoy) ocupar(hoy, bloque.minutos);
+  for (const bloque of bloquesHechos(datos, hoy)) if (bloque.fecha === hoy) ocupar(hoy, bloque.minutos);
   if (datos.aligerado.dia === hoy) ocupar(hoy, datos.aligerado.minutos);
   const libre = new Map();
   for (let dia = hoy; dia <= ultimo && libre.size < DIAS_MAXIMOS; dia = sumarDias(dia, 1)) {
     const otras = dia === hoy ? otrasDeHoy(datos, hoy) : actividadesPrevistas(datos, dia);
-    libre.set(dia, Math.max(0, datos.preferencias.maximoDiario - (ocupado.get(dia) ?? 0) - sumarMinutos(otras)));
+    libre.set(dia, Math.max(0, datos.preferencias.maximoDiario - (ocupado.get(dia) ?? 0) - otras.reduce((suma, una) => suma + minutosPrevistosDe(una), 0)));
   }
   return libre;
 }
@@ -152,7 +160,7 @@ function calcularReparto(datos, hoy, patron = null) {
 
   const objetivos = datos.objetivos
     .map((objetivo, indice) => ({ objetivo, indice }))
-    .filter(({ objetivo }) => (objetivo.minutos || objetivo.minutosSemana) && !estaParado(datos, objetivo.id))
+    .filter(({ objetivo }) => (objetivo.minutos || objetivo.minutosSemana) && !objetivo.conseguido && !estaParado(datos, objetivo.id))
     .sort(
       (una, otra) =>
         una.objetivo.fechaLimite.localeCompare(otra.objetivo.fechaLimite) ||
@@ -162,7 +170,7 @@ function calcularReparto(datos, hoy, patron = null) {
     .map(({ objetivo }) => objetivo);
   if (objetivos.length === 0) return { porDia, falta };
 
-  const hechos = bloquesHechos(datos);
+  const hechos = bloquesHechos(datos, hoy);
   const libre = minutosLibres(datos, hoy, objetivos.at(-1).fechaLimite);
   const todos = [...libre.keys()];
 

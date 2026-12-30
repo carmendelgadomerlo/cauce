@@ -12,7 +12,7 @@ const dia = (numero) => `2027-01-${String(numero).padStart(2, "0")}`;
 function crearDatos({ maximo = 240, objetivos = [], tareas = [], ...resto }) {
   return {
     ...crearDatosVacios(),
-    preferencias: { maximoDiario: maximo, modulos: ["plan", "vision", "deporte"] },
+    preferencias: { ...crearDatosVacios().preferencias, maximoDiario: maximo, modulos: ["plan", "vision", "deporte"] },
     objetivos: objetivos.map((objetivo, indice) => ({
       id: `o${indice + 1}`, titulo: `Objetivo ${indice + 1}`, periodo: "mensual", prioridad: "media",
       fechaLimite: dia(15), minutos: 0, minutosSemana: 0, ...objetivo,

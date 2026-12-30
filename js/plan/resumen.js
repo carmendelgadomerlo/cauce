@@ -1,6 +1,7 @@
 // Cálculos a partir de los datos guardados. Sin DOM ni red.
 import { contarVasos } from "../modulos/agua.js";
 import { actividadesDe, actividadesPrevistas } from "./actividades.js";
+import { minutosHechosDe, minutosPrevistosDe } from "./duracion.js";
 import { aClave, deClave, limitesSemana, sumarDias } from "./fechas.js";
 import { bloquesDe, bloquesHechos, repartir } from "./reparto.js";
 import { contarMarcadas, rutinasDe } from "./rutinas.js";
@@ -15,8 +16,8 @@ export function minutosHechos(datos, objetivo) {
 }
 
 const sumar = (lista) => ({
-  minutos: lista.reduce((suma, una) => suma + una.minutos, 0),
-  hechos: lista.reduce((suma, una) => suma + (una.hecha ? una.minutos : 0), 0),
+  minutos: lista.reduce((suma, una) => suma + minutosPrevistosDe(una), 0),
+  hechos: lista.reduce((suma, una) => suma + minutosHechosDe(una), 0),
 });
 
 /** Horas de la semana de `hoy`, por objetivo y sin objetivo. */

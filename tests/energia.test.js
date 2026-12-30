@@ -19,7 +19,7 @@ function crearEnergia(dias, niveles = {}) {
 function crearDatos({ maximo = 240, objetivos = [], tareas = [], energia = {} }) {
   return {
     ...crearDatosVacios(),
-    preferencias: { maximoDiario: maximo, modulos: ["plan", "vision", "energia"] },
+    preferencias: { ...crearDatosVacios().preferencias, maximoDiario: maximo, modulos: ["plan", "vision", "energia"] },
     energia,
     objetivos: objetivos.map((objetivo, indice) => ({
       id: `o${indice + 1}`, titulo: `Objetivo ${indice + 1}`, periodo: "mensual", prioridad: "media",

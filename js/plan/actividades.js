@@ -1,6 +1,8 @@
 // Lo que ponen los módulos en cada día. Cada actividad es
 //   { clave, modulo, titulo, minutos, hecha } y, si es un bloque de un objetivo, objetivoId.
+// La lectura lleva también `paginas`. Lo apuntado desde Inicio está en js/plan/apuntes.js.
 import { COLECCIONES } from "../modulos/colecciones.js";
+import { estaEmpezada } from "./duracion.js";
 import { diaSemana } from "./fechas.js";
 
 const estaActivo = (datos, modulo) => datos.preferencias.modulos.includes(modulo);
@@ -29,6 +31,7 @@ export function actividadesPrevistas(datos, clave) {
         modulo: "libros",
         titulo: `Leer ${cuanto}«${libro.titulo}»`,
         minutos: libro.minutos,
+        ...(libro.paginas ? { paginas: libro.paginas } : {}),
         hecha: false,
       });
     }
@@ -36,9 +39,9 @@ export function actividadesPrevistas(datos, clave) {
   return actividades;
 }
 
-/** Lista nueva de un día, en la que lo ya marcado se queda como estaba. */
+/** Lista nueva de un día, en la que lo hecho o empezado se queda como estaba. */
 export function conservarHechas(antes, previstas) {
-  const hechas = antes.filter((actividad) => actividad.hecha);
+  const hechas = antes.filter(estaEmpezada);
   const nuevas = previstas.map((prevista) => hechas.find((hecha) => hecha.clave === prevista.clave) ?? prevista);
   return [...nuevas, ...hechas.filter((hecha) => !nuevas.includes(hecha))];
 }
