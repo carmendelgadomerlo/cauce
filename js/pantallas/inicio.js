@@ -3,6 +3,7 @@ import { crear } from "../dom.js";
 import { saludar } from "../plan/saludo.js";
 import { crearCabecera, crearTituloSeccion, montarPantalla } from "./comunes.js";
 import { crearTusDias } from "./dias.js";
+import { crearTuMontana } from "./montana.js";
 import { crearQueNoSeTePase } from "./renovaciones.js";
 import { crearTarjetas } from "./tarjetas.js";
 import { crearTuDia } from "./tu-dia.js";
@@ -28,6 +29,7 @@ export function mostrarInicio(contenedor, almacen) {
       pintarFrase(frase, dia.frase);
       const parejas = [
         dia.modulos.has("renovaciones") ? crearQueNoSeTePase(dia) : null,
+        dia.montana ? crearTuMontana(dia) : null,
         dia.modulos.has("dias") ? crearTusDias(almacen, dia) : null,
       ].filter(Boolean);
       return [

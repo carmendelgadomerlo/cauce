@@ -1,14 +1,16 @@
 import { crear, crearBoton, crearBotonIcono } from "../dom.js";
 import { formatearDuracion } from "../plan/duracion.js";
 import { deClave } from "../plan/fechas.js";
+import { estaConseguido } from "../plan/montana.js";
 import { crearBarra, crearFila, crearVacio, crearVolver, formatearFecha, montarPantalla, textoHoras } from "./comunes.js";
 import { abrirEditor } from "./editor.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
+import { crearMontana } from "./montana.js";
 
 const PERIODOS = [
   { id: "mensual", nombre: "Este mes", vacio: "Sin objetivos mensuales." },
-  { id: "semestral", nombre: "Este semestre", vacio: "Sin objetivos semestrales." },
-  { id: "anual", nombre: "Este año", vacio: "Sin objetivos anuales." },
+  { id: "semestral", montana: "Semestre", nombre: "Este semestre", vacio: "Sin objetivos semestrales." },
+  { id: "anual", montana: "Año", nombre: "Este año", vacio: "Sin objetivos anuales." },
 ];
 
 const DIAS_A_LA_VISTA = 7;
@@ -16,37 +18,61 @@ const DIAS_A_LA_VISTA = 7;
 const formatoDia = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" });
 
 export function mostrarVision(contenedor, almacen) {
+  const vista = { periodo: null }; // Se mantiene al recargar después de guardar.
   return montarPantalla(contenedor, {
     titulo: "Visión",
     lineas: [crear("p", {}, "Lo que quieres conseguir, con calma.")],
     clase: "columnas",
     cargando: "Cargando tus objetivos…",
     error: "No he podido cargar tus objetivos",
-    pedir: () => almacen.cargarObjetivos(),
-    pintar: (objetivos, { recargar }) => crearVision(almacen, objetivos, recargar),
+    pedir: async () => ({ objetivos: await almacen.cargarObjetivos(), montanas: await almacen.cargarMontanas() }),
+    pintar: (datos, { recargar }) => crearVision(almacen, datos, vista, recargar),
   });
 }
 
-function crearVision(almacen, objetivos, recargar) {
+function crearVision(almacen, { objetivos, montanas }, vista, recargar) {
   const anadir = crearBoton("Añadir objetivo", async () => {
-    if (await abrirEditor(almacen, "objetivos")) recargar();
+    if (await abrirEditor(almacen, "objetivos")) recargar(["anadir-objetivo"]);
   });
-  const dibujo = crear(
-    "figure",
-    { class: "tarjeta ancho-completo dibujo" },
-    crear("div", { class: "dibujo__hueco" }),
-    crear("figcaption", { class: "texto-suave" }, "Aquí irá tu dibujo."),
-  );
-  if (objetivos.length === 0) {
-    const vacio = crearVacio("Aún no tienes objetivos", "Cuando añadas uno, aparecerá aquí.");
-    vacio.append(anadir);
-    return [dibujo, vacio];
-  }
+  anadir.dataset.foco = "anadir-objetivo";
   return [
-    dibujo,
-    ...PERIODOS.map((periodo) => crearPeriodo(periodo, objetivos)),
+    crearMontanas(almacen, montanas, vista),
+    ...(objetivos.length
+      ? PERIODOS.map((periodo) => crearPeriodo(periodo, objetivos))
+      : [crearVacio("Aún no tienes objetivos", "Cuando añadas uno, aparecerá aquí.")]),
     crear("div", { class: "tarjeta ancho-completo" }, anadir),
   ];
+}
+
+/** Las dos montañas, con pestañas. `vista.periodo` es la que se está mirando. */
+function crearMontanas(almacen, montanas, vista) {
+  vista.periodo ??= montanas.anual.total || !montanas.semestral.total ? "anual" : "semestral";
+  const hueco = crear("div", {});
+  const pintar = () => {
+    const { periodo } = vista;
+    const irALista = () => document.querySelector(`#lista-${periodo}`)?.focus();
+    hueco.replaceChildren(crearMontana(montanas[periodo], periodo, irALista));
+    // Ya se ha visto subir: no se repite al volver a esta pestaña.
+    montanas[periodo] = { ...montanas[periodo], desde: montanas[periodo].avance, celebrar: false };
+    // Si no se puede guardar, solo pasa que la próxima vez volverá a subir.
+    almacen.verMontana(periodo).catch(() => {});
+  };
+  const opciones = PERIODOS.filter(({ montana }) => montana).map(({ id, montana }) => {
+    const control = crear("input", { class: "segmento__control", type: "radio", name: "montana", value: id });
+    control.checked = id === vista.periodo;
+    control.addEventListener("change", () => {
+      vista.periodo = id;
+      pintar();
+    });
+    return crear("label", { class: "segmento" }, control, montana);
+  });
+  pintar();
+  return crear(
+    "div",
+    { class: "ancho-completo pila" },
+    crear("div", { class: "tarjeta segmentos", role: "radiogroup", "aria-label": "Montaña" }, ...opciones),
+    hueco,
+  );
 }
 
 function crearPeriodo({ id, nombre, vacio }, objetivos) {
@@ -56,18 +82,19 @@ function crearPeriodo({ id, nombre, vacio }, objetivos) {
   return crear(
     "section",
     { class: "tarjeta" },
-    crear("h2", {}, nombre),
+    crear("h2", { id: `lista-${id}`, tabindex: "-1" }, nombre),
     filas.length ? crear("ul", { class: "lista" }, ...filas) : crear("p", { class: "texto-suave" }, vacio),
   );
 }
 
 const textoSemana = (hechos, minutos) => `Esta semana: ${textoHoras(hechos, minutos)}`;
 
-function crearFilaObjetivo({ id, titulo, fechaLimite, hechos, minutos, semana, falta }) {
+function crearFilaObjetivo({ id, titulo, fechaLimite, hechos, minutos, semana, falta, conseguido }) {
   const detalle = `Hasta el ${formatearFecha(fechaLimite)}`;
   // Sin horas totales, la barra sigue la semana.
   const medida = semana ? { ...semana, texto: textoSemana } : { hechos, minutos };
   const fila = crearFila({ id, titulo, detalle, ...medida });
+  if (estaConseguido({ conseguido, minutos, hechos })) fila.append(crear("p", { class: "marcado--hecho" }, "✓ Conseguido"));
   if (falta) fila.append(crear("p", { class: "texto-suave" }, `No caben ${formatearDuracion(falta)}. Abre su plan para verlo.`));
   return fila;
 }
@@ -93,6 +120,18 @@ function crearObjetivo(almacen, objetivo, recargar) {
     if (resultado === "borrado") location.hash = "#/vision";
     else if (resultado) recargar();
   };
+  const marcar = async (conseguido) => {
+    if (!(await intentar(() => almacen.marcarObjetivo(objetivo.id, conseguido)))) return;
+    recargar(["conseguido"]);
+    mostrarMensaje(conseguido ? "Conseguido. Su bandera ya tiene tick." : "Vuelve a estar en marcha.", async () => {
+      await almacen.marcarObjetivo(objetivo.id, !conseguido);
+      recargar(["conseguido"]);
+    });
+  };
+  const botonConseguido = crearBoton(objetivo.conseguido ? "Quitar «conseguido»" : "Marcar como conseguido", () => marcar(!objetivo.conseguido), "boton boton--secundario");
+  botonConseguido.dataset.foco = "conseguido";
+  // Con todas las horas hechas ya lleva tick: el botón sobra.
+  const conTick = estaConseguido(objetivo);
   const editarTarea = async (tarea) => {
     if (await abrirEditor(almacen, "tareas", tarea)) recargar();
   };
@@ -136,6 +175,7 @@ function crearObjetivo(almacen, objetivo, recargar) {
       "section",
       { class: "tarjeta" },
       crear("h2", {}, titulo),
+      conTick ? crear("p", { class: "marcado--hecho" }, "✓ Conseguido") : "",
       crear("p", { class: "texto-grande" }, textoHoras(hechos, minutos)),
       minutos ? crearBarra("Horas hechas", hechos, minutos) : "",
       crear(
@@ -143,7 +183,12 @@ function crearObjetivo(almacen, objetivo, recargar) {
         { class: "datos" },
         ...datos.map(([nombre, valor]) => crear("div", {}, crear("dt", {}, nombre), crear("dd", {}, valor))),
       ),
-      crearBoton("Editar objetivo", editarObjetivo, "boton boton--secundario"),
+      crear(
+        "div",
+        { class: "botones" },
+        conTick && !objetivo.conseguido ? "" : botonConseguido,
+        crearBoton("Editar objetivo", editarObjetivo, "boton boton--secundario"),
+      ),
     ),
     crearReparto(objetivo, crearOpciones(almacen, objetivo, recargar)),
     crear(
@@ -182,7 +227,8 @@ function crearReparto(objetivo, opciones) {
   );
 }
 
-function explicarReparto({ minutos, semana, hechos, dias, falta, vencido, proximas, parado, proyecto }) {
+function explicarReparto({ minutos, semana, hechos, dias, falta, vencido, proximas, parado, proyecto, conseguido }) {
+  if (conseguido) return ["Ya lo has conseguido, así que no reparto más horas."];
   if (!minutos && !semana) {
     return ["Este objetivo no tiene horas totales ni por semana. Ponlas en «Editar objetivo» y Cauce las repartirá."];
   }

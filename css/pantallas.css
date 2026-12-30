@@ -367,6 +367,7 @@
   display: grid;
   grid-template-columns: repeat(var(--semanas), minmax(0, 1fr));
   gap: 3px;
+  max-width: calc(var(--semanas) * 1.375rem);
 }
 
 .dias--anio {
@@ -606,14 +607,79 @@
 }
 
 /* Visión ----------------------------------------------------------------- */
-.dibujo {
+/* La montaña de Visión --------------------------------------------------- */
+.montana {
+  display: block;
   margin: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
-.dibujo__hueco {
-  height: clamp(8rem, 30vw, 16rem);
-  border-radius: var(--radio-m);
-  background: var(--cielo);
+.montana__dibujo {
+  display: block;
+  width: 100%;
+  height: clamp(15.75rem, 34vw, 24rem);
+}
+
+.montana--mini .montana__dibujo {
+  height: 13rem;
+}
+
+.montana p {
+  padding: 0.75rem var(--espacio-l) 0;
+}
+
+.montana p:last-child {
+  padding-bottom: var(--espacio-m);
+}
+
+.montana__sendero {
+  fill: none;
+  stroke: var(--papel);
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.montana__bandera {
+  cursor: pointer;
+}
+
+.montana__zona {
+  fill: transparent;
+}
+
+.montana__bandera:hover .montana__zona {
+  fill: rgb(255 253 249 / 0.35);
+}
+
+.montana__bandera:focus-visible {
+  outline: none;
+}
+
+.montana__bandera:focus-visible .montana__zona {
+  fill: rgb(255 253 249 / 0.35);
+  stroke: var(--nata);
+  stroke-width: 3;
+}
+
+.montana__persona {
+  pointer-events: none;
+  stroke-linecap: round;
+}
+
+.montana__sol {
+  transform-origin: 318px 50px;
+}
+
+.montana--cima .montana__sol {
+  animation: brillar 900ms ease 900ms 2;
+}
+
+@keyframes brillar {
+  50% {
+    transform: scale(1.25);
+  }
 }
 
 .enlace-suelto {

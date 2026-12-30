@@ -9,7 +9,7 @@ test("restaurar una copia deja los datos como estaban", async () => {
   const datos = { ...crearDatosDemo(), recolocacion: { dia: null, deshecho: false, cambios: [] } };
   const texto = await crear(datos).exportar();
   const nuevo = crear();
-  assert.deepEqual(await nuevo.revisarCopia(texto), { tareas: datos.tareas.length, objetivos: 3 });
+  assert.deepEqual(await nuevo.revisarCopia(texto), { tareas: datos.tareas.length, objetivos: datos.objetivos.length });
   assert.equal((await nuevo.listar("objetivos")).length, 0, "revisar no guarda nada");
   await nuevo.restaurar(texto);
   assert.deepEqual(JSON.parse(await nuevo.exportar()), datos);
@@ -20,7 +20,7 @@ test("acepta copias anteriores al agua, los suplementos, el skincare y las citas
   const nuevo = crear();
   await nuevo.restaurar(JSON.stringify(antigua));
   assert.equal((await nuevo.cargarAgua()).objetivo, null);
-  assert.equal((await nuevo.listar("objetivos")).length, 3);
+  assert.equal((await nuevo.listar("objetivos")).length, antigua.objetivos.length);
 });
 
 test("rechaza una copia no válida y conserva lo que había", async () => {

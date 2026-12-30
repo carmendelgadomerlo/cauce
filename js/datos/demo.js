@@ -135,6 +135,8 @@ export function crearDatosDemo(ahora = new Date()) {
       { id: "novelas", titulo: "Leer tres novelas", periodo: "mensual", fechaLimite: dentroDe(21), minutos: 1080, minutosSemana: 0, prioridad: "baja", exigente: false },
       { id: "ingles", titulo: "Aprobar el examen de inglés", periodo: "semestral", fechaLimite: dentroDe(70), minutos: 3600, minutosSemana: 0, prioridad: "alta", exigente: true },
       { id: "fotos", titulo: "Preparar una exposición de fotos del barrio", periodo: "anual", fechaLimite: dentroDe(200), minutos: 0, minutosSemana: 180, semanalDesde: dentroDe(-60), prioridad: "media", exigente: false },
+      { id: "nadar", titulo: "Nadar a crol sin parar", periodo: "anual", fechaLimite: dentroDe(40), minutos: 0, minutosSemana: 0, prioridad: "media", exigente: false, conseguido: true },
+      { id: "armario", titulo: "Vaciar el trastero", periodo: "semestral", fechaLimite: dentroDe(30), minutos: 0, minutosSemana: 0, prioridad: "baja", exigente: false, conseguido: true },
     ],
     deporte: [{ id: "caminar", tipo: "otros", nota: "Caminar por el parque", dias: [1, 2, 3, 4, 5, 6, 7], minutos: 45 }],
     proyectos: [
