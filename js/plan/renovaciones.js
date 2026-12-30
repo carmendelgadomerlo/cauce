@@ -19,7 +19,7 @@ export function diasHasta(clave, hoy) {
 }
 
 /** Cada cuántos meses se repite. 0 si no se repite. */
-export const mesesDe = ({ repeticion, anios }) => (repeticion === "anios" ? anios * 12 : Number(repeticion) || 0);
+const mesesDe = ({ repeticion, anios }) => (repeticion === "anios" ? anios * 12 : Number(repeticion) || 0);
 
 /** Suma meses a una fecha y va al día `dia` o, si ese mes es más corto, al último. */
 export function sumarMeses(clave, meses, dia = diaDe(clave)) {

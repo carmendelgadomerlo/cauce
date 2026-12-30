@@ -1,4 +1,4 @@
-// Calendario: el mes, con citas, renovaciones y trabajo programado, y la semana.
+// Calendario: el mes, con citas, recordatorios y trabajo programado, y la semana.
 import { crear, crearBoton, crearBotonIcono } from "../dom.js";
 import { COLECCIONES, DIAS } from "../modulos/colecciones.js";
 import { cambiarMes, crearSemanas, ordenarCitas } from "../plan/calendario.js";

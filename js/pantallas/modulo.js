@@ -8,7 +8,7 @@ import { abrirEditor, borrarElemento } from "./editor.js";
 import { crearEnergia } from "./energia.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 import { abrirApunte } from "./paneles.js";
-import { crearPasosHechos, crearSiguientePaso } from "./proyectos.js";
+import { crearPasosHechos } from "./proyectos.js";
 import { crearSkincare, crearSuplementos } from "./rutinas.js";
 
 /** Apartado de un módulo: lo de hoy y, debajo, su configuración. */

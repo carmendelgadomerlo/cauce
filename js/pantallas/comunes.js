@@ -122,7 +122,7 @@ export function crearBarra(etiqueta, hechos, minutos) {
   return barra;
 }
 
-export function actualizarBarra(barra, hechos, minutos) {
+function actualizarBarra(barra, hechos, minutos) {
   // El máximo de una barra no puede ser 0.
   barra.max = minutos || 1;
   barra.value = hechos;

@@ -26,7 +26,7 @@ export function crearPortada(almacen, { id, titulo, autor, foto }) {
   return foto ? crearFoto(almacen, foto, "", "portada-libro portada-libro--foto", dibujar) : dibujar();
 }
 
-export const textoPagina = ({ paginaActual, paginasTotales }) => `Página ${paginaActual}${paginasTotales ? ` de ${paginasTotales}` : ""}`;
+const textoPagina = ({ paginaActual, paginasTotales }) => `Página ${paginaActual}${paginasTotales ? ` de ${paginasTotales}` : ""}`;
 
 /** Al llegar al final, pregunta si está terminado. No lo da por leído sola. */
 export async function preguntarSiTerminado(almacen, id, recargar) {

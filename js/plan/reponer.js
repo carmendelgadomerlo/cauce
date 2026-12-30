@@ -7,7 +7,7 @@ import { conDias, diasHasta } from "./renovaciones.js";
 const DIAS_QUE_SE_MIRAN = 60; // De sobra para la mayor antelación.
 
 /** Primer día en que faltará alguna toma, o null si queda para rato. `hechasHoy`: tomas ya marcadas. */
-export function diaSinTomas({ quedan, dias, tomas }, hoy, hechasHoy = 0) {
+function diaSinTomas({ quedan, dias, tomas }, hoy, hechasHoy = 0) {
   let resto = quedan;
   for (let pasados = 0; pasados < DIAS_QUE_SE_MIRAN; pasados += 1) {
     const dia = sumarDias(hoy, pasados);

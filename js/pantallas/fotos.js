@@ -8,7 +8,7 @@ const ARCHIVO_MAXIMO = 40 * 1024 * 1024;
 const CALIDAD = 0.85;
 export const TAMANO_PIEZA = 1200;
 export const TAMANO_PORTADA = 400;
-export const AVISO_FOTOS = "Las fotos no salen de este dispositivo. Cauce las reduce y les quita la ubicación y los demás datos.";
+const AVISO_FOTOS = "Las fotos no salen de este dispositivo. Cauce las reduce y les quita la ubicación y los demás datos.";
 
 /**
  * Vuelve a dibujar la foto a un tamaño menor y la guarda como JPG. Al redibujarla se pierden

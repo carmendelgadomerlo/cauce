@@ -94,7 +94,7 @@ const TOMAS_MAXIMAS = 8;
 const momentoDe = (hora) => (hora < "12:00" ? "manana" : hora < "16:00" ? "mediodia" : hora < "20:00" ? "tarde" : "noche");
 
 /** «09:00» o, si la toma no tiene hora, «Por la mañana». */
-export const textoToma = ({ momento, hora }) => hora ?? nombreDe(MOMENTOS, momento);
+const textoToma = ({ momento, hora }) => hora ?? nombreDe(MOMENTOS, momento);
 
 /** Tomas en el orden del día. Las que tienen hora van detrás de las que solo dicen el momento. */
 export const ordenarTomas = (tomas) => {
@@ -360,7 +360,7 @@ export const formatearImporte = (centimos) => formatoImporte.format(centimos / 1
 const esEntero = (valor, maximo) => Number.isInteger(valor) && valor >= 0 && valor <= maximo;
 
 /** Enlace completo, o "" si está vacío. Solo páginas web: nunca `javascript:` ni otros. Null si no vale. */
-export function limpiarEnlace(valor) {
+function limpiarEnlace(valor) {
   const texto = String(valor ?? "").trim();
   if (!texto) return "";
   try {

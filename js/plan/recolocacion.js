@@ -13,7 +13,7 @@ const SIN_FECHA = "9999-12-31"; // Las tareas sin objetivo van detrás de las qu
 export const crearRecolocacion = () => ({ dia: null, deshecho: false, cambios: [] });
 
 /** Si una tarea se hace entera o no se hace. Manda lo elegido en ella y, si no, lo de Ajustes. */
-export const esCompleta = ({ preferencias }, { modo }) => (modo || preferencias.cuandoNoDaTiempo) === "completa";
+const esCompleta = ({ preferencias }, { modo }) => (modo || preferencias.cuandoNoDaTiempo) === "completa";
 
 /** Una tarea completa que no cabe en ningún día, por vacío que esté. */
 export const esDemasiadoLarga = (datos, tarea) => esCompleta(datos, tarea) && tarea.minutos > datos.preferencias.maximoDiario;

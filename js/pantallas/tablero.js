@@ -105,7 +105,7 @@ function crearEdicion(almacen, { clave, plantilla, piezas, objetivos }, recargar
   });
   return crear(
     "section",
-    { class: "tarjeta" },
+    { class: "tarjeta ancho-completo" },
     crear("h2", {}, `Piezas de ${nombreTablero(clave).toLowerCase()}`),
     crear("p", { class: "texto-suave" }, `${piezas.length} de ${PIEZAS_MAXIMAS}${lleno ? ". Quita una para añadir otra." : ""}`),
     crear("div", { class: "botones" }, crearAnadir("foto", "Añadir foto"), crearAnadir("texto", "Añadir frase o palabra")),

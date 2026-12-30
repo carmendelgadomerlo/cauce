@@ -5,10 +5,10 @@ const DIAS_DE_PLANES = 7;
 const SITIOS_A_LA_VISTA = 3;
 
 /** Estación de un día, por meses completos: el invierno es diciembre, enero y febrero. */
-export const estacionDe = (hoy) => ["invierno", "primavera", "verano", "otono"][Math.floor((Number(hoy.slice(5, 7)) % 12) / 3)];
+const estacionDe = (hoy) => ["invierno", "primavera", "verano", "otono"][Math.floor((Number(hoy.slice(5, 7)) % 12) / 3)];
 
 /** Un plan pasado se archiva solo; un sitio, al marcarlo como visitado. */
-export const estaArchivado = ({ tipo, fecha, visitado }, hoy) => (tipo === "plan" ? fecha < hoy : Boolean(visitado));
+const estaArchivado = ({ tipo, fecha, visitado }, hoy) => (tipo === "plan" ? fecha < hoy : Boolean(visitado));
 
 const porFecha = (uno, otro) => uno.fecha.localeCompare(otro.fecha);
 

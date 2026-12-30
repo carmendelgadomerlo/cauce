@@ -36,7 +36,7 @@ import { minutosHechos, resumirEstadisticas, resumirSemana } from "../plan/resum
 import { ponerHora, ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
 import { clavesDe, crearTablero } from "../plan/tablero.js";
 import { leerCopia } from "./copia.js";
-import { MODULOS_NUEVOS, VERSION } from "./migrar.js";
+import { VERSION } from "./migrar.js";
 
 const CITAS_EN_SEMANA = 5;
 const RENOVACIONES_EN_INICIO = 3;
