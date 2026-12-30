@@ -136,8 +136,10 @@ El criterio para preguntar es **si todavía se llega a tiempo**, no cuántos dí
 
 - Se marca del 1 al 5 una vez al día y es opcional.
 - Con al menos 4 semanas y 3 registros por día de la semana, calcula la media de cada día. Antes de eso, reparte sin tener en cuenta la energía.
+- Es exigente lo que lleva marcada la casilla «Requiere concentración», en tareas y objetivos. Sin marcar, cuenta como ligero.
+- Un día es alto o bajo si su media se aparta medio punto de la media general.
 - Las tareas exigentes van preferentemente a los días altos y las ligeras a los bajos. La fecha límite manda siempre sobre la energía.
-- Si hoy se marca 1 o 2, ofrece aligerar el día, sin hacerlo solo.
+- Si hoy se marca 1 o 2, ofrece aligerar el día, sin hacerlo solo: pasa a otros días lo exigente sin hacer que quepa sin retrasar ningún objetivo. Se puede deshacer.
 - Presenta los patrones como observaciones de sus datos, no como certezas ni consejos de salud.
 
 ### Pruebas obligatorias
@@ -246,7 +248,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 
 12. ✅ Reparto de horas de los objetivos, con pruebas.
 13. ✅ Recolocación, avisos, deshacer y opciones cuando no se llega, con pruebas.
-14. Energía.
+14. ✅ Energía: aligerar un día bajo y repartir según los patrones, con pruebas.
 15. Deporte, proyectos y libros conectados con el plan.
 
 **Datos y login**
