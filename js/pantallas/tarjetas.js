@@ -1,11 +1,12 @@
 // Tarjetas de «De un vistazo». En Inicio se hace; el icono de ajustes lleva a donde se configura.
-import { crear, crearBoton, crearBotonIcono, crearEnlaceIcono, crearSvg } from "../dom.js";
+import { crear, crearBoton, crearBotonIcono, crearEnlaceIcono } from "../dom.js";
 import { contarVasos, textoVasos } from "../modulos/agua.js";
 import { buscarModulo, rutaDe } from "../modulos/catalogo.js";
 import { formatearDuracion } from "../plan/duracion.js";
 import { deClave } from "../plan/fechas.js";
 import { contarMarcadas } from "../plan/rutinas.js";
 import { crearTarjetaCompra } from "./compra.js";
+import { crearDeportista, crearVaso } from "./dibujos.js";
 import { crearEscala, NIVELES_ENERGIA } from "./energia.js";
 import { crearLectura } from "./lectura.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
@@ -23,7 +24,8 @@ const formatoDia = new Intl.DateTimeFormat("es-ES", { weekday: "long" });
 
 /**
  * `vista` guarda lo que se ha abierto en las tarjetas mientras se está en Inicio, para que siga
- * igual al recargar: { todosLosSuplementos, rutina, libro }.
+ * igual al recargar: { todosLosSuplementos, rutina, libro }. `nivel` y `gesto` dicen qué dibujo se
+ * tiene que mover una vez: el agua que había antes y el deporte recién marcado.
  */
 export function crearTarjetas(almacen, dia, vista, recargar) {
   return dia.tarjetas.map((id) => {
@@ -63,8 +65,8 @@ function crearSecundario(texto, foco, alPulsar) {
   return boton;
 }
 
-function crearSumar(etiqueta, foco, accion, recargar) {
-  const boton = crearBotonIcono("sumar", etiqueta, async () => {
+function crearSumar(etiqueta, foco, accion, recargar, icono = "sumar") {
+  const boton = crearBotonIcono(icono, etiqueta, async () => {
     boton.disabled = true; // Dos toques seguidos no son dos acciones.
     try {
       avisar(await accion(), recargar, foco);
@@ -77,36 +79,41 @@ function crearSumar(etiqueta, foco, accion, recargar) {
   return boton;
 }
 
-// Las gotas son un adorno: el dato va siempre escrito.
-const crearGotas = (vasos) =>
-  crear(
-    "span",
-    { class: "puntos", "aria-hidden": "true" },
-    ...vasos.map((lleno) =>
-      crearSvg(
-        "svg",
-        { class: lleno ? "mini-gota mini-gota--llena" : "mini-gota", viewBox: "0 0 20 26" },
-        crearSvg("path", { d: "M10 2C13 8 18 12 18 17a8 8 0 0 1-16 0C2 12 7 8 10 2z" }),
-      ),
-    ),
-  );
-
 // --- Qué enseña cada una. `ancho`: "lista" para las que llevan una lista, "entera" para la energía.
 
 const TARJETAS = {
-  agua(almacen, { fecha, vasos }, { recargar }) {
+  agua(almacen, { fecha, vasos }, { vista, recargar }) {
     const llenos = contarVasos(vasos);
-    const sumar = async () => {
+    const parte = llenos / vasos.length;
+    const dibujo = crearVaso(parte, vista.nivel);
+    vista.nivel = parte;
+    const cambiar = (accion, mensaje, alReves) => async () => {
       let indice = null;
-      if (!(await intentar(async () => (indice = await almacen.sumarVaso(fecha)))) || indice === null) return null;
-      return { mensaje: "Un vaso más.", deshacer: () => almacen.marcarVaso(fecha, indice, false) };
+      if (!(await intentar(async () => (indice = await accion()))) || indice === null) return null;
+      return { mensaje, deshacer: () => almacen.marcarVaso(fecha, indice, alReves) };
     };
+    const sumar = cambiar(() => almacen.sumarVaso(fecha), "Un vaso más.", false);
+    const quitar = cambiar(() => almacen.quitarVaso(fecha), "Un vaso menos.", true);
+    // Con todos los vasos no se suma: la app no anima a beber más.
+    const lleno = llenos === vasos.length;
+    const vaso = crearBoton(dibujo, async () => {
+      vaso.disabled = true;
+      avisar(await sumar(), recargar, ["sumar-agua", "quitar-agua"]);
+      vaso.disabled = false;
+    }, "vistazo__vaso");
+    vaso.setAttribute("aria-label", "Beber un vaso");
+    vaso.tabIndex = -1; // Con el teclado ya está el +, que hace lo mismo.
+    vaso.disabled = lleno;
     return {
       partes: [
         crearTexto(textoVasos(llenos, vasos.length)),
-        crear("div", { class: "vistazo__visual" }, crearGotas(vasos)),
-        // Con todos los vasos no hay +: la app no anima a beber más.
-        llenos < vasos.length ? crearSumar("Sumar un vaso de agua", ["sumar-agua", "abrir-agua"], sumar, recargar) : "",
+        crear(
+          "div",
+          { class: "vistazo__agua" },
+          vaso,
+          llenos ? crearSumar("Quitar el último vaso", ["quitar-agua", "sumar-agua"], quitar, recargar, "restar") : "",
+          lleno ? "" : crearSumar("Sumar un vaso de agua", ["sumar-agua", "quitar-agua"], sumar, recargar),
+        ),
       ],
     };
   },
@@ -119,8 +126,15 @@ const TARJETAS = {
     };
   },
 
-  deporte(almacen, { fecha, actividades, apuntes: { deporte }, proximoDeporte }, { recargar }) {
+  deporte(almacen, { fecha, actividades, apuntes: { deporte }, proximoDeporte }, { vista, recargar }) {
     const deHoy = actividades.filter(({ modulo }) => modulo === "deporte");
+    const { gesto } = vista;
+    vista.gesto = null;
+    const tipoDe = (clave) => deporte.find(({ id }) => clave === `deporte:${id}`)?.tipo;
+    const marcar = (clave) => async (hecha) => {
+      await almacen.marcarActividad(fecha, clave, hecha);
+      vista.gesto = hecha ? clave : null;
+    };
     const ids = new Set(deHoy.map(({ clave }) => clave));
     const apuntarOtro = async () => {
       // Lo que toca hoy va primero, para apuntarlo sin buscar.
@@ -135,7 +149,7 @@ const TARJETAS = {
               "ul",
               { class: "lista" },
               ...deHoy.map((actividad) =>
-                crearMarcable(actividad, `tarjeta-${actividad.clave}`, "", (hecha) => almacen.marcarActividad(fecha, actividad.clave, hecha), recargar),
+                crearMarcable(actividad, `tarjeta-${actividad.clave}`, "", marcar(actividad.clave), recargar, crearDeportista(tipoDe(actividad.clave), gesto === actividad.clave)),
               ),
             )
           : crearTexto(proximoDeporte ? `Hoy no toca. Próximo: ${formatoDia.format(deClave(proximoDeporte.fecha))}, ${proximoDeporte.titulo.toLowerCase()}` : "Hoy no toca"),
@@ -201,8 +215,9 @@ const TARJETAS = {
     return { ancho: "lista", partes: [crearLectura(almacen, libros, vista, recargar)] };
   },
 
-  proyectos(almacen, { apuntes: { proyectos } }, { recargar }) {
-    if (!proyectos.length) return { partes: [crearTexto("Ninguno en marcha"), crearEnlace("Elegir un proyecto", "#/modulo/proyectos")] };
+  proyectos(almacen, { apuntes: { proyectos }, proyectosAparte: { ideas, enPausa } }, { recargar }) {
+    const aparte = [ideas ? `${ideas} en idea` : "", enPausa ? `${enPausa} en pausa` : ""].filter(Boolean).join(" y ");
+    if (!proyectos.length) return { partes: [crearTexto("Ninguno en marcha"), crearEnlace(aparte || "Elegir un proyecto", "#/modulo/proyectos")] };
     return {
       ancho: "lista",
       partes: [
@@ -215,6 +230,7 @@ const TARJETAS = {
             return crear("li", { class: "paso" }, crear("p", { class: "paso__proyecto" }, titulo, horas ? crear("span", { class: "texto-suave" }, ` · ${horas}`) : ""), crearSiguientePaso(almacen, proyecto, recargar));
           }),
         ),
+        aparte ? crearEnlace(aparte, "#/modulo/proyectos") : "",
       ],
     };
   },

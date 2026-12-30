@@ -433,22 +433,108 @@
   opacity: 0.5;
 }
 
-.puntos {
+/* Agua en Inicio: el vaso y, a su derecha, quitar y sumar */
+.vistazo__agua {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
+  flex: 1;
+  align-items: flex-end;
+  gap: var(--espacio-s);
+  padding-top: var(--espacio-s);
 }
 
-.mini-gota {
-  width: 1.0625rem;
-  height: 1.375rem;
+.vistazo__agua .vistazo__mas {
+  position: static;
+}
+
+.vistazo__vaso {
+  margin-right: auto;
+  padding: 0 var(--espacio-s) 0 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.vistazo__vaso:disabled {
+  cursor: default;
+}
+
+.vaso {
+  display: block;
+  width: 3.5rem;
+  height: 4.5rem;
+}
+
+.vaso__agua {
+  fill: var(--cielo);
+  transition: clip-path 500ms ease;
+}
+
+.vaso__borde,
+.vaso__brillo {
   fill: none;
   stroke: var(--color-accion);
-  stroke-width: 2;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
 }
 
-.mini-gota--llena {
-  fill: var(--cielo);
+.vaso__brillo {
+  stroke: var(--nata);
+  stroke-linecap: round;
+}
+
+/* Deporte en Inicio: quieto, con un solo gesto al marcarlo */
+.deportista {
+  flex: none;
+  width: 2.5rem;
+  height: 3rem;
+  margin-left: var(--espacio-s);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deportista--gesto .deportista__gesto {
+    animation: 700ms ease-in-out both;
+  }
+
+  .deportista--gesto .deportista__gesto--pesas {
+    animation-name: levantar;
+  }
+
+  .deportista--gesto .deportista__gesto--correr {
+    animation-name: zancada;
+  }
+
+  .deportista--gesto .deportista__gesto--yoga {
+    animation-name: estirar;
+  }
+
+  .deportista--gesto .deportista__gesto--pie {
+    transform-origin: 6px -26px;
+    animation-name: saludar;
+  }
+}
+
+@keyframes levantar {
+  40% {
+    transform: translateY(9px);
+  }
+}
+
+@keyframes zancada {
+  40% {
+    transform: translate(3px, -5px);
+  }
+}
+
+@keyframes estirar {
+  40% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes saludar {
+  40% {
+    transform: rotate(-150deg);
+  }
 }
 
 .insignia {

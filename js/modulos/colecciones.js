@@ -13,6 +13,9 @@ export const DIAS = [
   { id: 7, nombre: "Domingo", corto: "Dom" },
 ];
 
+/** Con lo que empieza algo nuevo que suele tocar a diario. */
+const TODOS_LOS_DIAS = DIAS.map(({ id }) => id);
+
 const opcion = (id, nombre) => ({ id, nombre });
 const nombreDe = (opciones, id) => opciones.find((una) => una.id === id)?.nombre ?? "";
 export const unir = (...partes) => partes.filter(Boolean).join(" · ");
@@ -191,7 +194,7 @@ export const COLECCIONES = {
     nota: "Apunta solo los tuyos: Cauce no recomienda suplementos ni dosis.",
     campos: [
       { id: "nombre", etiqueta: "Suplemento", tipo: "texto", obligatorio: true, maximo: 80 },
-      { id: "dias", etiqueta: "Días", tipo: "dias", obligatorio: true },
+      { id: "dias", etiqueta: "Días", tipo: "dias", obligatorio: true, inicial: TODOS_LOS_DIAS },
       { id: "tomas", etiqueta: "Tomas al día", tipo: "tomas", obligatorio: true },
       { id: "nota", etiqueta: "Nota", tipo: "texto", maximo: 200 },
       {

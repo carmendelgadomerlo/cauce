@@ -143,6 +143,8 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
     if (antes && !estaParado(datos, proyecto.objetivoId) && objetivo?.minutosSemana) objetivo.semanalDesde = hoy();
   }
 
+  const contarProyectos = (datos, estado) => datos.proyectos.filter((proyecto) => proyecto.estado === estado).length;
+
   const estaVacio = (datos, id) => {
     if (id === "agua") return !datos.agua.objetivo;
     const coleccion = buscarModulo(id)?.coleccion;
@@ -199,7 +201,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
       return { hechos: minutosHechosDe(actividad), previstos: actividad.minutos };
     };
     return {
-      deporte: !activo("deporte") ? [] : datos.deporte.map(({ id, ...deporte }) => ({ id, titulo: COLECCIONES.deporte.titulo(deporte), ...minutosDe("deporte", id) })),
+      deporte: !activo("deporte") ? [] : datos.deporte.map(({ id, ...deporte }) => ({ id, tipo: deporte.tipo, titulo: COLECCIONES.deporte.titulo(deporte), ...minutosDe("deporte", id) })),
       libros: !activo("libros")
         ? []
         : datos.libros
@@ -266,6 +268,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
         frase: fraseDeHoy(datos),
         tarjetas: tarjetasDe(datos),
         apuntes: apuntesDe(datos),
+        proyectosAparte: { ideas: contarProyectos(datos, "idea"), enPausa: contarProyectos(datos, "en-pausa") },
         proximoDeporte: proximoDeporte(datos, fecha),
         renovaciones: modulos.includes("renovaciones") ? proximasRenovaciones(datos.renovaciones, fecha, RENOVACIONES_EN_INICIO) : [],
         sinFecha: modulos.includes("renovaciones") ? datos.renovaciones.filter((una) => !una.hecha && !una.fecha).length : 0,
@@ -665,6 +668,17 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
         if (contarVasos(vasos) === vasos.length) return null;
         const indice = vasos.indexOf(false);
         vasos[indice] = true;
+        return indice;
+      });
+    },
+
+    /** Vacía el último vaso lleno y devuelve cuál, o null si no hay ninguno. */
+    async quitarVaso(fecha) {
+      return cambiar((datos) => {
+        const vasos = datos.agua.dias[fecha] ?? [];
+        const indice = vasos.lastIndexOf(true);
+        if (indice < 0) return null;
+        vasos[indice] = false;
         return indice;
       });
     },

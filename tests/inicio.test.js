@@ -71,6 +71,8 @@ test("un vaso más, y ninguno cuando ya están todos", async () => {
   const { fecha } = await almacen.cargarDia();
   assert.deepEqual([await almacen.sumarVaso(fecha), await almacen.sumarVaso(fecha), await almacen.sumarVaso(fecha)], [0, 1, null]);
   assert.deepEqual((await almacen.cargarDia()).vasos, [true, true]);
+  // Quitar vacía siempre el último lleno.
+  assert.deepEqual([await almacen.quitarVaso(fecha), await almacen.quitarVaso(fecha), await almacen.quitarVaso(fecha)], [1, 0, null]);
 });
 
 test("Tus días: se cambia hoy y los siete anteriores, y se puede quitar", async () => {

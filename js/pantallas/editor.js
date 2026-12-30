@@ -144,7 +144,7 @@ export function crearControl(campo, valor, objetivos) {
     case "casilla":
       return crearCasilla(campo, valor);
     case "dias":
-      return crearVarios(campo, DIAS, valor);
+      return crearVarios(campo, DIAS, valor ?? campo.inicial);
     case "varios":
       return crearVarios(campo, campo.opciones, valor ?? campo.inicial);
     case "opcion":
@@ -341,6 +341,22 @@ function crearTomas(campo, valor) {
   };
 }
 
+/** Marca los siete días de una vez o, si ya lo están, los quita. */
+function crearTodosLosDias(casillas) {
+  const estanTodos = () => casillas.every((casilla) => casilla.checked);
+  const boton = crearBoton("", () => {
+    const marcar = !estanTodos();
+    for (const casilla of casillas) casilla.checked = marcar;
+    casillas[0].dispatchEvent(new Event("change", { bubbles: true }));
+  }, "opcion");
+  const actualizar = () => {
+    boton.textContent = estanTodos() ? "Quitar todos" : "Todos los días";
+  };
+  for (const casilla of casillas) casilla.addEventListener("change", actualizar);
+  actualizar();
+  return boton;
+}
+
 /** Varias casillas, como los días de la semana. */
 function crearVarios(campo, opciones, valor = []) {
   const casillas = opciones.map((opcion) => {
@@ -354,11 +370,13 @@ function crearVarios(campo, opciones, valor = []) {
     for (const casilla of casillas) casilla.addEventListener("change", revisar);
     revisar();
   }
+  const todos = campo.tipo === "dias" ? crearTodosLosDias(casillas) : "";
   return {
     nodo: crear(
       "fieldset",
       { class: "grupo" },
       crear("legend", { class: "etiqueta" }, crearEtiqueta(campo)),
+      todos,
       crear(
         "div",
         { class: "grupo__dias" },

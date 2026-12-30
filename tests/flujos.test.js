@@ -94,3 +94,41 @@ test("un objetivo conseguido por sus horas pide cuántas más para seguir", asyn
   await deshacer();
   assert.equal(leer().objetivos[0].minutos, 60);
 });
+
+test("el vaso, el + y el − cambian el agua, y se deshace", async () => {
+  await empezar("inicio", { agua: { objetivo: 3, dias: { [HOY]: [true, false, false] } } });
+  const vasos = () => leer().agua.dias[HOY];
+  await pulsar("Beber un vaso");
+  assert.deepEqual(vasos(), [true, true, false]);
+  await pulsar("Sumar un vaso");
+  assert.ok(!pantalla().querySelectorAll("button").some((uno) => nombreDe(uno) === "Sumar un vaso de agua"), "con todos no hay +");
+  await pulsar("Quitar el último vaso");
+  assert.deepEqual(vasos(), [true, true, false]);
+  await deshacer();
+  assert.deepEqual(vasos(), [true, true, true]);
+});
+
+test("«Todos los días» marca los siete y, si ya están, los quita", async () => {
+  await empezar("modulo/deporte", { deporte: [] });
+  await pulsar("Añadir actividad");
+  const dias = () => ventana().querySelector(".grupo__dias").querySelectorAll("input").filter(({ checked }) => checked).length;
+  assert.equal(dias(), 0);
+  await pulsar("Todos los días", ventana());
+  assert.equal(dias(), 7);
+  await pulsar("Quitar todos", ventana());
+  assert.equal(dias(), 0);
+  ventana().close();
+  await abrir("modulo/suplementos");
+  await pulsar("Añadir suplemento");
+  assert.equal(dias(), 7, "lo nuevo empieza con todos");
+  ventana().close();
+  await asentar();
+});
+
+test("Inicio dice cuántos proyectos hay sin empezar y lleva a su apartado", async () => {
+  const proyecto = (id, estado) => ({ id, nombre: id, estado, siguiente: "", minutos: 0 });
+  await empezar("inicio", { proyectos: [proyecto("Uno", "en-marcha"), proyecto("Dos", "idea"), proyecto("Tres", "terminado")] });
+  const enlace = pantalla().querySelectorAll("a").find((uno) => uno.textContent === "1 en idea");
+  assert.equal(enlace.getAttribute("href"), "#/modulo/proyectos");
+  assert.doesNotMatch(pantalla().textContent, /Dos|Tres/);
+});
