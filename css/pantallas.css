@@ -8,6 +8,10 @@
 }
 
 /* Cabecera --------------------------------------------------------------- */
+.cabecera {
+  padding-block: var(--espacio-m);
+}
+
 .cabecera > * + * {
   margin-top: var(--espacio-s);
 }
@@ -15,10 +19,6 @@
 /* Para que el recuadro de foco se ajuste al texto. */
 .cabecera h1 {
   width: fit-content;
-}
-
-.cabecera img {
-  display: block;
 }
 
 .cabecera__dato {

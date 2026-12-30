@@ -52,7 +52,6 @@ export function crearCabecera(h1, lineas) {
   return crear(
     "header",
     { class: "tarjeta cabecera" },
-    crear("img", { src: "assets/logo/cauce-logo.svg", alt: "Cauce", width: "140", height: "39" }),
     h1,
     ...lineas,
   );
