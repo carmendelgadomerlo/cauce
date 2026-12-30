@@ -144,7 +144,8 @@ export function crearFila({ id, titulo, hechos, minutos, detalle, texto = textoH
     : crear("p", { class: "fila__nombre" }, titulo);
   const fila = crear("li", { class: "fila" }, nombre);
   if (detalle) fila.append(crear("p", { class: "texto-suave" }, detalle));
-  fila.append(crear("p", { class: "texto-suave" }, texto(hechos, minutos)));
+  const medida = texto(hechos, minutos);
+  if (medida) fila.append(crear("p", { class: "texto-suave" }, medida));
   // Sin un total no hay nada que llenar.
   if (minutos) fila.append(crearBarra(`${unidad} de ${titulo}`, hechos, minutos));
   return fila;

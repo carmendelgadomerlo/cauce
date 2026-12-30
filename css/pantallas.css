@@ -170,63 +170,65 @@
   gap: var(--espacio-xl);
 }
 
-/* De un vistazo: cuatro columnas en el ordenador y dos en el móvil. */
+/* De un vistazo. Cada fila se reparte el ancho entre las tarjetas que caben: así no quedan
+   huecos y se respeta el orden elegido. */
 .vistazo {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 60rem) {
-  .vistazo {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.875rem;
-  }
-}
-
 .vistazo__tarjeta {
   position: relative;
   display: flex;
+  flex: 1 1 9rem;
   flex-direction: column;
+  min-width: 0;
   min-height: 9.75rem;
-  padding: var(--espacio-m);
+  padding: var(--espacio-s) var(--espacio-m) var(--espacio-m);
   border: 1px solid var(--linea);
   border-radius: var(--radio-l);
   background: var(--color-tarjeta);
-  transition: border-color var(--transicion);
 }
 
-.vistazo__tarjeta:hover {
-  border-color: var(--color-accion);
+.vistazo__tarjeta--lista,
+.vistazo__tarjeta--entera {
+  flex-basis: 100%;
+}
+
+@media (min-width: 40rem) {
+  .vistazo {
+    gap: 0.875rem;
+  }
+
+  .vistazo__tarjeta {
+    flex-basis: 14rem;
+  }
+
+  .vistazo__tarjeta--lista {
+    flex-basis: 19rem;
+  }
+
+  .vistazo__tarjeta--entera {
+    flex-basis: 24rem;
+  }
 }
 
 .vistazo__tarjeta .texto-suave {
   overflow-wrap: anywhere;
 }
 
-/* El enlace ocupa toda la tarjeta; el + queda por encima. */
-.vistazo__enlace {
-  color: var(--color-texto);
-  font-weight: 700;
-  text-decoration: none;
+.vistazo__tarjeta .energia {
+  margin-top: var(--espacio-s);
 }
 
-.vistazo__enlace::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.vistazo__enlace:focus-visible {
-  outline: none;
-}
-
-.vistazo__enlace:focus-visible::after {
-  outline: 3px solid var(--color-foco);
-  outline-offset: 2px;
+.vistazo__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -0.5rem;
 }
 
 .vistazo__visual {
@@ -240,60 +242,190 @@
   position: absolute;
   right: 0.75rem;
   bottom: 0.75rem;
+}
+
+/* Botones redondos rellenos: sumar un vaso, o páginas. */
+.vistazo__mas,
+.contador__boton {
   background: var(--color-accion);
   color: var(--nata);
   transition: background-color var(--transicion), transform var(--transicion);
 }
 
-.vistazo__mas:hover {
+.vistazo__mas:hover,
+.contador__boton:hover {
   background: var(--ciruela);
   color: var(--nata);
 }
 
-.vistazo__mas:active {
+.vistazo__mas:active,
+.contador__boton:active {
   transform: scale(0.92);
 }
 
-.vistazo__mas:disabled {
+.vistazo__mas:disabled,
+.contador__boton:disabled {
   background: var(--color-accion);
 }
 
-.vistazo__configurar {
-  position: relative;
-  display: flex;
-  align-items: center;
+/* Acción secundaria: parece un enlace, pero no lleva a otra pantalla. */
+.boton-texto {
   align-self: flex-start;
   min-height: var(--alto-tactil);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accion);
   font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.paso {
+  padding-top: var(--espacio-s);
+}
+
+.paso__proyecto {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.paso__proyecto .texto-suave {
+  font-weight: 400;
+}
+
+/* Un campo y su botón, en la misma línea. */
+.en-linea {
+  display: flex;
+  gap: var(--espacio-s);
+  margin-top: auto;
+  padding-top: var(--espacio-s);
+}
+
+.en-linea .campo {
+  min-width: 0;
+}
+
+/* Opciones de las que se elige una */
+.opcion {
+  min-height: var(--alto-tactil);
+  padding: 0 var(--espacio-m);
+  border: 2px solid var(--color-accion);
+  border-radius: var(--radio-total);
+  background: transparent;
+  color: var(--color-accion);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.opcion[aria-pressed="true"] {
+  background: var(--color-accion);
+  color: var(--nata);
+}
+
+/* El libro que se está leyendo */
+.lectura {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espacio-s) var(--espacio-m);
+}
+
+.lectura__titulo {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.lectura__cambio {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.contador {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: var(--espacio-xs);
+}
+
+.contador p {
+  min-width: 5.25rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.portada-libro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--espacio-s);
+  width: 6rem;
+  height: 9rem;
+  padding: 0.75rem 0.5rem 0.75rem 0.875rem;
+  overflow: hidden;
+  border-radius: 3px 0.5rem 0.5rem 3px;
+  background: var(--color-lomo);
+  box-shadow: inset 5px 0 0 rgb(255 255 255 / 0.12);
+  color: var(--nata);
+}
+
+.portada-libro--foto {
+  display: block;
+  padding: 0;
+  background: var(--linea);
+  object-fit: cover;
+}
+
+.portada-libro__titulo {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--fuente-titulos);
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.portada-libro__autor {
+  max-height: 2rem;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.foto-muestra {
+  display: block;
+  max-height: 12rem;
+  margin-top: var(--espacio-s);
+  border-radius: var(--radio-m);
+}
+
+.tomas__toma {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
+  padding: var(--espacio-s) 0;
+}
+
+.tomas__toma .campo {
+  flex: 1 1 7rem;
+  min-width: 0;
+  padding-inline: var(--espacio-s);
+}
+
+.tomas__toma .campo:disabled {
+  opacity: 0.5;
 }
 
 .puntos {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-}
-
-.punto {
-  display: grid;
-  place-items: center;
-  width: 1.375rem;
-  height: 1.375rem;
-  border: 2px solid var(--color-accion);
-  border-radius: 50%;
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.punto--hecho {
-  border-color: var(--color-hecho);
-  background: var(--color-hecho);
-  color: var(--nata);
-}
-
-.punto--elegido {
-  background: var(--color-accion);
-  color: var(--nata);
 }
 
 .mini-gota {
@@ -306,21 +438,6 @@
 
 .mini-gota--llena {
   fill: var(--cielo);
-}
-
-.medidor {
-  flex: 1;
-  height: 0.625rem;
-  overflow: hidden;
-  border-radius: var(--radio-total);
-  background: var(--linea);
-}
-
-.medidor span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-hecho);
 }
 
 .insignia {
@@ -495,7 +612,22 @@
   color: var(--nata);
 }
 
-/* Renovaciones */
+/* Recordatorios */
+.rapido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--espacio-s) var(--espacio-m);
+}
+
+.rapido__que {
+  flex: 1 1 14rem;
+}
+
+.rapido .boton-texto {
+  align-self: auto;
+}
+
 .filtro {
   max-width: 20rem;
 }
@@ -569,7 +701,7 @@
 /* Energía ---------------------------------------------------------------- */
 .energia {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--espacio-xs);
 }
 
@@ -578,8 +710,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   min-height: 4.25rem;
-  padding: var(--espacio-s) var(--espacio-xs);
+  padding: var(--espacio-s) 0;
   border: 2px solid var(--color-accion);
   border-radius: var(--radio-m);
   background: transparent;
@@ -589,7 +722,6 @@
 }
 
 /* El control nativo sigue ahí, invisible, para el teclado y los lectores. */
-.energia__control,
 .segmento__control {
   position: absolute;
   inset: 0;
@@ -600,14 +732,12 @@
   cursor: inherit;
 }
 
-.energia__opcion:has(:checked),
 .energia__opcion[aria-pressed="true"],
 .segmento:has(:checked) {
   background: var(--color-accion);
   color: var(--papel);
 }
 
-.energia__opcion:has(:focus-visible),
 .segmento:has(:focus-visible) {
   outline: 3px solid var(--color-foco);
   outline-offset: 2px;
@@ -624,7 +754,6 @@
   line-height: 1.2;
 }
 
-/* Visión ----------------------------------------------------------------- */
 /* La estantería ---------------------------------------------------------- */
 .balda {
   display: flex;
@@ -721,6 +850,124 @@
     transform: none;
     filter: brightness(1.15);
   }
+}
+
+/* Mi tablero ------------------------------------------------------------- */
+.vision__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-s) var(--espacio-m);
+}
+
+.vision__barra .pestanas {
+  margin-top: 0;
+}
+
+/* Cada fila se reparte el ancho entre sus piezas: con cualquier número queda sin huecos. */
+.tablero {
+  --alto-pieza: 9rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-s);
+  padding: 0;
+  list-style: none;
+}
+
+.tablero__pieza {
+  position: relative;
+  flex: 1 1 30%;
+  min-width: 0;
+  height: var(--alto-pieza);
+  overflow: hidden;
+  border-radius: var(--radio-l);
+  background: var(--color-accion);
+  color: var(--nata);
+}
+
+.tablero__pieza a {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tablero__pieza a:focus-visible {
+  border-radius: inherit;
+  outline-color: var(--nata);
+  outline-offset: -5px;
+}
+
+.tablero__pieza--texto:nth-child(3n + 1) {
+  background: var(--ciruela);
+}
+
+.tablero__pieza--texto:nth-child(3n + 2) {
+  background: var(--color-hecho);
+}
+
+.tablero__foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tablero__texto,
+.tablero__falta {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  padding: var(--espacio-s);
+  font-family: var(--fuente-titulos);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tablero__falta {
+  font-family: inherit;
+  font-size: var(--texto-s);
+}
+
+/* Mosaico: anchos distintos en cada fila. */
+.tablero--mosaico .tablero__pieza:nth-child(5n + 1) {
+  flex-basis: 55%;
+}
+
+.tablero--mosaico .tablero__pieza:nth-child(5n + 4) {
+  flex-basis: 38%;
+}
+
+/* Una grande: la primera, a todo lo ancho. */
+.tablero--destacada .tablero__pieza:first-child {
+  flex-basis: 100%;
+  height: calc(var(--alto-pieza) * 1.7);
+}
+
+@media (min-width: 48rem) {
+  .tablero:not(.tablero--mini) {
+    --alto-pieza: 14rem;
+  }
+
+  .tablero--cuadricula:not(.tablero--mini) .tablero__pieza {
+    flex-basis: 22%;
+  }
+
+  .tablero:not(.tablero--mini) .tablero__texto {
+    font-size: 2rem;
+  }
+}
+
+.tablero--mini {
+  --alto-pieza: 6rem;
+}
+
+.tablero--mini .tablero__texto {
+  font-size: 1rem;
 }
 
 /* La montaña de Visión --------------------------------------------------- */
@@ -829,10 +1076,6 @@
 .datos dd::first-letter,
 .elemento .texto-suave::first-letter {
   text-transform: uppercase;
-}
-
-.energia__oferta .boton {
-  margin-top: var(--espacio-s);
 }
 
 .elemento__texto .boton {
@@ -1115,7 +1358,7 @@
   gap: 0.1875rem;
 }
 
-/* Cita: círculo. Renovación: rombo. Trabajo: raya. */
+/* Cita: círculo. Recordatorio: rombo. Trabajo: raya. */
 .marca {
   display: inline-block;
   flex: none;

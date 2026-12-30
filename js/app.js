@@ -6,6 +6,7 @@ import { simularEstado } from "./datos/pruebas.js";
 import { buscarModulo } from "./modulos/catalogo.js";
 import { mostrarAjustes } from "./pantallas/ajustes.js";
 import { mostrarCalendario } from "./pantallas/calendario.js";
+import { mostrarCompra } from "./pantallas/compra.js";
 import { mostrarCreditos } from "./pantallas/creditos.js";
 import { mostrarEntrada } from "./pantallas/entrada.js";
 import { mostrarEstadisticas } from "./pantallas/estadisticas.js";
@@ -82,7 +83,7 @@ function empezar() {
 
 // `menu`: enlace de la barra que se resalta, si no es el de la propia pantalla.
 // `sinBarra`: la pantalla se ve antes de entrar en la app.
-const RUTAS = {
+export const RUTAS = {
   inicio: { nombre: "Inicio", mostrar: mostrarInicio },
   calendario: { nombre: "Calendario", mostrar: mostrarCalendario },
   vision: {
@@ -94,7 +95,8 @@ const RUTAS = {
   modulo: { nombre: (id) => buscarModulo(id)?.nombre ?? "Módulo", mostrar: mostrarModulo, menu: "inicio" },
   creditos: { nombre: "Créditos", mostrar: mostrarCreditos, menu: "mas" },
   libros: { nombre: "Libros", mostrar: mostrarLibros, menu: "inicio" },
-  renovaciones: { nombre: "Renovaciones", mostrar: mostrarRenovaciones, menu: "inicio" },
+  recordatorios: { nombre: "Recordatorios", mostrar: mostrarRenovaciones, menu: "inicio" },
+  compra: { nombre: "Lista de la compra", mostrar: mostrarCompra, menu: "inicio" },
   estadisticas: { nombre: "Estadísticas", mostrar: mostrarEstadisticas, menu: "mas" },
   ajustes: { nombre: "Ajustes", mostrar: mostrarAjustes, menu: "mas" },
   entrada: {
@@ -105,10 +107,11 @@ const RUTAS = {
   "primeros-pasos": { nombre: "Primeros pasos", mostrar: mostrarPrimerosPasos, sinBarra: true },
 };
 
-// Direcciones de antes del rediseño, por si están guardadas en favoritos.
+// Direcciones antiguas, por si están guardadas en favoritos.
 const ANTIGUAS = {
   hoy: () => "inicio",
   semana: () => "calendario/semana",
+  renovaciones: () => "recordatorios",
   configurar: (id) => (id ? `modulo/${id}` : "modulos"),
 };
 

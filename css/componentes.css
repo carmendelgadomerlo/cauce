@@ -306,6 +306,13 @@
   padding: var(--espacio-m) 0;
 }
 
+/* Por encima del enlace, que ocupa toda la fila. */
+.fila .boton {
+  position: relative;
+  z-index: 1;
+  margin-top: var(--espacio-s);
+}
+
 .fila .barra {
   margin-top: var(--espacio-s);
 }
@@ -439,7 +446,17 @@
 /* Tarea con acciones y elemento de una lista ----------------------------- */
 .tarea-fila {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+}
+
+/* Debajo de la tarea, a la altura de su texto. */
+.tarea-fila .tarea-fila__medias {
+  flex-basis: 100%;
+  margin-top: -0.5rem;
+  padding-left: 2.25rem;
+  text-align: left;
+  font-size: var(--texto-s);
 }
 
 .tarea-fila .tarea {
@@ -464,14 +481,6 @@
 .elemento__acciones {
   display: flex;
   align-items: center;
-}
-
-.modulo__extra:not(:empty) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espacio-s) var(--espacio-m);
-  padding-bottom: var(--espacio-m);
 }
 
 /* Ventana con formulario ------------------------------------------------- */

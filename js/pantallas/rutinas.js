@@ -1,90 +1,65 @@
-// Tarjetas de Hoy con ticks que no suman horas: suplementos y skincare.
+// Ticks que no suman horas: suplementos y skincare. Los usan Inicio y el apartado de cada módulo.
 import { crear, crearBoton } from "../dom.js";
 import { MOMENTOS, RUTINAS_SKINCARE } from "../modulos/colecciones.js";
 import { contarMarcadas } from "../plan/rutinas.js";
+import { confirmar } from "./editor.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 
 export const textoMarcados = (hechos, total) => `${hechos} de ${total}`;
 export const textoPasos = (hechos, total) => `${hechos} de ${total} ${total === 1 ? "paso" : "pasos"}`;
+const textoRecuento = (elementos) => textoMarcados(contarMarcadas(elementos), elementos.length);
 
-/** Suplementos: por momento del día y con la hora a la vista, para no tomarlos dos veces. */
-export function crearSuplementos(almacen, { fecha, suplementos }) {
-  const recuento = crearRecuento("texto-grande", suplementos, textoMarcados);
-  const crearFilaSuplemento = (suplemento) =>
-    crearFilaMarcable(almacen, fecha, suplemento, {
-      textoHecho: (hora) => `✓ Marcado a las ${hora}`,
-      alCambiar: (anterior) => {
-        recuento.actualizar();
-        // Por si se ha desmarcado sin querer: así no se pierde de vista que ya estaba tomado.
-        if (anterior && !suplemento.hora) {
-          mostrarMensaje(`«${suplemento.titulo}» desmarcado. Lo habías marcado a las ${anterior}.`);
-        }
-      },
-    }).nodo;
-
+/** Suplementos de hoy, por momento del día y con la hora a la vista, para no tomarlos dos veces. */
+export function crearSuplementos(almacen, { fecha, suplementos }, recargar) {
   return crear(
     "section",
     { class: "tarjeta", "aria-labelledby": "titulo-suplementos" },
-    crear("h2", { id: "titulo-suplementos" }, "Suplementos"),
-    recuento.nodo,
+    crear("h2", { id: "titulo-suplementos" }, "Hoy"),
+    crear("p", { class: "texto-grande" }, textoRecuento(suplementos)),
     ...agrupar(suplementos, MOMENTOS).flatMap(({ nombre, elementos }) => [
       crear("h3", {}, nombre),
-      crear("ul", { class: "lista" }, ...elementos.map(crearFilaSuplemento)),
+      crear("ul", { class: "lista" }, ...elementos.map((suplemento) => crearFilaRutina(almacen, fecha, suplemento, recargar))),
     ]),
   );
 }
 
 /** Skincare: una rutina de mañana y otra de noche, cada una con su recuento y «Marcar todo». */
-export function crearSkincare(almacen, { fecha, skincare }) {
+export function crearSkincare(almacen, { fecha, skincare }, recargar) {
   return crear(
     "section",
     { class: "tarjeta", "aria-labelledby": "titulo-skincare" },
-    crear("h2", { id: "titulo-skincare" }, "Skincare"),
-    ...agrupar(skincare, RUTINAS_SKINCARE).map((grupo) => crearRutina(almacen, fecha, grupo)),
+    crear("h2", { id: "titulo-skincare" }, "Hoy"),
+    ...agrupar(skincare, RUTINAS_SKINCARE).map(({ id, nombre, elementos: pasos }) =>
+      crear(
+        "div",
+        { class: "rutina", role: "group", "aria-labelledby": `titulo-rutina-${id}` },
+        crear("div", { class: "rutina__cabecera" }, crear("h3", { id: `titulo-rutina-${id}` }, nombre), crear("p", {}, textoRecuento(pasos))),
+        crear("ul", { class: "lista" }, ...pasos.map((paso) => crearFilaRutina(almacen, fecha, paso, recargar))),
+        crearMarcarTodo(almacen, fecha, pasos, nombre, recargar),
+      ),
+    ),
   );
 }
 
-function crearRutina(almacen, fecha, { id, nombre, elementos: pasos }) {
-  const recuento = crearRecuento("", pasos, textoMarcados);
-  const filas = pasos.map((paso) =>
-    crearFilaMarcable(almacen, fecha, paso, { textoHecho: () => "✓ Hecho", alCambiar: () => actualizar() }),
-  );
+export function crearMarcarTodo(almacen, fecha, pasos, nombre, recargar) {
   const boton = crearBoton(
     "Marcar todo",
     async () => {
-      const bien = await intentar(async () => {
-        const horas = await almacen.marcarRutinas(fecha, pasos.map((paso) => paso.clave), true);
-        pasos.forEach((paso, indice) => {
-          paso.hora = horas[indice];
-        });
+      const antes = Object.fromEntries(pasos.map(({ clave, hora }) => [clave, hora]));
+      if (!(await intentar(() => almacen.marcarRutinas(fecha, Object.keys(antes), true)))) return;
+      const foco = [`rutina-${pasos[0].clave}`]; // El botón se apaga: el foco pasa al primer paso.
+      recargar(foco);
+      mostrarMensaje("Rutina marcada.", async () => {
+        await almacen.ponerRutinas(fecha, antes);
+        recargar(foco);
       });
-      if (!bien) return;
-      for (const fila of filas) fila.actualizar();
-      const teniaFoco = document.activeElement === boton;
-      actualizar();
-      // El botón se apaga: el foco pasa al primer paso para no perderse.
-      if (teniaFoco) filas[0].casilla.focus({ preventScroll: true });
     },
     "boton boton--secundario",
   );
   boton.setAttribute("aria-label", `Marcar todo: ${nombre.toLowerCase()}`);
-
-  const actualizar = () => {
-    recuento.actualizar();
-    boton.disabled = contarMarcadas(pasos) === pasos.length;
-  };
-
-  actualizar();
-  return crear(
-    "div",
-    { class: "rutina", role: "group", "aria-labelledby": `titulo-rutina-${id}` },
-    crear("div", { class: "rutina__cabecera" }, crear("h3", { id: `titulo-rutina-${id}` }, nombre), recuento.nodo),
-    crear("ul", { class: "lista" }, ...filas.map((fila) => fila.nodo)),
-    boton,
-  );
+  boton.disabled = contarMarcadas(pasos) === pasos.length;
+  return boton;
 }
-
-// --- Piezas comunes
 
 /** Separa los elementos por momento del día y quita los grupos vacíos. */
 const agrupar = (elementos, momentos) =>
@@ -92,36 +67,37 @@ const agrupar = (elementos, momentos) =>
     .map(({ id, nombre }) => ({ id, nombre, elementos: elementos.filter((elemento) => elemento.momento === id) }))
     .filter((grupo) => grupo.elementos.length > 0);
 
-function crearRecuento(clase, elementos, texto) {
-  const nodo = crear("p", { class: clase, "aria-live": "polite" });
-  const actualizar = () => {
-    nodo.textContent = texto(contarMarcadas(elementos), elementos.length);
-  };
-  actualizar();
-  return { nodo, actualizar };
-}
-
-/** Fila con tick. `alCambiar` recibe la hora que tenía antes. */
-export function crearFilaMarcable(almacen, fecha, elemento, { textoHecho, alCambiar }) {
-  const casilla = crear("input", { class: "tarea__casilla", type: "checkbox" });
-  const estado = crear("span", {});
-  const actualizar = () => {
-    casilla.checked = Boolean(elemento.hora);
-    estado.textContent = elemento.hora ? textoHecho(elemento.hora) : "Sin marcar";
-    estado.classList.toggle("marcado--hecho", casilla.checked);
-  };
+/** Fila con tick. `focoAlternativo`: a dónde va el foco si la fila desaparece al marcarla. */
+export function crearFilaRutina(almacen, fecha, elemento, recargar, focoAlternativo = []) {
+  const { clave, modulo, titulo, detalle, momento, prevista, hora } = elemento;
+  const esSuplemento = modulo === "suplementos";
+  const foco = [`rutina-${clave}`, ...focoAlternativo];
+  const casilla = crear("input", { class: "tarea__casilla", type: "checkbox", "data-foco": foco[0] });
+  casilla.checked = Boolean(hora);
 
   casilla.addEventListener("change", async () => {
-    const anterior = elemento.hora;
-    const bien = await intentar(async () => {
-      [elemento.hora] = await almacen.marcarRutinas(fecha, [elemento.clave], casilla.checked);
+    // Por si se desmarca sin querer: así no se pierde de vista que ya estaba tomado.
+    if (hora && esSuplemento && !(await confirmar(`¿Desmarcar «${titulo}»?`, `Lo marcaste a las ${hora}.`, "Desmarcar"))) {
+      casilla.checked = true;
+      return;
+    }
+    const marcar = casilla.checked;
+    let ahora;
+    const volver = () => {
+      casilla.checked = !marcar;
+    };
+    if (!(await intentar(async () => ([ahora] = await almacen.marcarRutinas(fecha, [clave], marcar)), volver))) return;
+    recargar(foco);
+    if (!marcar || !esSuplemento) return;
+    mostrarMensaje(`«${titulo}», marcado a las ${ahora}.`, async () => {
+      await almacen.ponerRutinas(fecha, { [clave]: null });
+      recargar(foco);
     });
-    actualizar();
-    if (bien) alCambiar(anterior);
   });
 
-  actualizar();
-  const nodo = crear(
+  const cuando = esSuplemento ? (prevista ?? MOMENTOS.find(({ id }) => id === momento).nombre) : "";
+  const estado = hora ? (esSuplemento ? `✓ Marcado a las ${hora}` : "✓ Hecho") : "";
+  return crear(
     "li",
     {},
     crear(
@@ -131,11 +107,9 @@ export function crearFilaMarcable(almacen, fecha, elemento, { textoHecho, alCamb
       crear(
         "span",
         { class: "tarea__texto" },
-        `${elemento.titulo} `,
-        elemento.detalle ? crear("span", { class: "tarea__detalle" }, `${elemento.detalle} `) : "",
-        crear("span", { class: "tarea__detalle" }, estado),
+        `${titulo} `,
+        crear("span", { class: "tarea__detalle" }, [cuando, detalle].filter(Boolean).join(" · "), " ", estado ? crear("span", { class: "marcado--hecho" }, estado) : ""),
       ),
     ),
   );
-  return { nodo, casilla, actualizar };
 }

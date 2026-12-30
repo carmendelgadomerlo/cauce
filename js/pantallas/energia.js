@@ -1,4 +1,4 @@
-// Energía: el selector del 1 al 5 y la oferta de aligerar el día.
+// Energía: los cinco botones y la oferta de aligerar el día.
 import { crear, crearBoton } from "../dom.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 
@@ -7,48 +7,39 @@ export const NIVELES_ENERGIA = ["Muy baja", "Baja", "Media", "Alta", "Muy alta"]
 
 export const esEnergiaBaja = (nivel) => Boolean(nivel) && nivel <= ENERGIA_BAJA;
 
+/** Los cinco números. Un toque marca uno y, si ya lo estaba, lo quita. */
+export function crearEscala(almacen, { fecha, energia }, recargar) {
+  return crear(
+    "div",
+    { class: "energia", role: "group", "aria-label": "Tu energía de hoy" },
+    ...NIVELES_ENERGIA.map((nombre, indice) => {
+      const nivel = indice + 1;
+      const elegido = energia === nivel;
+      const boton = crearBoton(
+        "",
+        async () => {
+          if (await intentar(() => almacen.guardarEnergia(fecha, elegido ? null : nivel))) recargar([`energia-${nivel}`]);
+        },
+        "energia__opcion",
+      );
+      boton.append(crear("span", { class: "energia__numero" }, String(nivel)), " ", crear("span", { class: "energia__nombre" }, nombre));
+      boton.setAttribute("aria-pressed", String(elegido));
+      boton.dataset.foco = `energia-${nivel}`;
+      return boton;
+    }),
+  );
+}
+
+/** Tarjeta de su apartado. */
 export function crearEnergia(almacen, dia, recargar) {
-  const resumen = crear("p", { class: "texto-suave", "aria-live": "polite" });
-  const oferta = crear("div", { class: "energia__oferta", "aria-live": "polite" });
-  let elegido = dia.energia;
-  const controles = [];
-
-  const actualizar = () => {
-    controles.forEach((control, indice) => {
-      control.checked = elegido === indice + 1;
-    });
-    resumen.textContent = elegido
-      ? `Hoy: ${elegido}, ${NIVELES_ENERGIA[elegido - 1].toLowerCase()}.`
-      : "Puedes marcarla o dejarla sin marcar.";
-    oferta.replaceChildren(...(esEnergiaBaja(elegido) ? crearOferta(almacen, dia.aligerar, recargar) : []));
-  };
-
-  const opciones = NIVELES_ENERGIA.map((nombre, indice) => {
-    const nivel = indice + 1;
-    const control = crear("input", { class: "energia__control", type: "radio", name: "energia", value: nivel });
-    controles.push(control);
-    control.addEventListener("change", async () => {
-      if (await intentar(() => almacen.guardarEnergia(dia.fecha, nivel))) elegido = nivel;
-      actualizar();
-    });
-    return crear(
-      "label",
-      { class: "energia__opcion" },
-      control,
-      crear("span", { class: "energia__numero" }, String(nivel)),
-      " ",
-      crear("span", { class: "energia__nombre" }, nombre),
-    );
-  });
-
-  actualizar();
+  const { energia } = dia;
   return crear(
     "section",
     { class: "tarjeta", "aria-labelledby": "titulo-energia" },
     crear("h2", { id: "titulo-energia" }, "¿Cómo estás de energía?"),
-    crear("div", { class: "energia", role: "radiogroup", "aria-labelledby": "titulo-energia" }, ...opciones),
-    resumen,
-    oferta,
+    crearEscala(almacen, dia, recargar),
+    crear("p", { class: "texto-suave" }, energia ? `Hoy: ${energia}, ${NIVELES_ENERGIA[energia - 1].toLowerCase()}. Tócalo otra vez para quitarlo.` : "Puedes marcarla o dejarla sin marcar."),
+    ...(esEnergiaBaja(energia) ? crearOferta(almacen, dia.aligerar, recargar) : []),
   );
 }
 

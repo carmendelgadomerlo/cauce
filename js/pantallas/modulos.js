@@ -6,7 +6,7 @@ export function mostrarModulos(contenedor, almacen) {
   return montarPantalla(contenedor, {
     titulo: "Mis módulos",
     lineas: [
-      crear("p", {}, "Activa solo lo que uses. Apagar un módulo lo oculta, pero no borra sus datos."),
+      crear("p", {}, "Activa solo lo que uses. Apagar un módulo lo oculta, pero no borra sus datos. Para configurarlos, entra desde Más o desde su tarjeta."),
       crearVolver("#/mas", "Más"),
     ],
     clase: "columnas",
@@ -14,7 +14,7 @@ export function mostrarModulos(contenedor, almacen) {
     error: "No he podido cargar tus módulos",
     pedir: () => almacen.cargarPreferencias(),
     pintar: (preferencias, { recargar }) => [
-      crear("section", { class: "tarjeta" }, crear("h2", {}, "Disponibles"), crearListaModulos(almacen, preferencias, { conConfigurar: true, alCambiar: (id) => recargar([`modulo-${id}`]) })),
+      crear("section", { class: "tarjeta" }, crear("h2", {}, "Disponibles"), crearListaModulos(almacen, preferencias, (id) => recargar([`modulo-${id}`]))),
       crearOrdenTarjetas(almacen, preferencias, recargar),
       crear("section", { class: "tarjeta" }, crear("h2", {}, "Próximamente"), crearListaProximos()),
     ],

@@ -1,9 +1,11 @@
 // Inicio: todo de un vistazo. Cada sección aparece solo si su módulo está activo.
-import { crear } from "../dom.js";
+import { crear, crearBoton } from "../dom.js";
+import { buscarModulo } from "../modulos/catalogo.js";
 import { saludar } from "../plan/saludo.js";
 import { crearCabecera, crearTituloSeccion, montarPantalla } from "./comunes.js";
 import { crearTusDias } from "./dias.js";
 import { crearTuEstanteria } from "./libros.js";
+import { intentar } from "./mensajes.js";
 import { crearTuMontana } from "./montana.js";
 import { crearQueNoSeTePase } from "./renovaciones.js";
 import { crearTarjetas } from "./tarjetas.js";
@@ -13,14 +15,11 @@ const formatoFecha = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "n
 
 export function mostrarInicio(contenedor, almacen) {
   const frase = crear("blockquote", { class: "frase", hidden: "" });
+  const vista = {}; // Lo que se abre en las tarjetas; ver crearTarjetas.
   return montarPantalla(contenedor, {
     titulo: saludar(new Date(), ""),
-    lineas: [frase],
-    cabecera: (h1, lineas) => {
-      const cabecera = crearCabecera(h1, lineas, "cabecera--inicio");
-      h1.before(crear("p", { class: "cabecera__dato" }, formatoFecha.format(new Date())));
-      return cabecera;
-    },
+    lineas: [crear("p", { class: "cabecera__dato" }, formatoFecha.format(new Date())), frase],
+    cabecera: (h1, lineas) => crearCabecera(h1, lineas, "cabecera--inicio"),
     clase: "inicio",
     cargando: "Cargando tu día…",
     error: "No he podido cargar tu día",
@@ -35,7 +34,8 @@ export function mostrarInicio(contenedor, almacen) {
         dia.modulos.has("libros") ? crearTuEstanteria(almacen, dia, pantalla.recargar) : null,
       ].filter(Boolean);
       return [
-        crearDeUnVistazo(almacen, dia, pantalla.recargar),
+        crearNovedades(almacen, dia, pantalla.recargar),
+        crearDeUnVistazo(almacen, dia, vista, pantalla.recargar),
         crearTuDia(almacen, dia, pantalla.recargar),
         parejas.length ? crear("div", { class: "parejas" }, ...parejas) : "",
       ];
@@ -49,13 +49,34 @@ function pintarFrase(nodo, frase) {
   if (frase?.obra) nodo.lastChild.append(", ", crear("em", {}, frase.obra));
 }
 
-function crearDeUnVistazo(almacen, dia, recargar) {
+const formatoLista = new Intl.ListFormat("es-ES");
+
+/** Aviso de los módulos que se han encendido al actualizar. Sale hasta que se cierra. */
+function crearNovedades(almacen, { novedades }, recargar) {
+  if (!novedades.length) return "";
+  const nombres = novedades.map((id) => `«${buscarModulo(id).nombre}»`);
+  return crear(
+    "section",
+    { class: "aviso", "aria-labelledby": "titulo-novedades" },
+    crear(
+      "div",
+      { class: "aviso__texto" },
+      crear("h2", { class: "aviso__titulo", id: "titulo-novedades" }, novedades.length === 1 ? "Hay un apartado nuevo" : "Hay apartados nuevos"),
+      crear("p", {}, `He activado ${formatoLista.format(nombres)}. Si no te sirven, apágalos en `, crear("a", { href: "#/modulos" }, "Mis módulos"), "."),
+    ),
+    crearBoton("Entendido", async () => {
+      if (await intentar(() => almacen.aceptarNovedades())) recargar();
+    }, "boton boton--secundario"),
+  );
+}
+
+function crearDeUnVistazo(almacen, dia, vista, recargar) {
   return crear(
     "section",
     { "aria-labelledby": "titulo-vistazo" },
     crearTituloSeccion("titulo-vistazo", "De un vistazo", { href: "#/modulos", texto: "Mis módulos" }),
     dia.tarjetas.length
-      ? crear("ul", { class: "vistazo" }, ...crearTarjetas(almacen, dia, recargar))
+      ? crear("ul", { class: "vistazo" }, ...crearTarjetas(almacen, dia, vista, recargar))
       : crear("p", { class: "tarjeta" }, "Aquí verás agua, libros, deporte y lo que tú elijas. Actívalo en Mis módulos."),
   );
 }

@@ -8,6 +8,7 @@ import { abrirEditor, borrarElemento } from "./editor.js";
 import { crearEnergia } from "./energia.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 import { abrirApunte } from "./paneles.js";
+import { crearPasosHechos, crearSiguientePaso } from "./proyectos.js";
 import { crearSkincare, crearSuplementos } from "./rutinas.js";
 
 /** Apartado de un módulo: lo de hoy y, debajo, su configuración. */
@@ -51,8 +52,8 @@ function crearApartado(almacen, modulo, { dia, agua, elementos }, pantalla) {
 // Lo de hoy de cada módulo, si tiene algo que enseñar.
 const HOY = {
   agua: (almacen, dia) => (dia.vasos ? [crearAgua(almacen, dia)] : []),
-  suplementos: (almacen, dia) => (dia.suplementos.length ? [crearSuplementos(almacen, dia)] : []),
-  skincare: (almacen, dia) => (dia.skincare.length ? [crearSkincare(almacen, dia)] : []),
+  suplementos: (almacen, dia, recargar) => (dia.suplementos.length ? [crearSuplementos(almacen, dia, recargar)] : []),
+  skincare: (almacen, dia, recargar) => (dia.skincare.length ? [crearSkincare(almacen, dia, recargar)] : []),
   dias: (almacen, dia) => [crearTusDias(almacen, dia)],
   energia: (almacen, dia, recargar) => [crearEnergia(almacen, dia, recargar)],
   deporte: (almacen, { apuntes: { deporte } }, recargar) =>
@@ -86,10 +87,13 @@ function crearApuntes(almacen, modulo, etiqueta, elementos, recargar, aFila) {
   ];
 }
 
-const TITULOS = { tareas: "Tareas", objetivos: "Objetivos", libros: "Todos los libros" };
+const TITULOS = { tareas: "Tareas", objetivos: "Objetivos", libros: "Todos los libros", compra: "Tus productos" };
 
-/** Lista de un módulo, para añadir, editar, ordenar y borrar. */
-export function crearLista(almacen, coleccion, elementos, { recargar }) {
+// Lo que se añade bajo el texto de cada elemento.
+const EXTRAS = { proyectos: (proyecto) => crearPasosHechos(proyecto, formatearFecha) };
+
+/** Lista de un módulo, para añadir, editar, ordenar y borrar. `crearExtra` recibe cada elemento. */
+export function crearLista(almacen, coleccion, elementos, { recargar }, crearExtra = EXTRAS[coleccion] ?? (() => "")) {
   const { singular, femenino, nota, grupos, titulo, detalle } = COLECCIONES[coleccion];
 
   const editar = async (elemento) => {
@@ -155,6 +159,7 @@ export function crearLista(almacen, coleccion, elementos, { recargar }) {
         crear("p", {}, titulo(elemento)),
         crear("p", { class: "texto-suave" }, detalle(elemento, formatearFecha)),
         coleccion === "proyectos" ? crearPlan(elemento) : "",
+        crearExtra(elemento),
       ),
       crear(
         "div",

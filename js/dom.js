@@ -49,9 +49,16 @@ const TRAZOS = {
   anterior: "M15 5l-7 7 7 7",
   siguiente: "M9 5l7 7-7 7",
   sumar: "M12 5v14M5 12h14",
+  restar: "M5 12h14",
+  ajustes: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
   descargar: "M12 4v11M7 11l5 5 5-5M5 20h14",
   bajar: "M12 5v14M6 13l6 6 6-6",
 };
+
+/** Enlace con solo un icono. */
+export function crearEnlaceIcono(icono, etiqueta, href) {
+  return crear("a", { class: "boton-icono", href, "aria-label": etiqueta, title: etiqueta }, crearIcono(TRAZOS[icono], "boton-icono__dibujo"));
+}
 
 /** Botón con solo un icono. `etiqueta` es lo que leen los lectores de pantalla. */
 export function crearBotonIcono(icono, etiqueta, alPulsar) {

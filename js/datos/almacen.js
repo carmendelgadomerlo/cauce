@@ -446,6 +446,8 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
       const foto = cambiar((datos) => {
         const borrado = lista(datos, coleccion).find((elemento) => elemento.id === id);
         datos[coleccion] = lista(datos, coleccion).filter((elemento) => elemento.id !== id);
+        // Un guardado cuya cita se borra puede volver a pasarse al calendario.
+        if (coleccion === "citas") for (const uno of datos.guardados) if (uno.citaId === id) delete uno.citaId;
         // Las tareas, el proyecto y las piezas del tablero de un objetivo borrado se quedan, sin objetivo.
         if (coleccion === "objetivos") {
           for (const proyecto of datos.proyectos) {

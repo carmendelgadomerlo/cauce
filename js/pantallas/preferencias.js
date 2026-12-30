@@ -1,6 +1,7 @@
 // Controles que comparten Primeros pasos, Mis módulos y Ajustes.
 import { crear, crearBoton, crearBotonIcono } from "../dom.js";
-import { buscarModulo, MODULOS, rutaDe } from "../modulos/catalogo.js";
+import { buscarModulo, MODULOS } from "../modulos/catalogo.js";
+import { MODOS_TAREA } from "../modulos/colecciones.js";
 import { formatearDuracion } from "../plan/duracion.js";
 import { abrirEditor, borrarElemento } from "./editor.js";
 import { intentar } from "./mensajes.js";
@@ -8,56 +9,24 @@ import { intentar } from "./mensajes.js";
 const MINUTOS_POR_OPCION = 30;
 const HORAS_MAXIMAS = 12;
 
-/** Módulos ya construidos, con interruptor. Con `conConfigurar`, los activos enlazan a su pantalla. */
-export function crearListaModulos(almacen, preferencias, { conConfigurar = false, alCambiar = () => {} } = {}) {
-  const disponibles = MODULOS.filter((modulo) => modulo.disponible);
-  return crear(
-    "ul",
-    { class: "lista" },
-    ...disponibles.map((modulo) => crearModulo(almacen, preferencias, modulo, conConfigurar, alCambiar)),
-  );
+/** Módulos ya construidos, con interruptor. */
+export function crearListaModulos(almacen, preferencias, alCambiar = () => {}) {
+  return crear("ul", { class: "lista" }, ...MODULOS.filter(({ disponible }) => disponible).map((modulo) => crearModulo(almacen, preferencias, modulo, alCambiar)));
 }
 
-function crearModulo(almacen, preferencias, modulo, conConfigurar, alCambiar) {
-  const { id, nombre, descripcion, fijo, coleccion, configurable, ruta } = modulo;
+function crearModulo(almacen, preferencias, { id, nombre, descripcion, fijo }, alCambiar) {
   const control = crear("input", { class: "interruptor__control", type: "checkbox", role: "switch", "data-foco": `modulo-${id}` });
   control.checked = preferencias.modulos.has(id);
   control.disabled = Boolean(fijo);
-
-  const extra = crear("div", { class: "modulo__extra", "aria-live": "polite" });
-  const actualizarExtra = () => {
-    extra.replaceChildren();
-    if (!conConfigurar || !(coleccion || configurable || ruta) || !control.checked) return;
-    const vacio = preferencias.estaVacio(id) && !fijo;
-    if (vacio) extra.append(crear("p", { class: "texto-suave" }, "Está activo, pero vacío. ¿Lo configuramos?"));
-    if (ruta) {
-      extra.append(crear("a", { class: "boton boton--secundario", href: ruta, "aria-label": `Abrir ${nombre}` }, "Abrir"));
-      return;
-    }
-    extra.append(
-      crear(
-        "a",
-        { class: vacio ? "boton" : "boton boton--secundario", href: rutaDe(modulo), "aria-label": `Configurar ${nombre}` },
-        "Configurar",
-      ),
-    );
-  };
-
   control.addEventListener("change", async () => {
     const activo = control.checked;
-    const guardado = await intentar(
-      () => almacen.activarModulo(id, activo),
-      () => {
-        control.checked = !activo;
-      },
-    );
-    actualizarExtra();
-    if (!guardado) return;
+    const volver = () => {
+      control.checked = !activo;
+    };
+    if (!(await intentar(() => almacen.activarModulo(id, activo), volver))) return;
     window.dispatchEvent(new Event("cauce:modulos"));
     alCambiar(id);
   });
-
-  actualizarExtra();
   return crear(
     "li",
     {},
@@ -68,7 +37,6 @@ function crearModulo(almacen, preferencias, modulo, conConfigurar, alCambiar) {
       crear("span", { class: "interruptor__estado", "aria-hidden": "true" }),
       control,
     ),
-    extra,
   );
 }
 
@@ -107,6 +75,43 @@ export function crearHorasMaximas(almacen, preferencias) {
     crear("h2", {}, crear("label", { for: "horas-maximas" }, "Horas máximas al día")),
     crear("p", { id: "ayuda-horas" }, "Cauce no reparte más horas que estas en un mismo día, contando lo que ya tengas."),
     selector,
+  );
+}
+
+const EXPLICACION_MODOS = {
+  partir: "La tarea se puede partir, y lo que falta pasa a otro día.",
+  completa: "No se parte: pasa entera al primer día con hueco.",
+};
+
+/** Tarjeta para elegir qué hacer con lo que no da tiempo. En cada tarea se puede cambiar. */
+export function crearCuandoNoDaTiempo(almacen, { cuandoNoDaTiempo }) {
+  const controles = MODOS_TAREA.map(({ id, nombre }) => {
+    const control = crear("input", { class: "tarea__casilla", type: "radio", name: "cuando-no", value: id });
+    control.checked = id === cuandoNoDaTiempo;
+    return { id, nombre, control };
+  });
+  let guardado = cuandoNoDaTiempo;
+  const pintar = () => {
+    for (const { id, control } of controles) control.checked = id === guardado;
+  };
+  for (const { id, control } of controles) {
+    control.addEventListener("change", async () => {
+      if (await intentar(() => almacen.elegirCuandoNoDaTiempo(id))) guardado = id;
+      pintar();
+    });
+  }
+  return crear(
+    "section",
+    { class: "tarjeta" },
+    crear("h2", { id: "titulo-cuando-no" }, "Cuando no me da tiempo"),
+    crear(
+      "div",
+      { role: "radiogroup", "aria-labelledby": "titulo-cuando-no" },
+      ...controles.map(({ id, nombre, control }) =>
+        crear("label", { class: "tarea" }, control, crear("span", { class: "tarea__texto" }, `${nombre} `, crear("span", { class: "tarea__detalle" }, EXPLICACION_MODOS[id]))),
+      ),
+    ),
+    crear("p", { class: "texto-suave" }, "Se puede cambiar en una tarea concreta."),
   );
 }
 

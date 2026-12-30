@@ -1,6 +1,6 @@
 // Ventanas para añadir, editar y borrar elementos de cualquier lista.
-import { crear, crearBoton } from "../dom.js";
-import { COLECCIONES, DIAS } from "../modulos/colecciones.js";
+import { crear, crearBoton, crearBotonIcono } from "../dom.js";
+import { COLECCIONES, DIAS, MOMENTOS } from "../modulos/colecciones.js";
 import { aClave } from "../plan/fechas.js";
 import { mostrarError, mostrarMensaje } from "./mensajes.js";
 
@@ -149,6 +149,8 @@ export function crearControl(campo, valor, objetivos) {
       return crearVarios(campo, campo.opciones, valor ?? campo.inicial);
     case "opcion":
       return crearSelector(campo, campo.opciones, valor ?? campo.inicial ?? campo.opciones[0].id);
+    case "tomas":
+      return crearTomas(campo, valor);
     case "objetivo":
       return crearSelector(
         campo,
@@ -176,6 +178,13 @@ function crearEntrada(campo, valor) {
       entrada.addEventListener("input", revisar);
       revisar();
     }
+  } else if (campo.tipo === "enlace") {
+    // De texto y no de tipo url, para poder pegarlo sin https://.
+    entrada.type = "text";
+    entrada.inputMode = "url";
+    entrada.maxLength = campo.maximo;
+    entrada.autocomplete = "off";
+    entrada.value = valor ?? "";
   } else if (campo.tipo === "fecha") {
     entrada.type = "date";
     entrada.value = valor ?? (campo.sinInicial ? "" : aClave(new Date()));
@@ -272,6 +281,66 @@ function crearCasilla(campo, valor = false) {
   };
 }
 
+const TOMAS_MAXIMAS = 8;
+
+/** Tomas al día: cada una con su momento o, si se quiere, su hora. */
+function crearTomas(campo, valor) {
+  const filas = [];
+  const lista = crear("ul", { class: "lista tomas" });
+  const crearFila = ({ id, momento = MOMENTOS[0].id, hora = null }) => {
+    const selector = crear("select", { class: "campo" }, ...MOMENTOS.map((uno) => crear("option", { value: uno.id }, uno.nombre)));
+    selector.value = momento;
+    const reloj = crear("input", { class: "campo", type: "time" });
+    reloj.value = hora ?? "";
+    // La hora manda sobre el momento.
+    const actualizar = () => {
+      selector.disabled = Boolean(reloj.value);
+    };
+    reloj.addEventListener("input", actualizar);
+    actualizar();
+    const quitar = crearBotonIcono("borrar", "Quitar toma", () => {
+      filas.splice(filas.indexOf(fila), 1);
+      numerar();
+      (filas.at(-1).quitar.disabled ? anadir : filas.at(-1).quitar).focus();
+    });
+    const fila = { id, selector, reloj, quitar, nodo: crear("li", { class: "tomas__toma" }, selector, reloj, quitar) };
+    return fila;
+  };
+  /** Pone los nombres que leen los lectores y deja siempre al menos una toma. */
+  const numerar = () => {
+    lista.replaceChildren(...filas.map(({ nodo }) => nodo));
+    filas.forEach(({ selector, reloj, quitar }, indice) => {
+      selector.setAttribute("aria-label", `Momento de la toma ${indice + 1}`);
+      reloj.setAttribute("aria-label", `Hora de la toma ${indice + 1} (opcional)`);
+      quitar.setAttribute("aria-label", `Quitar la toma ${indice + 1}`);
+      quitar.disabled = filas.length === 1;
+    });
+    anadir.disabled = filas.length >= TOMAS_MAXIMAS;
+  };
+  /** Un número que no se haya usado: los ticks de hoy se reconocen por él. */
+  const idNuevo = () => String(Math.max(0, ...filas.map(({ id }) => Number(id) || 0), ...(valor ?? []).map(({ id }) => Number(id) || 0)) + 1);
+  const anadir = crearBoton("Añadir otra toma", () => {
+    // Empieza en un momento libre, para que no salgan dos tomas iguales.
+    const libre = MOMENTOS.find(({ id }) => !filas.some(({ selector, reloj }) => !reloj.value && selector.value === id));
+    filas.push(crearFila({ id: idNuevo(), momento: libre?.id }));
+    numerar();
+    filas.at(-1).selector.focus();
+  }, "boton boton--secundario");
+  for (const toma of valor ?? [{ id: "1" }]) filas.push(crearFila(toma));
+  numerar();
+  return {
+    nodo: crear(
+      "fieldset",
+      { class: "grupo" },
+      crear("legend", { class: "etiqueta" }, crearEtiqueta(campo)),
+      crear("p", { class: "texto-suave grupo__ayuda" }, "Elige el momento de cada toma. La hora es opcional."),
+      lista,
+      anadir,
+    ),
+    leer: () => filas.map(({ id, selector, reloj }) => ({ id, momento: selector.value, hora: reloj.value || null })),
+  };
+}
+
 /** Varias casillas, como los días de la semana. */
 function crearVarios(campo, opciones, valor = []) {
   const casillas = opciones.map((opcion) => {
@@ -279,7 +348,7 @@ function crearVarios(campo, opciones, valor = []) {
     casilla.checked = valor.includes(opcion.id);
     return casilla;
   });
-  const leer = () => casillas.filter((casilla) => casilla.checked).map((casilla) => Number(casilla.value));
+  const leer = () => casillas.filter((casilla) => casilla.checked).map((casilla) => opciones[casillas.indexOf(casilla)].id);
   if (campo.obligatorio) {
     const revisar = () => casillas[0].setCustomValidity(leer().length ? "" : "Elige al menos un día.");
     for (const casilla of casillas) casilla.addEventListener("change", revisar);
@@ -293,7 +362,7 @@ function crearVarios(campo, opciones, valor = []) {
       crear(
         "div",
         { class: "grupo__dias" },
-        ...casillas.map((casilla, indice) => crear("label", { class: "dia" }, casilla, opciones[indice].corto)),
+        ...casillas.map((casilla, indice) => crear("label", { class: "dia" }, casilla, opciones[indice].corto ?? opciones[indice].nombre)),
       ),
     ),
     leer,

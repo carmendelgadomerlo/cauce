@@ -6,8 +6,9 @@ import { crearAgenda } from "../plan/calendario.js";
 import { formatearDuracion, sumarMinutos } from "../plan/duracion.js";
 import { deClave, sumarDias } from "../plan/fechas.js";
 import { crearTituloSeccion } from "./comunes.js";
-import { abrirEditor } from "./editor.js";
+import { abrirEditor, abrirVentana, crearControl } from "./editor.js";
 import { crearOferta, esEnergiaBaja } from "./energia.js";
+import { preguntarSiTerminado } from "./lectura.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 
 const formatoFecha = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" });
@@ -82,7 +83,7 @@ function crearConHora(almacen, { citas, fecha }, recargar) {
 function crearCuandoPuedas(almacen, dia, recargar) {
   const { fecha, tareas, actividades, pendientes, sinSitio } = dia;
   const { previstos, hechos } = sumarMinutos([...tareas, ...actividades]);
-  const quedan = previstos - hechos;
+  const estado = textoQuedan(previstos - hechos, tareas.filter(({ minutos, hecha }) => !minutos && !hecha).length, tareas.length + actividades.length > 0);
   const editar = async (tarea, foco) => {
     if (await abrirEditor(almacen, "tareas", tarea)) recargar([foco, "anadir-tarea"]);
   };
@@ -94,21 +95,23 @@ function crearCuandoPuedas(almacen, dia, recargar) {
   };
   const marcables = [
     ...tareas.map((tarea) =>
-      crearMarcable(tarea, tarea.id, tarea.objetivo ?? "", (hecha) => almacen.marcarTarea(tarea.id, hecha), recargar, crearBotonEditar(tarea)),
+      crearMarcable(tarea, tarea.id, tarea.objetivo ?? "", (hecha) => almacen.marcarTarea(tarea.id, hecha), recargar, crearBotonEditar(tarea), tarea.aMedias ? crearAMedias(almacen, tarea, fecha, recargar) : ""),
     ),
     ...actividades.map((actividad) =>
       crearMarcable(
         actividad,
         actividad.clave,
         actividad.modulo === "vision" ? "Horas de este objetivo" : buscarModulo(actividad.modulo).nombre,
-        (hecha) => almacen.marcarActividad(fecha, actividad.clave, hecha),
+        async (hecha) => {
+          const acabado = await almacen.marcarActividad(fecha, actividad.clave, hecha);
+          if (acabado) preguntarSiTerminado(almacen, acabado, recargar);
+        },
         recargar,
       ),
     ),
   ];
   const anadir = crearBoton("Añadir tarea", () => editar({ fecha }, "anadir-tarea"), "boton boton--secundario");
   anadir.dataset.foco = "anadir-tarea";
-  const estado = quedan > 0 ? ` · quedan ${formatearDuracion(quedan)}` : previstos ? " · todo hecho" : "";
 
   return crear(
     "section",
@@ -122,8 +125,57 @@ function crearCuandoPuedas(almacen, dia, recargar) {
   );
 }
 
+/** « · quedan 2 h 30 min y 3 tareas sin tiempo». Lo que no tiene duración se cuenta aparte. */
+function textoQuedan(minutos, sinTiempo, hayAlgo) {
+  const partes = [minutos > 0 ? formatearDuracion(minutos) : "", sinTiempo ? `${sinTiempo} ${sinTiempo === 1 ? "tarea" : "tareas"} sin tiempo` : ""].filter(Boolean);
+  if (!partes.length) return hayAlgo ? " · todo hecho" : "";
+  return ` · ${minutos <= 0 && sinTiempo === 1 ? "queda" : "quedan"} ${partes.join(" y ")}`;
+}
+
+/** Guarda lo que se ha hecho de una tarea y pasa el resto a otro día. */
+function crearAMedias(almacen, { id, titulo, minutos }, hoy, recargar) {
+  const pedir = () =>
+    abrirVentana("Dejar a medias", (cerrar) => {
+      const campo = crearControl({ id: "hechos", etiqueta: "¿Cuánto has hecho?", tipo: "duracion", obligatorio: true, maximo: 23 }, 0);
+      const error = crear("p", { class: "formulario__error", role: "alert" });
+      const formulario = crear(
+        "form",
+        { class: "pila" },
+        crear("p", {}, `«${titulo}» dura ${formatearDuracion(minutos)}. Guardo lo hecho y busco otro día para lo que falta.`),
+        campo.nodo,
+        error,
+        crear("div", { class: "botones" }, crear("button", { class: "boton", type: "submit" }, "Guardar"), crearBoton("Cancelar", () => cerrar(), "boton boton--secundario")),
+      );
+      formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        if (campo.leer() >= minutos) {
+          error.textContent = "Si la has hecho entera, márcala con el tick.";
+          return;
+        }
+        try {
+          cerrar(await almacen.dejarAMedias(id, campo.leer()));
+        } catch {
+          error.textContent = "No he podido guardar. Vuelve a intentarlo.";
+        }
+      });
+      return formulario;
+    });
+  const boton = crearBoton("Dejar a medias", async () => {
+    const cambio = await pedir();
+    if (!cambio) return;
+    recargar([`marcar-${id}`]);
+    mostrarMensaje(`Guardado. Lo que falta: ${textoPartes(cambio.partes, hoy)}.`, async () => {
+      await cambio.deshacer();
+      recargar([`a-medias-${id}`]);
+    });
+  }, "boton-texto tarea-fila__medias");
+  boton.setAttribute("aria-label", `Dejar a medias «${titulo}»`);
+  boton.dataset.foco = `a-medias-${id}`;
+  return boton;
+}
+
 /** Fila con tick. `elemento` puede ser una tarea o una actividad de un módulo. */
-function crearMarcable(elemento, clave, detalle, guardar, recargar, ...acciones) {
+export function crearMarcable(elemento, clave, detalle, guardar, recargar, ...acciones) {
   const casilla = crear("input", { class: "tarea__casilla", type: "checkbox", "data-foco": `marcar-${clave}` });
   casilla.checked = elemento.hecha;
   casilla.addEventListener("change", async () => {
@@ -167,6 +219,34 @@ function crearPendientes(almacen, { pendientes, sinSitio }, recargar, crearBoton
     mostrarMensaje(`«${tarea.titulo}» pasa a hoy.`);
     recargar([`marcar-${tarea.id}`]);
   };
+  /** Una tarea que no se parte y dura más que el máximo del día: no la muevo, doy opciones. */
+  const crearLarga = (tarea) => {
+    const elegir = async (accion, mensaje) => {
+      if (!(await intentar(accion))) return;
+      recargar([`marcar-${tarea.id}`]);
+      mostrarMensaje(mensaje);
+    };
+    const crearOpcion = (texto, alPulsar) => {
+      const boton = crearBoton(texto, alPulsar, "boton boton--secundario");
+      boton.setAttribute("aria-label", `${texto}: «${tarea.titulo}»`);
+      return boton;
+    };
+    return crear(
+      "div",
+      {},
+      crear("p", {}, "Es más larga que tus horas máximas al día, así que no cabe entera en ninguno."),
+      crear(
+        "div",
+        { class: "botones" },
+        crearOpcion("Partirla", () => elegir(() => almacen.partirTarea(tarea.id), "La he repartido en los días con hueco.")),
+        crearOpcion("Cambiar su duración", () => editar(tarea)),
+        crearOpcion("Ampliar hoy", () => elegir(() => almacen.ampliarHoy(tarea.id), "Pasa a hoy, con más horas solo para este día.")),
+      ),
+    );
+  };
+  const editar = async (tarea) => {
+    if (await abrirEditor(almacen, "tareas", tarea)) recargar([`editar-${tarea.id}`, "anadir-tarea"]);
+  };
   const filas = pendientes.map((tarea) =>
     crear(
       "li",
@@ -175,9 +255,10 @@ function crearPendientes(almacen, { pendientes, sinSitio }, recargar, crearBoton
         "div",
         { class: "elemento__texto" },
         crear("p", {}, tarea.titulo),
-        crear("p", { class: "texto-suave" }, `${formatoFecha.format(deClave(tarea.fecha))} · ${formatearDuracion(tarea.minutos)}`),
+        crear("p", { class: "texto-suave" }, `${formatoFecha.format(deClave(tarea.fecha))} · ${tarea.minutos ? formatearDuracion(tarea.minutos) : "Sin tiempo"}`),
+        tarea.larga ? crearLarga(tarea) : "",
       ),
-      crear("div", { class: "elemento__acciones" }, crearBoton("Pasar a hoy", () => pasarAHoy(tarea), "boton boton--secundario"), crearBotonEditar(tarea)),
+      crear("div", { class: "elemento__acciones" }, tarea.larga ? "" : crearBoton("Pasar a hoy", () => pasarAHoy(tarea), "boton boton--secundario"), crearBotonEditar(tarea)),
     ),
   );
   const nota = sinSitio
@@ -221,10 +302,11 @@ function crearAvisoAligerado(almacen, { aligerado, fecha }, recargar) {
   });
 }
 
-function describirMovida({ titulo, partes }, hoy) {
-  const sitios = partes.map((parte) => `${formatearDuracion(parte.minutos)} ${textoDestino(parte.fecha, hoy)}`);
-  return `«${titulo}»: ${formatoLista.format(sitios)}.`;
-}
+const describirMovida = ({ titulo, partes }, hoy) => `«${titulo}»: ${textoPartes(partes, hoy)}.`;
+
+/** «1 h a mañana y 30 min al viernes». Una tarea sin duración solo dice el día. */
+const textoPartes = (partes, hoy) =>
+  formatoLista.format(partes.map(({ minutos, fecha }) => (minutos ? `${formatearDuracion(minutos)} ${textoDestino(fecha, hoy)}` : textoDestino(fecha, hoy))));
 
 /** Aviso de algo que ha cambiado en el plan, con la opción de deshacerlo. */
 function crearAviso({ titulo, frases, deshacer, deshecho, aceptar, recargar }) {

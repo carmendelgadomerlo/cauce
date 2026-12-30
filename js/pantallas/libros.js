@@ -1,24 +1,15 @@
 // Libros: la estantería, con los libros de lomo, y la lista completa.
 import { crear, crearBoton } from "../dom.js";
 import { ESTADOS_LIBRO } from "../modulos/colecciones.js";
-import { formatearDuracion } from "../plan/duracion.js";
 import { crearApagado, crearTituloSeccion, crearVolver, montarPantalla } from "./comunes.js";
 import { abrirEditor, abrirVentana } from "./editor.js";
+import { crearCampoFoto, guardarConFoto, TAMANO_PORTADA } from "./fotos.js";
+import { colorDe, crearLectura, crearPortada, numeroDe } from "./lectura.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 import { crearLista } from "./modulo.js";
-import { abrirApunte } from "./paneles.js";
-
-// Tonos apagados sobre los que el título, casi blanco, se lee bien.
-const COLORES = ["#6b557d", "#4f6350", "#8a4b3c", "#3b3147", "#4a6a86", "#7a5d28"];
-
-/** Número que sale siempre igual para el mismo libro. */
-function numeroDe(id) {
-  let numero = 7;
-  for (const letra of id) numero = (numero * 31 + letra.codePointAt(0)) >>> 0;
-  return numero;
-}
 
 export function mostrarLibros(contenedor, almacen) {
+  const vista = {}; // Qué libro se ve en «Hoy», si hay varios empezados.
   return montarPantalla(contenedor, {
     titulo: "Libros",
     lineas: [crearVolver("#/inicio", "Inicio")],
@@ -28,8 +19,8 @@ export function mostrarLibros(contenedor, almacen) {
     pedir: async () => ({ activo: (await almacen.cargarMenu()).has("libros"), libros: await almacen.listar("libros"), dia: await almacen.cargarDia() }),
     pintar: ({ activo, libros, dia }, pantalla) => [
       activo ? "" : crearApagado(),
+      dia.apuntes.libros.length ? crear("section", { class: "tarjeta" }, crear("h2", {}, "Leyendo"), crearLectura(almacen, dia.apuntes.libros, vista, pantalla.recargar)) : "",
       ...(libros.length ? crearBaldas(almacen, libros, pantalla.recargar) : []),
-      ...crearHoy(almacen, dia.apuntes.libros, pantalla.recargar),
       ...crearLista(almacen, "libros", libros, pantalla),
     ],
   });
@@ -57,38 +48,6 @@ function crearBaldas(almacen, libros, recargar) {
 /** Los que se están leyendo, primero. Los leídos van en otra balda. */
 const ordenarBalda = (libros) => [...libros.filter(({ estado }) => estado === "leyendo"), ...libros.filter(({ estado }) => estado === "pendiente")];
 
-function crearHoy(almacen, leyendo, recargar) {
-  if (!leyendo.length) return [];
-  const boton = crearBoton("Apuntar páginas", async () => {
-    const cambio = await abrirApunte(almacen, "libros", leyendo);
-    if (cambio) avisar(cambio, recargar, ["apuntar"]);
-  });
-  boton.dataset.foco = "apuntar";
-  return [
-    crear(
-      "section",
-      { class: "tarjeta" },
-      crear("h2", {}, "Hoy"),
-      crear(
-        "ul",
-        { class: "lista" },
-        ...leyendo.map(({ titulo, leidas, paginas, paginaActual, paginasTotales }) =>
-          crear(
-            "li",
-            { class: "fila" },
-            crear("p", { class: "fila__nombre" }, titulo),
-            crear("p", { class: "texto-suave" }, paginas ? `${leidas} de ${paginas} páginas hoy` : `${leidas} páginas hoy`),
-            paginaActual ? crear("p", { class: "texto-suave" }, textoPagina({ paginaActual, paginasTotales })) : "",
-          ),
-        ),
-      ),
-      boton,
-    ),
-  ];
-}
-
-const textoPagina = ({ paginaActual, paginasTotales }) => `Página ${paginaActual}${paginasTotales ? ` de ${paginasTotales}` : ""}`;
-
 function avisar({ mensaje, deshacer }, recargar, foco) {
   recargar(foco);
   mostrarMensaje(mensaje, async () => {
@@ -108,7 +67,7 @@ function crearBalda(almacen, libros, nombre, recargar) {
       const lomo = crearBoton(crear("span", { class: "lomo__titulo" }, libro.titulo), () => abrirLibro(almacen, libro, recargar), "lomo");
       lomo.setAttribute("aria-label", [libro.titulo, libro.autor, leyendo ? "lo estás leyendo" : ""].filter(Boolean).join(", "));
       lomo.dataset.foco = `libro-${libro.id}`;
-      lomo.style.setProperty("--color-lomo", COLORES[numero % COLORES.length]);
+      lomo.style.setProperty("--color-lomo", colorDe(libro.id));
       lomo.style.setProperty("--alto-lomo", `${10.25 + ((numero >>> 4) % 5) * 0.5}rem`);
       lomo.style.setProperty("--ancho-lomo", `${2.75 + ((numero >>> 8) % 4) * 0.25}rem`);
       if (leyendo) lomo.append(crear("span", { class: "lomo__marcapaginas", "aria-hidden": "true" }));
@@ -119,7 +78,7 @@ function crearBalda(almacen, libros, nombre, recargar) {
 
 /** Ficha del libro: sus datos, cambiar su estado y editar. */
 async function abrirLibro(almacen, libro, recargar) {
-  const { id, titulo, autor, estado, paginaActual, paginasTotales, paginas, minutos } = libro;
+  const { id, titulo, autor, estado, paginaActual, paginasTotales, paginas } = libro;
   const foco = [`libro-${id}`];
   const cambiar = async (nuevo, mensaje, cerrar) => {
     if (!(await intentar(() => almacen.guardar("libros", { ...libro, ...nuevo })))) return;
@@ -132,13 +91,13 @@ async function abrirLibro(almacen, libro, recargar) {
     ["Páginas totales", paginasTotales],
     ["Página actual", paginaActual],
     ["Páginas al día", paginas],
-    ["Lectura al día", minutos && formatearDuracion(minutos)],
   ].filter(([, valor]) => valor);
 
   const accion = await abrirVentana(titulo, (cerrar) =>
     crear(
       "div",
       { class: "pila" },
+      crearPortada(almacen, libro),
       crear("dl", { class: "datos" }, ...datos.map(([nombre, valor]) => crear("div", {}, crear("dt", {}, nombre), crear("dd", {}, String(valor))))),
       crear(
         "div",
@@ -151,11 +110,41 @@ async function abrirLibro(almacen, libro, recargar) {
               cambiar({ estado: "leyendo", ...(estado === "leido" ? { paginaActual: 0 } : {}) }, `Ya estás leyendo «${titulo}».`, cerrar),
             ),
         crearBoton("Editar", () => cerrar("editar"), "boton boton--secundario"),
+        crearBoton(libro.foto ? "Cambiar la portada" : "Poner una portada", () => cerrar("portada"), "boton boton--secundario"),
         crearBoton("Cerrar", () => cerrar(), "boton boton--secundario"),
       ),
     ),
   );
+  if (accion === "portada" && (await abrirPortada(almacen, libro))) recargar(foco);
   if (accion === "editar" && (await abrirEditor(almacen, "libros", libro))) recargar(foco);
+}
+
+/** Poner una foto de portada o volver a la dibujada. Devuelve si ha cambiado. */
+function abrirPortada(almacen, { id, foto }) {
+  return abrirVentana("Portada del libro", (cerrar) => {
+    const campo = crearCampoFoto("Foto de la portada", TAMANO_PORTADA);
+    const guardar = async (nueva) => {
+      if (await guardarConFoto(() => almacen.ponerPortada(id, nueva))) cerrar(true);
+    };
+    const formulario = crear(
+      "form",
+      { class: "pila" },
+      campo.nodo,
+      crear(
+        "div",
+        { class: "botones" },
+        crear("button", { class: "boton", type: "submit" }, "Guardar"),
+        crearBoton("Cancelar", () => cerrar(), "boton boton--secundario"),
+        foto ? crearBoton("Volver a la dibujada", () => guardar(null), "boton boton--secundario") : "",
+      ),
+    );
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const nueva = await campo.leer();
+      if (nueva) await guardar(nueva);
+    });
+    return formulario;
+  });
 }
 
 /** Sección de Inicio: el que se está leyendo y los pendientes. */
