@@ -2,23 +2,54 @@
 import { crear } from "../dom.js";
 import { MODULOS } from "../modulos/catalogo.js";
 import { formatearDuracion } from "../plan/duracion.js";
+import { intentar } from "./mensajes.js";
 
 const MINUTOS_POR_OPCION = 30;
 const HORAS_MAXIMAS = 12;
 
-/** Lista de módulos con interruptor. Cambia `preferencias.modulos` al pulsar. */
-export function crearListaModulos(preferencias) {
-  return crear("ul", { class: "lista" }, ...MODULOS.map((modulo) => crearModulo(modulo, preferencias.modulos)));
+/** Módulos ya construidos, con interruptor. Con `conConfigurar`, los activos enlazan a su pantalla. */
+export function crearListaModulos(almacen, preferencias, { conConfigurar = false } = {}) {
+  const disponibles = MODULOS.filter((modulo) => modulo.disponible);
+  return crear(
+    "ul",
+    { class: "lista" },
+    ...disponibles.map((modulo) => crearModulo(almacen, preferencias, modulo, conConfigurar)),
+  );
 }
 
-function crearModulo({ id, nombre, descripcion, fijo }, activos) {
+function crearModulo(almacen, preferencias, { id, nombre, descripcion, fijo, coleccion }, conConfigurar) {
   const control = crear("input", { class: "interruptor__control", type: "checkbox", role: "switch" });
-  control.checked = Boolean(fijo) || activos.has(id);
+  control.checked = preferencias.modulos.has(id);
   control.disabled = Boolean(fijo);
-  control.addEventListener("change", () => {
-    if (control.checked) activos.add(id);
-    else activos.delete(id);
+
+  const extra = crear("div", { class: "modulo__extra", "aria-live": "polite" });
+  const actualizarExtra = () => {
+    extra.replaceChildren();
+    if (!conConfigurar || !coleccion || !control.checked) return;
+    const vacio = preferencias.estaVacio(id) && !fijo;
+    if (vacio) extra.append(crear("p", { class: "texto-suave" }, "Está activo, pero vacío. ¿Lo configuramos?"));
+    extra.append(
+      crear(
+        "a",
+        { class: vacio ? "boton" : "boton boton--secundario", href: `#/configurar/${id}`, "aria-label": `Configurar ${nombre}` },
+        "Configurar",
+      ),
+    );
+  };
+
+  control.addEventListener("change", async () => {
+    const activo = control.checked;
+    const guardado = await intentar(
+      () => almacen.activarModulo(id, activo),
+      () => {
+        control.checked = !activo;
+      },
+    );
+    if (guardado) window.dispatchEvent(new Event("cauce:modulos"));
+    actualizarExtra();
   });
+
+  actualizarExtra();
   return crear(
     "li",
     {},
@@ -29,24 +60,44 @@ function crearModulo({ id, nombre, descripcion, fijo }, activos) {
       crear("span", { class: "interruptor__estado", "aria-hidden": "true" }),
       control,
     ),
+    extra,
+  );
+}
+
+/** Los módulos que llegarán más adelante. */
+export function crearListaProximos() {
+  return crear(
+    "ul",
+    { class: "lista" },
+    ...MODULOS.filter((modulo) => !modulo.disponible).map(({ nombre, descripcion }) =>
+      crear("li", { class: "proxima" }, crear("p", {}, nombre), crear("p", { class: "texto-suave" }, descripcion)),
+    ),
   );
 }
 
 /** Tarjeta para elegir el máximo de horas al día. */
-export function crearHorasMaximas(preferencias) {
+export function crearHorasMaximas(almacen, preferencias) {
   const selector = crear("select", { class: "campo", id: "horas-maximas", "aria-describedby": "ayuda-horas" });
   for (let minutos = MINUTOS_POR_OPCION; minutos <= HORAS_MAXIMAS * 60; minutos += MINUTOS_POR_OPCION) {
     selector.append(crear("option", { value: minutos }, formatearDuracion(minutos)));
   }
-  selector.value = preferencias.maximoDiario;
-  selector.addEventListener("change", () => {
-    preferencias.maximoDiario = Number(selector.value);
+  let guardado = preferencias.maximoDiario;
+  selector.value = guardado;
+  selector.addEventListener("change", async () => {
+    const nuevo = Number(selector.value);
+    const bien = await intentar(
+      () => almacen.guardarMaximoDiario(nuevo),
+      () => {
+        selector.value = guardado;
+      },
+    );
+    if (bien) guardado = nuevo;
   });
   return crear(
     "section",
     { class: "tarjeta" },
     crear("h2", {}, crear("label", { for: "horas-maximas" }, "Horas máximas al día")),
-    crear("p", { id: "ayuda-horas" }, "Tu plan nunca pondrá más horas que estas en un mismo día."),
+    crear("p", { id: "ayuda-horas" }, "Cuando Cauce reparta tus horas, no pondrá más que estas en un mismo día."),
     selector,
   );
 }

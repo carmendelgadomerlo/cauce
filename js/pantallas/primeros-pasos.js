@@ -11,11 +11,11 @@ export function mostrarPrimerosPasos(contenedor, almacen) {
     error: "No he podido cargar las opciones",
     pedir: () => almacen.cargarPreferencias(),
     pintar: (preferencias) => [
-      crear("section", { class: "tarjeta" }, crear("h2", {}, "¿Qué quieres organizar?"), crearListaModulos(preferencias)),
+      crear("section", { class: "tarjeta" }, crear("h2", {}, "¿Qué quieres organizar?"), crearListaModulos(almacen, preferencias)),
       crear(
         "div",
         { class: "pila" },
-        crearHorasMaximas(preferencias),
+        crearHorasMaximas(almacen, preferencias),
         crear("div", { class: "tarjeta" }, crear("a", { class: "boton boton--ancho", href: "#/hoy" }, "Empezar")),
       ),
     ],
