@@ -1,69 +1,16 @@
 // Cálculos a partir de los datos guardados. Sin DOM ni red.
 import { contarVasos } from "../modulos/agua.js";
-import { COLECCIONES } from "../modulos/colecciones.js";
-import { aClave, deClave, diaSemana, limitesSemana, sumarDias } from "./fechas.js";
+import { actividadesDe, actividadesPrevistas } from "./actividades.js";
+import { aClave, deClave, limitesSemana, sumarDias } from "./fechas.js";
+import { bloquesDe, bloquesHechos, repartir } from "./reparto.js";
 import { contarMarcadas, rutinasDe } from "./rutinas.js";
 
 const estaActivo = (datos, modulo) => datos.preferencias.modulos.includes(modulo);
 
-/** Lo que los módulos activos ponen en un día: deporte y lectura. */
-export function actividadesPrevistas(datos, clave) {
-  const actividades = [];
-  if (estaActivo(datos, "deporte")) {
-    for (const deporte of datos.deporte) {
-      if (!deporte.dias.includes(diaSemana(clave))) continue;
-      actividades.push({
-        clave: `deporte:${deporte.id}`,
-        modulo: "deporte",
-        titulo: COLECCIONES.deporte.titulo(deporte),
-        minutos: deporte.minutos,
-        hecha: false,
-      });
-    }
-  }
-  if (estaActivo(datos, "libros")) {
-    for (const libro of datos.libros) {
-      if (libro.estado !== "leyendo" || (!libro.paginas && !libro.minutos)) continue;
-      const cuanto = libro.paginas ? `${libro.paginas} ${libro.paginas === 1 ? "página" : "páginas"} de ` : "";
-      actividades.push({
-        clave: `libros:${libro.id}`,
-        modulo: "libros",
-        titulo: `Leer ${cuanto}«${libro.titulo}»`,
-        minutos: libro.minutos,
-        hecha: false,
-      });
-    }
-  }
-  return actividades;
-}
-
-/**
- * Pone al día las actividades guardadas de `clave` según la configuración actual.
- * Lo que ya está hecho no cambia. Los demás días quedan como estaban, así que
- * cambiar la configuración no altera el pasado. Devuelve si ha habido cambios.
- */
-export function ponerAlDia(datos, clave) {
-  const antes = datos.actividades[clave] ?? [];
-  const hechas = antes.filter((actividad) => actividad.hecha);
-  const nuevas = actividadesPrevistas(datos, clave).map(
-    (prevista) => hechas.find((hecha) => hecha.clave === prevista.clave) ?? prevista,
-  );
-  const sueltas = hechas.filter((hecha) => !nuevas.includes(hecha));
-  const despues = [...nuevas, ...sueltas];
-  if (JSON.stringify(antes) === JSON.stringify(despues)) return false;
-  datos.actividades[clave] = despues;
-  return true;
-}
-
-/** Actividades de un día que pertenecen a módulos activos. */
-export function actividadesDe(datos, clave) {
-  return (datos.actividades[clave] ?? []).filter((actividad) => estaActivo(datos, actividad.modulo));
-}
-
-/** Minutos hechos de un objetivo: la suma de sus tareas marcadas. */
+/** Minutos hechos de un objetivo: sus tareas y sus bloques marcados. */
 export function minutosHechos(datos, objetivo) {
-  return datos.tareas
-    .filter((tarea) => tarea.hecha && tarea.objetivoId === objetivo.id)
+  return [...datos.tareas.filter((tarea) => tarea.hecha), ...bloquesHechos(datos)]
+    .filter((uno) => uno.objetivoId === objetivo.id)
     .reduce((suma, tarea) => suma + tarea.minutos, 0);
 }
 
@@ -75,20 +22,22 @@ const sumar = (lista) => ({
 /** Horas de la semana de `hoy`, por objetivo y sin objetivo. */
 export function resumirSemana(datos, hoy) {
   const { lunes, domingo } = limitesSemana(hoy);
-  const tareas = datos.tareas.filter((tarea) => tarea.fecha >= lunes && tarea.fecha <= domingo);
-  const sueltas = tareas.filter((tarea) => !tarea.objetivoId);
+  const reparto = repartir(datos, hoy);
+  const elementos = datos.tareas.filter((tarea) => tarea.fecha >= lunes && tarea.fecha <= domingo);
   for (let dia = lunes; dia <= domingo; dia = sumarDias(dia, 1)) {
-    sueltas.push(...(dia > hoy ? actividadesPrevistas(datos, dia) : actividadesDe(datos, dia)));
+    if (dia > hoy) elementos.push(...actividadesPrevistas(datos, dia), ...bloquesDe(datos, reparto, dia));
+    else elementos.push(...actividadesDe(datos, dia));
   }
+  const objetivos = new Set(datos.objetivos.map((objetivo) => objetivo.id));
   return {
     lunes,
     domingo,
     objetivos: datos.objetivos.map((objetivo) => ({
       id: objetivo.id,
       titulo: objetivo.titulo,
-      ...sumar(tareas.filter((tarea) => tarea.objetivoId === objetivo.id)),
+      ...sumar(elementos.filter((elemento) => elemento.objetivoId === objetivo.id)),
     })),
-    sinObjetivo: sumar(sueltas),
+    sinObjetivo: sumar(elementos.filter((elemento) => !objetivos.has(elemento.objetivoId))),
   };
 }
 

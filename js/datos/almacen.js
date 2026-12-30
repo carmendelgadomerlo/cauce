@@ -6,7 +6,9 @@ import { esObjetivoAgua, ponerAguaAlDia } from "../modulos/agua.js";
 import { COLECCIONES, limpiar } from "../modulos/colecciones.js";
 import { ordenarCitas, proximasCitas } from "../plan/calendario.js";
 import { aClave, aHora } from "../plan/fechas.js";
-import { actividadesDe, minutosHechos, ponerAlDia, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
+import { actividadesDe } from "../plan/actividades.js";
+import { avanceSemanal, ponerAlDia, repartir } from "../plan/reparto.js";
+import { minutosHechos, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
 import { ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
 import { leerCopia } from "./copia.js";
 
@@ -74,7 +76,13 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     return elemento;
   }
 
-  const conAvance = (datos, objetivo) => ({ ...objetivo, hechos: minutosHechos(datos, objetivo) });
+  /** Objetivo con lo hecho y con los minutos que no caben antes de su fecha límite. */
+  const conAvance = (datos, objetivo, reparto) => ({
+    ...objetivo,
+    hechos: minutosHechos(datos, objetivo),
+    semana: objetivo.minutosSemana ? avanceSemanal(datos, objetivo, hoy()) : null,
+    falta: reparto.falta.get(objetivo.id) ?? 0,
+  });
 
   const estaVacio = (datos, id) => {
     if (id === "agua") return !datos.agua.objetivo;
@@ -125,18 +133,24 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     },
 
     async cargarObjetivos() {
-      const datos = leer();
-      return datos.objetivos.map((objetivo) => conAvance(datos, objetivo));
+      const datos = leerAlDia();
+      const reparto = repartir(datos, hoy());
+      return datos.objetivos.map((objetivo) => conAvance(datos, objetivo, reparto));
     },
 
     async cargarObjetivo(id) {
-      const datos = leer();
+      const datos = leerAlDia();
       const objetivo = datos.objetivos.find((uno) => uno.id === id);
       if (!objetivo) return null;
       const proximas = datos.tareas
         .filter((tarea) => tarea.objetivoId === id && !tarea.hecha)
         .sort((una, otra) => una.fecha.localeCompare(otra.fecha));
-      return { ...conAvance(datos, objetivo), proximas };
+      const reparto = repartir(datos, hoy());
+      const dias = [...reparto.porDia]
+        .map(([fecha, bloques]) => ({ fecha, minutos: bloques.find((bloque) => bloque.objetivoId === id)?.minutos }))
+        .filter((dia) => dia.minutos)
+        .sort((uno, otro) => uno.fecha.localeCompare(otro.fecha));
+      return { ...conAvance(datos, objetivo, reparto), proximas, dias, vencido: objetivo.fechaLimite < hoy() };
     },
 
     async cargarPreferencias() {
@@ -161,6 +175,12 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     async guardar(coleccion, elemento) {
       return cambiar((datos) => {
         const limpio = limpiar(coleccion, elemento);
+        if (coleccion === "objetivos") {
+          // Desde qué día cuentan las horas por semana, para no pedir la semana entera si ya ha empezado.
+          const anterior = datos.objetivos.find((objetivo) => objetivo.id === elemento.id);
+          const yaEra = anterior?.minutosSemana > 0;
+          if (limpio.minutosSemana) limpio.semanalDesde = (yaEra && anterior.semanalDesde) || hoy();
+        }
         if (elemento.id) return Object.assign(buscar(datos, coleccion, elemento.id), limpio).id;
         const nuevo = { id: crearId(), ...limpio, ...(coleccion === "tareas" ? { hecha: false } : {}) };
         lista(datos, coleccion).push(nuevo);

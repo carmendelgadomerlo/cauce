@@ -55,6 +55,7 @@ export const MOMENTOS = [
 /** Rutinas de skincare. Sus identificadores son también momentos del día. */
 export const RUTINAS_SKINCARE = [opcion("manana", "Rutina de mañana"), opcion("noche", "Rutina de noche")];
 
+// `revisar`: comprobación entre varios campos. Devuelve el fallo, o nada si está bien.
 // `grupos`: campo por el que se separa la lista en su pantalla «Configurar».
 export const COLECCIONES = {
   tareas: {
@@ -80,7 +81,14 @@ export const COLECCIONES = {
         etiqueta: "Horas totales",
         tipo: "duracion",
         maximo: 5000,
-        ayuda: "Si no lo sabes, déjalo vacío. Cauce cuenta las horas de las tareas que vas marcando.",
+        ayuda: "Si no las sabes, déjalas vacías y pon horas por semana.",
+      },
+      {
+        id: "minutosSemana",
+        etiqueta: "Horas por semana",
+        tipo: "duracion",
+        maximo: 100,
+        ayuda: "Solo si no hay horas totales. Cauce reparte estas horas cada semana.",
       },
       { id: "prioridad", etiqueta: "Prioridad", tipo: "opcion", opciones: PRIORIDADES, inicial: "media" },
     ],
@@ -89,7 +97,10 @@ export const COLECCIONES = {
       unir(
         `Hasta el ${formatearFecha(objetivo.fechaLimite)}`,
         objetivo.minutos ? formatearDuracion(objetivo.minutos) : "",
+        objetivo.minutosSemana ? `${formatearDuracion(objetivo.minutosSemana)} a la semana` : "",
       ),
+    revisar: (objetivo) =>
+      objetivo.minutos && objetivo.minutosSemana ? "Pon horas totales u horas por semana, pero no las dos." : "",
   },
   deporte: {
     singular: "actividad",
@@ -217,6 +228,9 @@ function limpiarCampo(campo, valor) {
 
 /** Deja solo los campos conocidos de una lista, ya comprobados. */
 export function limpiar(coleccion, elemento) {
-  const { campos } = COLECCIONES[coleccion];
-  return Object.fromEntries(campos.map((campo) => [campo.id, limpiarCampo(campo, elemento[campo.id])]));
+  const { campos, revisar } = COLECCIONES[coleccion];
+  const limpio = Object.fromEntries(campos.map((campo) => [campo.id, limpiarCampo(campo, elemento[campo.id])]));
+  const fallo = revisar?.(limpio);
+  if (fallo) throw new Error(fallo);
+  return limpio;
 }

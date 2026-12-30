@@ -19,6 +19,10 @@ function leerLista(coleccion, elementos) {
     exigir(esObjeto(elemento) && esId(elemento.id) && !ids.has(elemento.id));
     ids.add(elemento.id);
     const limpio = { id: elemento.id, ...limpiar(coleccion, elemento) };
+    if (coleccion === "objetivos" && elemento.semanalDesde) {
+      exigir(esClave(elemento.semanalDesde));
+      return { ...limpio, semanalDesde: elemento.semanalDesde };
+    }
     if (coleccion !== "tareas") return limpio;
     exigir(typeof elemento.hecha === "boolean");
     return { ...limpio, hecha: elemento.hecha };
@@ -38,10 +42,12 @@ function leerDias(dias, leerValor) {
 
 function leerActividad(actividad) {
   exigir(esObjeto(actividad));
-  const { clave, modulo, titulo, minutos, hecha } = actividad;
+  const { clave, modulo, objetivoId, titulo, minutos, hecha } = actividad;
   exigir(typeof clave === "string" && clave.length <= 100 && buscarModulo(modulo)?.disponible);
   exigir(typeof titulo === "string" && titulo.length <= 300 && esMinutos(minutos) && typeof hecha === "boolean");
-  return { clave, modulo, titulo, minutos, hecha };
+  if (objetivoId === undefined) return { clave, modulo, titulo, minutos, hecha };
+  exigir(esId(objetivoId));
+  return { clave, modulo, objetivoId, titulo, minutos, hecha };
 }
 
 function leerRutina(rutina) {
