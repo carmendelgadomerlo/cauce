@@ -66,6 +66,12 @@ select {
   outline-offset: 3px;
 }
 
+/* El título recibe el foco al cambiar de pantalla, pero no se puede pulsar:
+   no necesita recuadro. */
+h1:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
