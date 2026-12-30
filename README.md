@@ -9,11 +9,19 @@
 
 <p align="center"><strong><a href="https://carmendelgadomerlo.github.io/cauce/">Ver la demo</a></strong> · con datos inventados</p>
 
-> **Estado:** en construcción. Ya se puede usar con datos propios, que se guardan solo en el navegador, o ver la demo con datos inventados. Ya reparte las horas de los objetivos entre los días que quedan y recoloca las tareas sin hacer. Todavía no se puede crear una cuenta.
+> **Estado:** en construcción. Ya se puede usar con datos propios, que se guardan solo en el navegador, o ver la demo con datos inventados. Reparte las horas de los objetivos entre los días que quedan, recoloca las tareas sin hacer y reúne en Inicio lo de cada día. Todavía no se puede crear una cuenta.
 
 ## Qué es
 
 Cauce será una app web de organización personal que reúne en un solo sitio lo que suele estar repartido en muchas: tareas, objetivos, hábitos, proyectos o libros. Cada persona activará solo los módulos que quiera.
+
+Ya incluye:
+
+- **Inicio** con todo de un vistazo y acciones rápidas que se pueden deshacer.
+- **Calendario** de mes y semana, con descarga `.ics` para el móvil.
+- **Renovaciones** de lo que caduca o se repite.
+- **Visión**: una montaña que se sube con las horas hechas.
+- **Tus días**, **Libros** en su estantería, agua, suplementos, skincare, deporte, proyectos y energía.
 
 ## Qué problema resuelve
 
@@ -38,7 +46,7 @@ code .
 
 Después, clic derecho en `index.html` > «Open with Live Server». No funciona con doble clic, porque el navegador bloquea los módulos de JavaScript fuera de un servidor.
 
-Los estados de cada pantalla se pueden ver poniendo `?estado=vacia`, `?estado=cargando` o `?estado=error` delante de la almohadilla. Por ejemplo: `index.html?estado=vacia#/semana`. Los componentes sueltos están en `componentes.html`.
+Los estados de cada pantalla se pueden ver poniendo `?estado=vacia`, `?estado=cargando` o `?estado=error` delante de la almohadilla. Por ejemplo: `index.html?estado=vacia#/inicio`. Los componentes sueltos están en `componentes.html`.
 
 ## Pruebas
 
@@ -52,9 +60,11 @@ node --test
 
 En el almacenamiento local del navegador, sin cifrar. No salen del dispositivo, pero se pierden si se borran los datos del navegador. En Ajustes se puede descargar una copia y restaurarla. La demo vive en memoria y no los toca nunca.
 
-## Imágenes
+## Imágenes y tipografías
 
 Cuadros de Claude Monet del Art Institute of Chicago, con licencia CC0. Títulos y enlaces en [CREDITOS.md](assets/cuadros/CREDITOS.md).
+
+Las tipografías Italiana y Nunito Sans usan la SIL Open Font License. Su texto está junto a cada una, en `assets/fuentes/`. La app lo reúne todo en Más > Créditos.
 
 ## Plan de trabajo
 

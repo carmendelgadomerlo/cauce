@@ -61,24 +61,29 @@ La lógica de `js/plan/` no puede depender del navegador ni de la base de datos.
 
 ## 4. Diseño
 
-Estilo inspirado en Monet: un cuadro de fondo distinto cada mes y tarjetas color papel encima.
+Profesional, sereno e intuitivo. **El color lo pone el cuadro de Monet de cada mes**; el resto es neutro y la paleta se usa solo cuando significa algo. En Inicio se ve todo de un vistazo y cada cosa se configura en su apartado.
 
 | Color | Código | Uso |
 | --- | --- | --- |
 | Ciruela | `#3b3147` | Texto y fondos oscuros |
-| Lirio | `#6b557d` | Botones, con texto papel |
-| Lavanda | `#c9b8d4` | Zonas suaves |
-| Cielo | `#a9bccb` | Guardados y agua |
+| Lirio | `#6b557d` | Único color de acción, con texto nata |
+| Lavanda | `#c9b8d4` | Botones desactivados |
+| Cielo | `#a9bccb` | Agua y citas |
 | Hoja | `#4f6350` | Hecho |
-| Girasol | `#e8a94a` | Recolocado, con texto ciruela |
+| Girasol | `#e8a94a` | Aviso cercano, en poca superficie y con texto ciruela |
 | Amapola | `#d9785f` | Detalles, no texto pequeño |
-| Papel | `#faf5ec` | Tarjetas |
+| Papel | `#faf5ec` | Texto sobre los cuadros |
+| Marfil | `#f3eee9` | Fondo general |
+| Nata | `#fffdf9` | Tarjetas, con borde fino y sin sombra |
+| Bien | `#7f9fb8` | Solo en «Tus días» |
 
 - Define los colores como variables CSS.
-- Tipografía Italiana solo para el nombre y títulos grandes. Para el resto, Nunito Sans. Guarda las fuentes en el proyecto, no las cargues de otra web.
+- Tipografía Italiana para el nombre y los títulos. Para el resto, Nunito Sans. Guarda las fuentes en el proyecto, no las cargues de otra web.
 - Primero móvil (desde 360 px), luego ordenador.
-- El logo solo aparece en la Entrada y como icono de la app. Las demás cabeceras son compactas y llevan el cuadro del mes, para no quitar protagonismo al contenido.
-- El texto va siempre sobre tarjetas, nunca directamente sobre el cuadro.
+- El logo solo aparece en la portada, en la Entrada y como icono de la app.
+- La cabecera lleva el cuadro del mes a todo lo ancho. En Inicio mide al menos 320 px de alto; en las demás pantallas es baja. En Calendario, el cuadro va en el mes que se está mirando.
+- El texto de la cabecera va sobre el cuadro con un velo ciruela que nunca baja de 0,72 bajo las letras: así pasa de 4,5:1 con cualquier cuadro. El resto del texto va siempre sobre fondo liso.
+- Animaciones cortas y con sentido. Con `prefers-reduced-motion`, ninguna.
 - Contraste mínimo 4,5:1, foco visible en botones, enlaces y campos, botones de al menos 44 px, todo usable con teclado y respeto a `prefers-reduced-motion`.
 - Al cambiar de pantalla, el foco pasa al título para el teclado y los lectores, pero el título no lleva recuadro.
 - El estado no se indica solo con color: añade icono o texto.
@@ -86,18 +91,25 @@ Estilo inspirado en Monet: un cuadro de fondo distinto cada mes y tarjetas color
 
 ## 5. Pantallas
 
-1. **Entrada:** logo, lema, «Empezar con mis datos», «Ver demo», iniciar sesión y crear cuenta.
-2. **Primeros pasos:** elegir módulos y horas máximas al día.
-3. **Hoy:** citas del día arriba, avisos de lo recolocado, energía del 1 al 5, tareas con tick, horas previstas y hechas, y lo que toque de cada módulo activo.
-4. **Semana:** horas previstas y hechas por objetivo, y próximas citas.
-5. **Visión:** dibujo y objetivos mensuales, semestrales y anuales. Cada objetivo abre su plan.
-6. **Calendario:** vista de mes y citas de cada día.
-7. **Mis módulos:** todos, con interruptor. Los activos llevan un botón «Configurar».
-8. **Configurar un módulo:** una pantalla propia por módulo para añadir, editar, ordenar y borrar.
-9. **Estadísticas:** semana, mes y año.
-10. **Ajustes:** horas máximas, calendario, descargar datos, restaurar una copia y borrar cuenta.
+La barra tiene cuatro apartados: **Inicio, Calendario, Visión y Más**. Las direcciones antiguas (`#/hoy`, `#/semana` y `#/configurar`) llevan a las nuevas.
 
-Hoy se construye con lo que el usuario ha configurado y muestra solo los módulos activos. Las tareas y los objetivos se pueden añadir, editar y borrar. Borrar pide siempre confirmación.
+1. **Portada:** el río del logo se dibuja solo sobre el cuadro de la Entrada. Dura menos de 1,8 s, una vez por sesión, y se salta con un toque o una tecla. No sale con `prefers-reduced-motion`.
+2. **Entrada:** logo, lema, «Empezar con mis datos», «Ver demo», iniciar sesión y crear cuenta.
+3. **Primeros pasos:** nombre (opcional), módulos y horas máximas al día.
+4. **Inicio**, en este orden:
+   - Cabecera con la fecha, el saludo y una frase, la misma todo el día y sin repetirse hasta agotar la lista.
+   - **De un vistazo:** una tarjeta por módulo activo. Tocarla abre su apartado; el **+** hace la acción rápida sin salir de Inicio, con «Deshacer». El orden se cambia en Mis módulos.
+   - **Tu día:** «Con hora» son las citas, con los huecos libres. «Cuando puedas» son las tareas y lo programado, sin hora de reloj. Aquí van los avisos de lo recolocado y de lo que no cabe.
+   - **Que no se te pase**, **Tu montaña**, **Tus días** y **Tu estantería**.
+5. **Calendario:** pestañas Mes y Semana. En el mes, cada día puede llevar cita, renovación y trabajo programado, con formas distintas y leyenda. Las citas y renovaciones se descargan como `.ics`, sin la nota salvo que se elija.
+6. **Visión:** la montaña del semestre y la del año, y los objetivos mensuales, semestrales y anuales en lista. Cada objetivo abre su plan.
+7. **Mis módulos:** todos, con interruptor. Los activos llevan un botón «Configurar».
+8. **Apartado de un módulo:** lo de hoy y su configuración, para añadir, editar, ordenar y borrar. Libros y Renovaciones tienen su propia pantalla.
+9. **Estadísticas:** semana, mes y año, y el año entero de «Tus días».
+10. **Ajustes:** nombre, frases, horas máximas, calendario, descargar datos, restaurar una copia y borrar cuenta.
+11. **Créditos:** cuadros, museo, tipografías y sus licencias.
+
+Inicio se construye con lo que el usuario ha configurado y muestra solo los módulos activos. Las tareas y los objetivos se pueden añadir, editar y borrar. Borrar pide siempre confirmación.
 
 Cada pantalla necesita sus estados: vacía, cargando, con error y con datos.
 
@@ -106,7 +118,8 @@ Cada pantalla necesita sus estados: vacía, cargando, con error y con datos.
 ### Objetivos y tareas
 
 - Un objetivo tiene título, periodo (mensual, semestral o anual), fecha límite, prioridad y, si se conocen, horas totales. Si no se conocen, puede llevar horas por semana.
-- Las horas hechas no se escriben: la app las cuenta con las tareas que se van marcando.
+- Las horas hechas las cuenta la app con lo que se marca. En deporte, libros y proyectos también se puede apuntar cuánto se lleva **hoy en total**; va a la misma actividad del plan, así que no se cuenta dos veces.
+- Un objetivo se puede marcar como conseguido. Entonces ya no se reparten sus horas.
 - La app reparte las horas que faltan entre los días disponibles hasta la fecha límite. Las reparte parejas, en bloques de 30 minutos como mínimo; si hay menos bloques que días, van en los primeros. El reparto se calcula cada vez a partir de lo hecho, así que lo no hecho vuelve a repartirse solo. Un objetivo con horas por semana reparte cada semana su parte, y lo que no se hizo no pasa a la siguiente. Si no tiene ni unas ni otras, la app solo cuenta las hechas. Muestra duraciones, **nunca horas de reloj**. La única excepción son las citas.
 - Una tarea puede ser **movible** (estudio, proyecto, lectura, deporte) o **de rutina** (agua, suplementos, skincare). Las de rutina salen de la configuración de su módulo y no suman horas.
 - Las citas se muestran, pero la app no las mueve.
@@ -151,12 +164,12 @@ Escribe pruebas para: reparto simple, un día fallado que cabe, varios días sin
 Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo oculta sus datos, no los borra. Al activar uno sin configurar, la app ofrece configurarlo.
 
 - **Plan diario:** tareas con tick y horas totales. Siempre activo.
-- **Tablero de visión:** el usuario describe lo que quiere y se genera **un** dibujo en acuarela por periodo, con dos repeticiones como máximo. Se crea desde texto, sin subir fotos de personas. Si no se genera, la pantalla funciona igual.
+- **Tablero de visión:** una montaña en SVG para el semestre y otra para el año. Una persona sube hacia el sol y cada objetivo es una bandera, por fecha límite; si hay muchas, se agrupan. La altura es la media del avance de los objetivos del periodo: horas hechas entre totales o, sin horas, 0 o 1 según esté conseguido. Si se añade una meta y el avance baja, se explica sin sensación de fracaso. El dibujo en acuarela con IA queda como extra opcional: desde texto, sin fotos de personas y con dos repeticiones como máximo.
 - **Energía:** ver apartado 6.
 - **Deporte:** tipo (funcional, fuerza, correr, yoga, otros), días por semana y duración.
 - **Agua:**
   - El usuario elige su objetivo de vasos. **La app no recomienda cantidades** ni propone un número inicial.
-  - En Hoy hay una gota por vaso. Al tocarla se llena y muestra un tick; al volver a tocarla se deshace. Lleva el texto «3 de 6 vasos».
+  - En su apartado hay una gota por vaso. Al tocarla se llena y muestra un tick; al volver a tocarla se deshace. Lleva el texto «3 de 6 vasos».
   - Una planta en SVG pasa de tener sed a estar frondosa según los vasos. Nunca aparece muerta ni con mensajes de culpa. Al llegar al objetivo, la app no anima a beber más.
   - Cada día empieza de cero. En Estadísticas no cuentan los días en que no se abrió la app, porque no se sabe qué pasó. La animación respeta `prefers-reduced-motion`.
 - **Suplementos:**
@@ -167,15 +180,22 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
   - **La app no recomienda suplementos, dosis ni combinaciones.** Puede mostrar fichas informativas con enlace a fuentes oficiales y el aviso de consultar con un profesional sanitario.
 - **Skincare:**
   - Rutinas de mañana y de noche formadas por pasos. De cada paso: nombre, producto, aparato o modo opcional, y días de la semana.
-  - En Hoy salen solo los pasos que tocan, con un tick por paso, el recuento «2 de 3» y un botón «Marcar todo».
+  - Solo salen los pasos que tocan, con un tick por paso, el recuento «2 de 3» y un botón «Marcar todo».
   - Sin consejos de tratamiento.
 - **Proyectos:** idea, estado, siguiente paso y horas. Se pueden convertir en objetivo, que reparte sus horas; el proyecto sigue en su lista y enlaza a él. En pausa o terminado, no se reparten.
-- **Libros:** pendientes, leyendo y leídos, con páginas al día.
+- **Libros:** pendientes, leyendo y leídos, con páginas al día. Autor, páginas totales y página actual son opcionales. Se ven de lomo en una balda, dibujados con CSS y siempre iguales para el mismo libro. Sin portadas reales.
+- **Renovaciones:**
+  - Lo que caduca, se repite o tiene un plazo: nombre, categoría, fecha o periodo, repetición, antelación del aviso, importe opcional y nota.
+  - «Ya está hecho» lo guarda en el historial. Si se repite, propone la siguiente, calculada desde la fecha prevista, y deja cambiarla. Se puede deshacer.
+  - La app no inventa plazos legales: las plantillas solo ponen nombre y categoría.
+  - Sin campos para números de DNI, tarjetas, pólizas ni contraseñas, y con un aviso para no guardarlos.
+  - Solo puede avisar con la app abierta. Para lo demás está el `.ics`.
+- **Tus días:** «¿Cómo ha ido el día?», desde las 18:00: Genial, Bien o Regular. Lo decide la persona, no se calcula. Se pueden cambiar hoy y los 7 días anteriores. Sin rachas, sin porcentajes y sin reproches.
 - **Guardados:** se pega un enlace. Un **sitio** lleva zona y estación; un **plan** lleva fecha y se archiva cuando pasa. No extraigas contenido de Instagram automáticamente.
 - **Calendario:**
-  - Vista de mes, empezando en lunes, con una marca en los días con citas. Al tocar un día se ven sus citas.
+  - Vista de mes, empezando en lunes. Al tocar un día se ven sus citas, sus renovaciones y lo programado.
   - Citas a mano: título, fecha, hora opcional, tipo (médico, familia, trabajo, otro) y nota.
-  - Las de hoy aparecen arriba en Hoy, y las próximas, en Semana. Son lo único planificado con hora de reloj.
+  - Las de hoy aparecen en Inicio, y las próximas, en la vista Semana. Son lo único planificado con hora de reloj.
   - Google Calendar, en solo lectura, se conecta más adelante. La sincronización en los dos sentidos se hace después y me la consultas antes.
 - **Patrimonio:** cuentas con saldos apuntados a mano, total y evolución. Sin conexión con bancos, sin consejos de inversión y con la fecha del último saldo a la vista.
 - **Lista de la compra:** hay, se acaba o no hay. Una foto de la despensa propone lo que falta y el usuario confirma cada cosa.
@@ -250,6 +270,10 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 14. ✅ Energía: aligerar un día bajo y repartir según los patrones, con pruebas.
 15. ✅ Deporte, proyectos y libros conectados con el plan.
 
+**Rediseño** (encargo aparte, entre los pasos 15 y 16)
+
+- ✅ Inicio, navegación y aspecto nuevos, portada, Calendario con mes y semana, Renovaciones, Tus días, la montaña, la estantería y Créditos.
+
 **Datos y login**
 
 16. Esquema de Supabase, RLS y pruebas con dos usuarios.
@@ -263,7 +287,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 21. Patrimonio.
 22. Guardados.
 23. Lista de la compra.
-24. Tablero de visión con dibujo.
+24. Dibujo en acuarela para Visión, como extra opcional.
 25. Google Calendar en solo lectura.
 26. Agenda de planes del finde, a partir de fuentes públicas que lo permitan.
 27. Foto de la despensa.

@@ -39,17 +39,23 @@ cauce/
 
 - `js/plan/` no depende del navegador ni de la base de datos.
 - Las pantallas hablan solo con la interfaz de `js/datos/`.
-- Cada pantalla es una ruta (`#/semana`) de `js/app.js` y se monta con `montarPantalla` de `js/pantallas/comunes.js`, que ya resuelve los estados de carga y error.
+- Cada pantalla es una ruta (`#/inicio`) de `js/app.js` y se monta con `montarPantalla` de `js/pantallas/comunes.js`, que ya resuelve los estados de carga y error.
+- Inicio se reparte en `inicio.js` (cabecera y orden), `tarjetas.js` («De un vistazo»), `paneles.js` (ventanas del +) y `tu-dia.js`. Las demás secciones salen de `renovaciones.js`, `montana.js`, `dias.js` y `libros.js`.
+- Toda acción rápida enseña un mensaje con «Deshacer» (`mostrarMensaje(texto, deshacer)`). Después de cambiar algo, `recargar([data-foco])` vuelve a pintar y conserva el foco.
 - La lista de módulos está solo en `js/modulos/catalogo.js`. Los campos y la validación de cada lista, en `js/modulos/colecciones.js`: de ahí salen sus formularios.
 - `js/datos/almacen.js` es la interfaz; `local.js` guarda en el navegador y `demo.js`, en memoria. La demo y los datos propios no se mezclan nunca.
-- `js/datos/copia.js` comprueba las copias que se restauran. Si cambias la forma de los datos, actualízalo junto con `crearDatosVacios`.
+- `js/datos/migrar.js` pasa los datos antiguos al formato actual (`VERSION`). `local.js` guarda antes una copia intacta en `cauce:datos:v1`. Nunca se borra nada al migrar.
+- `js/datos/copia.js` comprueba las copias que se restauran, también las antiguas. Si cambias la forma de los datos, actualízalo junto con `crearDatosVacios`, la demo y la migración.
 - `js/plan/rutinas.js` prepara lo que toca cada día sin sumar horas (suplementos y skincare). Cada día guarda su propia lista.
-- El mes del calendario se calcula en `js/plan/calendario.js`. Las citas se editan solo en su pantalla; Hoy y Semana las muestran.
+- El mes del calendario se calcula en `js/plan/calendario.js`. `js/plan/ics.js` crea los archivos para el calendario del móvil.
+- `js/plan/renovaciones.js` calcula las fechas que se repiten desde la prevista, y `js/plan/montana.js`, el avance y las banderas. `js/plan/apuntes.js` suma minutos y páginas en la actividad del plan, para no contar dos veces.
+- «Tus días» (`js/plan/animo.js`) lo responde la persona: no lo calcules ni añadas rachas o porcentajes.
+- Las frases de `js/modulos/frases.js` vienen de una lista revisada. No añadas frases ni autores de memoria.
 - `js/plan/reparto.js` reparte las horas de los objetivos. El plan no se guarda, se calcula; solo se guarda la lista de hoy, en `actividades`.
 - `js/plan/recolocacion.js` mueve una vez al día las tareas sin hacer y guarda qué movió, para avisar y deshacer. `js/plan/opciones.js` calcula qué hacer cuando un objetivo no cabe; no cambia nada hasta que se elige.
 - `js/plan/energia.js` busca patrones por día de la semana, que `reparto.js` usa si no retrasan nada. `js/plan/aligerar.js` pasa a otros días lo exigente de hoy, solo cuando se pide.
 - Un proyecto convertido guarda el `objetivoId` de su objetivo, y sus horas se cambian solo allí. En pausa o terminado, `reparto.js` no las reparte.
-- El cuadro del mes lo pone `crearCabecera`, con `js/pantallas/cuadros.js`. Si cambias un cuadro, actualiza `assets/cuadros/CREDITOS.md`.
+- El cuadro del mes lo pone `crearCabecera`, con `js/pantallas/cuadros.js`. Si cambias un cuadro, actualiza `assets/cuadros/CREDITOS.md` y `js/pantallas/creditos.js`. El velo no baja de 0,72 bajo el texto.
 - Los días se guardan como texto `2026-12-30` y se calculan con `js/plan/fechas.js`.
 - Rutas siempre relativas: GitHub Pages publica la web en una subcarpeta.
 
@@ -57,6 +63,6 @@ cauce/
 
 - **Ver los componentes**: en VS Code, clic derecho en `componentes.html` > «Open with Live Server». No hay compilación.
 - **Ver la app**: igual, con `index.html`. No funciona con doble clic, porque usa módulos de JavaScript.
-- **Ver los estados de una pantalla**: `index.html?estado=vacia#/semana`; también `cargando` o `error`. Usa la demo y no toca los datos propios.
+- **Ver los estados de una pantalla**: `index.html?estado=vacia#/inicio`; también `cargando` o `error`. Usa la demo y no toca los datos propios.
 - **Web publicada**: https://carmendelgadomerlo.github.io/cauce/. GitHub Pages publica la raíz de `main`, así que cada push actualiza la web.
 - **Pruebas**: `node --test`. Pásalas antes de cada commit que toque `js/plan/`, `js/datos/` o `js/modulos/`.
