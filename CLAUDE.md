@@ -45,6 +45,7 @@ cauce/
 - `js/datos/copia.js` comprueba las copias que se restauran. Si cambias la forma de los datos, actualízalo junto con `crearDatosVacios`.
 - `js/plan/rutinas.js` prepara lo que toca cada día sin sumar horas (suplementos y skincare). Cada día guarda su propia lista.
 - El mes del calendario se calcula en `js/plan/calendario.js`. Las citas se editan solo en su pantalla; Hoy y Semana las muestran.
+- `js/plan/reparto.js` reparte las horas de los objetivos. El plan no se guarda, se calcula; solo se guarda la lista de hoy, en `actividades`.
 - El cuadro del mes lo pone `crearCabecera`, con `js/pantallas/cuadros.js`. Si cambias un cuadro, actualiza `assets/cuadros/CREDITOS.md`.
 - Los días se guardan como texto `2026-12-30` y se calculan con `js/plan/fechas.js`.
 - Rutas siempre relativas: GitHub Pages publica la web en una subcarpeta.

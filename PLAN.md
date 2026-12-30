@@ -105,9 +105,9 @@ Cada pantalla necesita sus estados: vacía, cargando, con error y con datos.
 
 ### Objetivos y tareas
 
-- Un objetivo tiene título, periodo (mensual, semestral o anual), fecha límite, prioridad y, si se conocen, horas totales.
+- Un objetivo tiene título, periodo (mensual, semestral o anual), fecha límite, prioridad y, si se conocen, horas totales. Si no se conocen, puede llevar horas por semana.
 - Las horas hechas no se escriben: la app las cuenta con las tareas que se van marcando.
-- La app reparte las horas que faltan entre los días disponibles hasta la fecha límite. Si un objetivo no tiene horas totales, no calcula cuántas faltan: solo cuenta las hechas. Muestra duraciones, **nunca horas de reloj**. La única excepción son las citas.
+- La app reparte las horas que faltan entre los días disponibles hasta la fecha límite. Las reparte parejas, en bloques de 30 minutos como mínimo; si hay menos bloques que días, van en los primeros. El reparto se calcula cada vez a partir de lo hecho, así que lo no hecho vuelve a repartirse solo. Un objetivo con horas por semana reparte cada semana su parte, y lo que no se hizo no pasa a la siguiente. Si no tiene ni unas ni otras, la app solo cuenta las hechas. Muestra duraciones, **nunca horas de reloj**. La única excepción son las citas.
 - Una tarea puede ser **movible** (estudio, proyecto, lectura, deporte) o **de rutina** (agua, suplementos, skincare). Las de rutina salen de la configuración de su módulo y no suman horas.
 - Las citas se muestran, pero la app no las mueve.
 
@@ -244,7 +244,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 
 **Que el plan funcione**
 
-12. Reparto de horas de los objetivos, con pruebas.
+12. ✅ Reparto de horas de los objetivos, con pruebas.
 13. Recolocación, avisos, deshacer y opciones cuando no se llega, con pruebas.
 14. Energía.
 15. Deporte, proyectos y libros conectados con el plan.
