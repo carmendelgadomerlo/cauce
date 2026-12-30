@@ -40,14 +40,18 @@ cauce/
 - `js/plan/` no depende del navegador ni de la base de datos.
 - Las pantallas hablan solo con la interfaz de `js/datos/`.
 - Cada pantalla es una ruta (`#/inicio`) de `js/app.js` y se monta con `montarPantalla` de `js/pantallas/comunes.js`, que ya resuelve los estados de carga y error.
-- Inicio se reparte en `inicio.js` (cabecera y orden), `tarjetas.js` («De un vistazo»), `paneles.js` (ventanas del +) y `tu-dia.js`. Las demás secciones salen de `renovaciones.js`, `montana.js`, `dias.js` y `libros.js`.
+- Inicio se reparte en `inicio.js` (cabecera y orden), `tarjetas.js` («De un vistazo»), `paneles.js` (ventanas del +) y `tu-dia.js`. Las demás secciones salen de `renovaciones.js`, `tablero.js`, `montana.js`, `guardados.js`, `dias.js` y `libros.js`.
+- Lo que se configura una vez no se vuelve a preguntar: en Inicio se marca con un toque. La lectura y el siguiente paso de un proyecto se comparten en `lectura.js` y `proyectos.js`.
 - Toda acción rápida enseña un mensaje con «Deshacer» (`mostrarMensaje(texto, deshacer)`). Después de cambiar algo, `recargar([data-foco])` vuelve a pintar y conserva el foco.
 - La lista de módulos está solo en `js/modulos/catalogo.js`. Los campos y la validación de cada lista, en `js/modulos/colecciones.js`: de ahí salen sus formularios.
 - `js/datos/almacen.js` es la interfaz; `local.js` guarda en el navegador y `demo.js`, en memoria. La demo y los datos propios no se mezclan nunca.
-- `js/datos/migrar.js` pasa los datos antiguos al formato actual (`VERSION`). `local.js` guarda antes una copia intacta en `cauce:datos:v1`. Nunca se borra nada al migrar.
+- `js/datos/migrar.js` pasa los datos antiguos al formato actual (`VERSION`). `local.js` guarda antes una copia intacta en `cauce:datos:vN`, con la versión que había. `tests/datos/` tiene una copia de cada formato antiguo: no las edites. Nunca se borra nada al migrar.
+- Las fotos van en IndexedDB (`js/datos/fotos.js`) y los datos solo guardan su id. Todo lo que añade o borra fotos pasa por `js/datos/album.js`; los formularios usan `crearCampoFoto` y `guardarConFoto` de `js/pantallas/fotos.js`. Solo JPG, PNG y WebP.
 - `js/datos/copia.js` comprueba las copias que se restauran, también las antiguas. Si cambias la forma de los datos, actualízalo junto con `crearDatosVacios`, la demo y la migración.
 - `js/plan/rutinas.js` prepara lo que toca cada día sin sumar horas (suplementos y skincare). Cada día guarda su propia lista.
 - El mes del calendario se calcula en `js/plan/calendario.js`. `js/plan/ics.js` crea los archivos para el calendario del móvil.
+- «Recordatorios» se llama `renovaciones` en los datos y en el código, para no cambiar el formato. Su fecha puede ser `null`.
+- Una tarea puede durar 0 minutos («sin tiempo»): no suma horas y se cuenta aparte.
 - `js/plan/renovaciones.js` calcula las fechas que se repiten desde la prevista, y `js/plan/montana.js`, el avance y las banderas. `js/plan/apuntes.js` suma minutos y páginas en la actividad del plan, para no contar dos veces.
 - «Tus días» (`js/plan/animo.js`) lo responde la persona: no lo calcules ni añadas rachas o porcentajes.
 - Las frases de `js/modulos/frases.js` vienen de una lista revisada. No añadas frases ni autores de memoria.
@@ -65,4 +69,5 @@ cauce/
 - **Ver la app**: igual, con `index.html`. No funciona con doble clic, porque usa módulos de JavaScript.
 - **Ver los estados de una pantalla**: `index.html?estado=vacia#/inicio`; también `cargando` o `error`. Usa la demo y no toca los datos propios.
 - **Web publicada**: https://carmendelgadomerlo.github.io/cauce/. GitHub Pages publica la raíz de `main`, así que cada push actualiza la web.
-- **Pruebas**: `node --test`. Pásalas antes de cada commit que toque `js/plan/`, `js/datos/` o `js/modulos/`.
+- **Pruebas de pantallas**: `tests/pantallas.test.js` pinta todas las rutas y `tests/pulsar-*.test.js` pulsa todos sus botones, con un navegador mínimo en `tests/ayudas/`. Una ruta nueva se recorre sola; añádela también a un `pulsar-*`. No sustituyen a mirarlo en el navegador.
+- **Pruebas**: `node --test`. Pásalas antes de cada commit que toque `js/`.

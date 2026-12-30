@@ -91,22 +91,23 @@ Profesional, sereno e intuitivo. **El color lo pone el cuadro de Monet de cada m
 
 ## 5. Pantallas
 
-La barra tiene cuatro apartados: **Inicio, Calendario, Visión y Más**. Las direcciones antiguas (`#/hoy`, `#/semana` y `#/configurar`) llevan a las nuevas.
+La barra tiene cuatro apartados: **Inicio, Calendario, Visión y Más**. Las direcciones antiguas (`#/hoy`, `#/semana`, `#/configurar` y `#/renovaciones`) llevan a las nuevas.
 
 1. **Portada:** el río del logo se dibuja solo sobre el cuadro de la Entrada. Dura menos de 1,8 s, una vez por sesión, y se salta con un toque o una tecla. No sale con `prefers-reduced-motion`.
 2. **Entrada:** logo, lema, «Empezar con mis datos», «Ver demo», iniciar sesión y crear cuenta.
 3. **Primeros pasos:** nombre (opcional), módulos y horas máximas al día.
 4. **Inicio**, en este orden:
-   - Cabecera con la fecha, el saludo y una frase, la misma todo el día y sin repetirse hasta agotar la lista.
-   - **De un vistazo:** una tarjeta por módulo activo. Tocarla abre su apartado; el **+** hace la acción rápida sin salir de Inicio, con «Deshacer». El orden se cambia en Mis módulos.
+   - Cabecera con el saludo, la fecha y una frase, la misma todo el día y sin repetirse hasta agotar la lista.
+   - **De un vistazo:** una tarjeta por módulo activo, que ocupa lo que necesita. **Lo configurado una vez se marca aquí con un toque**, con «Deshacer», y no se vuelve a preguntar. El icono de ajustes abre su apartado. El orden se cambia en Mis módulos.
    - **Tu día:** «Con hora» son las citas, con los huecos libres. «Cuando puedas» son las tareas y lo programado, sin hora de reloj. Aquí van los avisos de lo recolocado y de lo que no cabe.
-   - **Que no se te pase**, **Tu montaña**, **Tus días** y **Tu estantería**.
-5. **Calendario:** pestañas Mes y Semana. En el mes, cada día puede llevar cita, renovación y trabajo programado, con formas distintas y leyenda. Las citas y renovaciones se descargan como `.ics`, sin la nota salvo que se elija.
-6. **Visión:** la montaña del semestre y la del año, y los objetivos mensuales, semestrales y anuales en lista. Cada objetivo abre su plan.
+   - **Para no tenerlo en la cabeza:** los tres recordatorios más próximos, y añadir uno en una línea.
+   - **Tu tablero**, **Tu montaña**, **Por si te apetece** (guardados), **Tus días** y **Tu estantería**.
+5. **Calendario:** pestañas Mes y Semana. En el mes, cada día puede llevar cita, recordatorio y trabajo programado, con formas distintas y leyenda. Las citas y los recordatorios se descargan como `.ics`, sin la nota salvo que se elija.
+6. **Visión:** dos pestañas, Mi tablero y Mi montaña. Las dos abren en el año y se pueden cambiar al semestre. Debajo de la montaña van los objetivos en lista; cada uno abre su plan.
 7. **Mis módulos:** todos, con interruptor. Los activos llevan un botón «Configurar».
-8. **Apartado de un módulo:** lo de hoy y su configuración, para añadir, editar, ordenar y borrar. Libros y Renovaciones tienen su propia pantalla.
+8. **Apartado de un módulo:** lo de hoy y su configuración, para añadir, editar, ordenar y borrar. Libros, Recordatorios, Guardados y la lista de la compra tienen su propia pantalla.
 9. **Estadísticas:** semana, mes y año, y el año entero de «Tus días».
-10. **Ajustes:** nombre, frases, horas máximas, calendario, descargar datos, restaurar una copia y borrar cuenta.
+10. **Ajustes:** nombre, frases, horas máximas, qué hacer cuando no da tiempo, calendario, descargar datos (con o sin fotos), restaurar una copia y borrar cuenta.
 11. **Créditos:** cuadros, museo, tipografías y sus licencias.
 
 Inicio se construye con lo que el usuario ha configurado y muestra solo los módulos activos. Las tareas y los objetivos se pueden añadir, editar y borrar. Borrar pide siempre confirmación.
@@ -122,6 +123,7 @@ Cada pantalla necesita sus estados: vacía, cargando, con error y con datos.
 - Un objetivo se puede marcar como conseguido. Entonces ya no se reparten sus horas.
 - La app reparte las horas que faltan entre los días disponibles hasta la fecha límite. Las reparte parejas, en bloques de 30 minutos como mínimo; si hay menos bloques que días, van en los primeros. El reparto se calcula cada vez a partir de lo hecho, así que lo no hecho vuelve a repartirse solo. Un objetivo con horas por semana reparte cada semana su parte, y lo que no se hizo no pasa a la siguiente. Si no tiene ni unas ni otras, la app solo cuenta las hechas. Muestra duraciones, **nunca horas de reloj**. La única excepción son las citas.
 - Una tarea puede ser **movible** (estudio, proyecto, lectura, deporte) o **de rutina** (agua, suplementos, skincare). Las de rutina salen de la configuración de su módulo y no suman horas.
+- Una tarea puede no tener duración. Entonces no suma horas y se cuenta aparte: «quedan 2 h y 3 tareas sin tiempo».
 - Las citas se muestran, pero la app no las mueve.
 
 ### Cambio de día
@@ -134,7 +136,11 @@ La web no puede ejecutarse sola por la noche. El recálculo se hace **la primera
 2. Las tareas movibles sin hacer se reparten entre los días que quedan hasta la fecha límite de su objetivo. Si no tienen objetivo, van al primer día con hueco de los 14 siguientes, contando hoy. Mover una tarea nunca hace que otro objetivo deje de llegar a tiempo.
 3. Nunca se supera el máximo de horas diarias.
 4. Orden de reparto: fecha límite más cercana, después prioridad y después antigüedad.
-5. Bloques de 30 minutos como mínimo. Una tarea larga se parte solo si no cabe entera en ningún día. La lectura cuenta con la duración estimada que ponga el usuario.
+5. Bloques de 30 minutos como mínimo. Una tarea larga se parte solo si no cabe entera en ningún día. La lectura va por páginas y no suma horas.
+   - En Ajustes se elige qué hacer cuando no da tiempo: **Seguir otro día** (se puede partir) o **Solo tareas completas**. Cada tarea puede llevar su propia regla.
+   - Si una tarea completa dura más que el máximo diario, no se mueve: se ofrece partirla, cambiar su duración o ampliar solo ese día.
+   - «Dejar a medias» guarda lo hecho y pasa el resto a otro día.
+   - Las tareas sin duración pasan a hoy, sin ocupar horas.
 6. Si todo cabe, recoloca sin preguntar y avisa: «He movido 2 h de estudio al jueves». El aviso permite deshacer; las tareas vuelven a pendientes y ese día no se mueven otra vez.
 7. Si no cabe antes de la fecha límite, **pregunta** y ofrece opciones con números calculados:
    - Subir las horas diarias: «30 minutos más al día».
@@ -164,7 +170,8 @@ Escribe pruebas para: reparto simple, un día fallado que cabe, varios días sin
 Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo oculta sus datos, no los borra. Al activar uno sin configurar, la app ofrece configurarlo.
 
 - **Plan diario:** tareas con tick y horas totales. Siempre activo.
-- **Tablero de visión:** una montaña en SVG para el semestre y otra para el año. Una persona sube hacia el sol y cada objetivo es una bandera, por fecha límite; si hay muchas, se agrupan. La altura es la media del avance de los objetivos del periodo: horas hechas entre totales o, sin horas, 0 o 1 según esté conseguido. Si se añade una meta y el avance baja, se explica sin sensación de fracaso. El dibujo en acuarela con IA queda como extra opcional: desde texto, sin fotos de personas y con dos repeticiones como máximo.
+- **Mi tablero:** un collage por año y otro por semestre, de hasta 12 piezas: fotos propias, frases o palabras. Se colocan solas, con tres composiciones, y se ordenan con botones. Cada pieza puede abrir el plan de un objetivo. Los de periodos anteriores solo se miran.
+- **Mi montaña:** una montaña en SVG para el semestre y otra para el año. Una persona sube hacia el sol y cada objetivo es una bandera, por fecha límite; si hay muchas, se agrupan. La altura es la media del avance de los objetivos del periodo: horas hechas entre totales o, sin horas, 0 o 1 según esté conseguido. Si se añade una meta y el avance baja, se explica sin sensación de fracaso. Un objetivo conseguido se puede volver a poner en marcha; si lo está por sus horas, se pregunta cuántas más hacen falta. El dibujo en acuarela con IA queda como extra opcional: desde texto, sin fotos de personas y con dos repeticiones como máximo.
 - **Energía:** ver apartado 6.
 - **Deporte:** tipo (funcional, fuerza, correr, yoga, otros), días por semana y duración.
 - **Agua:**
@@ -173,8 +180,9 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
   - Una planta en SVG pasa de tener sed a estar frondosa según los vasos. Nunca aparece muerta ni con mensajes de culpa. Al llegar al objetivo, la app no anima a beber más.
   - Cada día empieza de cero. En Estadísticas no cuentan los días en que no se abrió la app, porque no se sabe qué pasó. La animación respeta `prefers-reduced-motion`.
 - **Suplementos:**
-  - De cada uno: nombre, momento del día, días de la semana y una nota libre.
-  - Un tick independiente por suplemento, con la hora en que se marcó, para no tomarlo dos veces por error. Esa hora es un registro, no una planificación.
+  - De cada uno: nombre, días de la semana, nota libre y una o varias tomas al día, cada una con su momento o su hora.
+  - Opcional: cuántas tomas quedan en el bote. Entonces crea un recordatorio para comprar más, con la antelación elegida.
+  - Un tick independiente por toma, con la hora en que se marcó, para no tomarlo dos veces por error. Esa hora es un registro, no una planificación.
   - Al desmarcar uno, la app recuerda a qué hora se había marcado, por si ha sido sin querer.
   - Los olvidados no se acumulan.
   - **La app no recomienda suplementos, dosis ni combinaciones.** Puede mostrar fichas informativas con enlace a fuentes oficiales y el aviso de consultar con un profesional sanitario.
@@ -182,31 +190,35 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
   - Rutinas de mañana y de noche formadas por pasos. De cada paso: nombre, producto, aparato o modo opcional, y días de la semana.
   - Solo salen los pasos que tocan, con un tick por paso, el recuento «2 de 3» y un botón «Marcar todo».
   - Sin consejos de tratamiento.
-- **Proyectos:** idea, estado, siguiente paso y horas. Se pueden convertir en objetivo, que reparte sus horas; el proyecto sigue en su lista y enlaza a él. En pausa o terminado, no se reparten.
-- **Libros:** pendientes, leyendo y leídos, con páginas al día. Autor, páginas totales y página actual son opcionales. Se ven de lomo en una balda, dibujados con CSS y siempre iguales para el mismo libro. Sin portadas reales.
-- **Renovaciones:**
-  - Lo que caduca, se repite o tiene un plazo: nombre, categoría, fecha o periodo, repetición, antelación del aviso, importe opcional y nota.
-  - «Ya está hecho» lo guarda en el historial. Si se repite, propone la siguiente, calculada desde la fecha prevista, y deja cambiarla. Se puede deshacer.
+- **Proyectos:** idea, estado, siguiente paso y horas. Al marcar el paso, pregunta cuál es el próximo y guarda los hechos. Se pueden convertir en objetivo, que reparte sus horas; el proyecto sigue en su lista y enlaza a él. En pausa o terminado, no se reparten.
+- **Libros:** pendientes, leyendo y leídos, con páginas al día. Autor, páginas totales y página actual son opcionales. Se ven de lomo en una balda, dibujados con CSS y siempre iguales para el mismo libro. Se puede poner una foto propia de la portada; la app no las busca en internet. Al llegar a la última página, pregunta si pasa a leídos.
+- **Recordatorios** (en los datos, `renovaciones`):
+  - Lo que caduca, se repite, tiene un plazo o no se quiere olvidar: nombre, categoría, fecha o periodo (o ninguna, si aún no se sabe), repetición, antelación del aviso, importe opcional y nota.
+  - «Más tarde» lo quita de Inicio hasta el día elegido, sin cambiar su fecha.
+  - Al terminar uno de «Pedir cita», ofrece crearla en el calendario. Al comprar un suplemento, pregunta cuántas tomas trae.
+  - «Hecho» lo guarda en el historial. Si se repite, propone la siguiente, calculada desde la fecha prevista, y deja cambiarla. Se puede deshacer.
   - La app no inventa plazos legales: las plantillas solo ponen nombre y categoría.
   - Sin campos para números de DNI, tarjetas, pólizas ni contraseñas, y con un aviso para no guardarlos.
   - Solo puede avisar con la app abierta. Para lo demás está el `.ics`.
 - **Tus días:** «¿Cómo ha ido el día?», desde las 18:00: Genial, Bien o Regular. Lo decide la persona, no se calcula. Se pueden cambiar hoy y los 7 días anteriores. Sin rachas, sin porcentajes y sin reproches.
-- **Guardados:** se pega un enlace. Un **sitio** lleva zona y estación; un **plan** lleva fecha y se archiva cuando pasa. No extraigas contenido de Instagram automáticamente.
+- **Guardados:** se pega un enlace. Un **sitio** lleva zona y estación; un **plan** lleva fecha y se archiva cuando pasa. «Me apetece» lo pasa al calendario. Inicio enseña los planes de la semana y los sitios de la estación. No extraigas contenido de Instagram automáticamente.
 - **Calendario:**
-  - Vista de mes, empezando en lunes. Al tocar un día se ven sus citas, sus renovaciones y lo programado.
+  - Vista de mes, empezando en lunes. Al tocar un día se ven sus citas, sus recordatorios y lo programado.
   - Citas a mano: título, fecha, hora opcional, tipo (médico, familia, trabajo, otro) y nota.
   - Las de hoy aparecen en Inicio, y las próximas, en la vista Semana. Son lo único planificado con hora de reloj.
   - Google Calendar, en solo lectura, se conecta más adelante. La sincronización en los dos sentidos se hace después y me la consultas antes.
 - **Patrimonio:** cuentas con saldos apuntados a mano, total y evolución. Sin conexión con bancos, sin consejos de inversión y con la fecha del último saldo a la vista.
-- **Lista de la compra:** hay, se acaba o no hay. Una foto de la despensa propone lo que falta y el usuario confirma cada cosa.
+- **Lista de la compra:** falta, se acaba o hay. Lo comprado se queda guardado para volver a pedirlo.
 - **Articulación verbal:** ejercicios, grabación y recuento de muletillas. El audio se borra después de transcribirlo.
-- **Estadísticas:** cumplimiento por semana, mes y año. Lo hecho a medias cuenta: 3 de 6 vasos es la mitad, no un cero. Las horas y los hábitos se muestran por separado.
+- **Estadísticas:** cumplimiento por semana, mes y año. Lo hecho a medias cuenta: 3 de 6 vasos es la mitad, no un cero. Las horas, las páginas, las tareas sin tiempo y los hábitos se muestran por separado.
 
 ## 8. Datos y seguridad
 
 ### En el navegador
 
 - Hasta que haya login, los datos propios se guardan en el navegador, detrás de la interfaz de `js/datos/`, con un formato que se pueda pasar después a Supabase.
+- Las fotos propias se guardan en IndexedDB, reducidas. Solo JPG, PNG y WebP; nunca SVG. **No salen del dispositivo**, salvo en la copia que descarga el usuario si elige incluirlas.
+- Si cambia el formato de los datos, sube su versión y se guarda una copia intacta de la anterior. Se admiten las versiones 1, 2 y 3.
 - La demo vive en memoria y no escribe nunca donde están los datos propios.
 - Los datos no salen del dispositivo, pero tampoco van cifrados ni tienen copia: se pierden si se borran los datos del navegador, y puede verlos quien use ese mismo navegador. La app lo explica antes de empezar.
 
@@ -274,6 +286,10 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 
 - ✅ Inicio, navegación y aspecto nuevos, portada, Calendario con mes y semana, Renovaciones, Tus días, la montaña, la estantería y Créditos.
 
+**Ajustes tras usarla** (encargo aparte, también antes del paso 16)
+
+- ✅ Marcar todo desde Inicio, tareas sin tiempo o a medias, Mi tablero, Recordatorios, Guardados y lista de la compra, con una prueba que recorre todas las pantallas.
+
 **Datos y login**
 
 16. Esquema de Supabase, RLS y pruebas con dos usuarios.
@@ -285,17 +301,16 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 **Resto de módulos**
 
 21. Patrimonio.
-22. Guardados.
-23. Lista de la compra.
+22. ✅ Guardados. Adelantado en los ajustes.
+23. ✅ Lista de la compra. Adelantada en los ajustes.
 24. Dibujo en acuarela para Visión, como extra opcional.
 25. Google Calendar en solo lectura.
 26. Agenda de planes del finde, a partir de fuentes públicas que lo permitan.
-27. Foto de la despensa.
-28. Articulación verbal.
+27. Articulación verbal.
 
 Un módulo cuyo paso no ha llegado aparece en Mis módulos como «Próximamente», sin interruptor.
 
-Los pasos 24, 27 y 28 usan servicios de pago. Antes de elegir uno, compárame dos o tres con su precio actual y su política de datos.
+Los pasos 24 y 27 usan servicios de pago. Antes de elegir uno, compárame dos o tres con su precio actual y su política de datos.
 
 ## 10. Cuándo está terminado un paso
 

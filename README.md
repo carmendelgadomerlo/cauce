@@ -19,8 +19,9 @@ Ya incluye:
 
 - **Inicio** con todo de un vistazo y acciones rápidas que se pueden deshacer.
 - **Calendario** de mes y semana, con descarga `.ics` para el móvil.
-- **Renovaciones** de lo que caduca o se repite.
-- **Visión**: una montaña que se sube con las horas hechas.
+- **Recordatorios** de lo que caduca, se repite o no quieres tener en la cabeza.
+- **Visión**: un tablero con tus fotos y palabras, y una montaña que se sube con las horas hechas.
+- **Guardados**, para los enlaces de sitios y planes, y **lista de la compra**.
 - **Tus días**, **Libros** en su estantería, agua, suplementos, skincare, deporte, proyectos y energía.
 
 ## Qué problema resuelve
@@ -56,9 +57,11 @@ Con Node.js instalado, sin dependencias:
 node --test
 ```
 
+Además de la lógica, recorren todas las pantallas, vacías y con datos, y pulsan todos sus botones.
+
 ## Dónde se guardan los datos
 
-En el almacenamiento local del navegador, sin cifrar. No salen del dispositivo, pero se pierden si se borran los datos del navegador. En Ajustes se puede descargar una copia y restaurarla. La demo vive en memoria y no los toca nunca.
+En el almacenamiento del navegador, sin cifrar; las fotos, en IndexedDB. No salen del dispositivo, pero se pierden si se borran los datos del navegador. En Ajustes se puede descargar una copia, con o sin fotos, y restaurarla. La demo vive en memoria y no los toca nunca.
 
 ## Imágenes y tipografías
 
