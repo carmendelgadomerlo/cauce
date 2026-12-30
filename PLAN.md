@@ -169,7 +169,7 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
   - Rutinas de mañana y de noche formadas por pasos. De cada paso: nombre, producto, aparato o modo opcional, y días de la semana.
   - En Hoy salen solo los pasos que tocan, con un tick por paso, el recuento «2 de 3» y un botón «Marcar todo».
   - Sin consejos de tratamiento.
-- **Proyectos:** idea, estado, siguiente paso y horas. Se pueden convertir en objetivo.
+- **Proyectos:** idea, estado, siguiente paso y horas. Se pueden convertir en objetivo, que reparte sus horas; el proyecto sigue en su lista y enlaza a él. En pausa o terminado, no se reparten.
 - **Libros:** pendientes, leyendo y leídos, con páginas al día.
 - **Guardados:** se pega un enlace. Un **sitio** lleva zona y estación; un **plan** lleva fecha y se archiva cuando pasa. No extraigas contenido de Instagram automáticamente.
 - **Calendario:**
@@ -248,7 +248,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 12. ✅ Reparto de horas de los objetivos, con pruebas.
 13. ✅ Recolocación, avisos, deshacer y opciones cuando no se llega, con pruebas.
 14. ✅ Energía: aligerar un día bajo y repartir según los patrones, con pruebas.
-15. Deporte, proyectos y libros conectados con el plan.
+15. ✅ Deporte, proyectos y libros conectados con el plan.
 
 **Datos y login**
 
@@ -270,8 +270,6 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 28. Articulación verbal.
 
 Un módulo cuyo paso no ha llegado aparece en Mis módulos como «Próximamente», sin interruptor.
-
-Hasta el paso 13, las tareas sin hacer de otros días no se mueven solas: Hoy las muestra aparte, como pendientes, para cambiarlas de día a mano.
 
 Los pasos 24, 27 y 28 usan servicios de pago. Antes de elegir uno, compárame dos o tres con su precio actual y su política de datos.
 
