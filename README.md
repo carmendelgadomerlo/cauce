@@ -9,7 +9,7 @@
 
 <p align="center"><strong><a href="https://carmendelgadomerlo.github.io/cauce/">Ver la demo</a></strong> · con datos inventados</p>
 
-> **Estado:** en construcción. Ya se puede usar con datos propios, que se guardan solo en el navegador, o ver la demo con datos inventados. Ya reparte las horas de los objetivos entre los días que quedan. Todavía no se puede crear una cuenta.
+> **Estado:** en construcción. Ya se puede usar con datos propios, que se guardan solo en el navegador, o ver la demo con datos inventados. Ya reparte las horas de los objetivos entre los días que quedan y recoloca las tareas sin hacer. Todavía no se puede crear una cuenta.
 
 ## Qué es
 

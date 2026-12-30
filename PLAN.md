@@ -118,11 +118,11 @@ La web no puede ejecutarse sola por la noche. El recálculo se hace **la primera
 ### Reglas de recolocación
 
 1. Las tareas de rutina sin hacer **no se acumulan**. Un suplemento olvidado ayer nunca aparece doble hoy.
-2. Las tareas movibles sin hacer se reparten entre los días que quedan hasta la fecha límite de su objetivo. Si no tienen objetivo, van al primer día con hueco de los 14 siguientes.
+2. Las tareas movibles sin hacer se reparten entre los días que quedan hasta la fecha límite de su objetivo. Si no tienen objetivo, van al primer día con hueco de los 14 siguientes, contando hoy. Mover una tarea nunca hace que otro objetivo deje de llegar a tiempo.
 3. Nunca se supera el máximo de horas diarias.
 4. Orden de reparto: fecha límite más cercana, después prioridad y después antigüedad.
-5. Bloques de 30 minutos como mínimo. Una tarea larga se puede partir. La lectura cuenta con la duración estimada que ponga el usuario.
-6. Si todo cabe, recoloca sin preguntar y avisa: «He movido 2 h de estudio al jueves». El aviso permite deshacer.
+5. Bloques de 30 minutos como mínimo. Una tarea larga se parte solo si no cabe entera en ningún día. La lectura cuenta con la duración estimada que ponga el usuario.
+6. Si todo cabe, recoloca sin preguntar y avisa: «He movido 2 h de estudio al jueves». El aviso permite deshacer; las tareas vuelven a pendientes y ese día no se mueven otra vez.
 7. Si no cabe antes de la fecha límite, **pregunta** y ofrece opciones con números calculados:
    - Subir las horas diarias: «30 minutos más al día».
    - Mover la fecha: «llegarías el 20 de abril».
@@ -245,7 +245,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 **Que el plan funcione**
 
 12. ✅ Reparto de horas de los objetivos, con pruebas.
-13. Recolocación, avisos, deshacer y opciones cuando no se llega, con pruebas.
+13. ✅ Recolocación, avisos, deshacer y opciones cuando no se llega, con pruebas.
 14. Energía.
 15. Deporte, proyectos y libros conectados con el plan.
 
