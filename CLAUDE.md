@@ -24,7 +24,7 @@ cauce/
   componentes.html   muestra de los componentes, con datos inventados
   manifest.webmanifest
   sw.js
-  assets/logo/  assets/cuadros/  assets/fuentes/
+  assets/logo/  assets/cuadros/  assets/deporte/  assets/fuentes/
   css/          variables, base, componentes, pantallas
   js/
     app.js      arranque y navegación
@@ -46,14 +46,17 @@ cauce/
 - La lista de módulos está solo en `js/modulos/catalogo.js`. Los campos y la validación de cada lista, en `js/modulos/colecciones.js`: de ahí salen sus formularios.
 - `js/datos/almacen.js` es la interfaz; `local.js` guarda en el navegador y `demo.js`, en memoria. La demo y los datos propios no se mezclan nunca.
 - `js/datos/migrar.js` pasa los datos antiguos al formato actual (`VERSION`). `local.js` guarda antes una copia intacta en `cauce:datos:vN`, con la versión que había. `tests/datos/` tiene una copia de cada formato antiguo: no las edites. Nunca se borra nada al migrar.
-- Las fotos van en IndexedDB (`js/datos/fotos.js`) y los datos solo guardan su id. Todo lo que añade o borra fotos pasa por `js/datos/album.js`; los formularios usan `crearCampoFoto` y `guardarConFoto` de `js/pantallas/fotos.js`. Solo JPG, PNG y WebP.
+- Las imágenes propias van en IndexedDB (`js/datos/fotos.js`) y los datos solo guardan su id. Todo lo que añade o borra una pasa por `js/datos/album.js`; los formularios usan `crearCampoFoto` y `guardarConFoto` de `js/pantallas/fotos.js`. Solo JPG, PNG y WebP.
+- El tablero lleva láminas (`js/modulos/laminas.js`), no fotos reales. `describirEscena` prepara el texto para la IA solo con lo que se escribe; Cauce no lo envía.
 - `js/datos/copia.js` comprueba las copias que se restauran, también las antiguas. Si cambias la forma de los datos, actualízalo junto con `crearDatosVacios`, la demo y la migración.
-- `js/plan/rutinas.js` prepara lo que toca cada día sin sumar horas (suplementos y skincare). Cada día guarda su propia lista.
+- `js/plan/rutinas.js` prepara lo que toca cada día sin sumar horas (suplementos y skincare). Cada día guarda su propia lista. Lo que va por semana lleva `porSemana` y no cuenta como previsto.
+- En Inicio nada sale dos veces: lo que tiene tarjeta no se repite en «Cuando puedas», y un recordatorio está ahí o en «Para no tenerlo en la cabeza» (`recordatoriosDeInicio`).
+- `js/pantallas/dibujos.js` pone el vaso y la figura de deporte. Las figuras de `assets/deporte/` son de la autora: no las redibujes.
 - El mes del calendario se calcula en `js/plan/calendario.js`. `js/plan/ics.js` crea los archivos para el calendario del móvil.
 - «Recordatorios» se llama `renovaciones` en los datos y en el código, para no cambiar el formato. Su fecha puede ser `null`.
 - Una tarea puede durar 0 minutos («sin tiempo»): no suma horas y se cuenta aparte.
 - `js/plan/renovaciones.js` calcula las fechas que se repiten desde la prevista, y `js/plan/montana.js`, el avance y las banderas. `js/plan/apuntes.js` suma minutos y páginas en la actividad del plan, para no contar dos veces.
-- «Tus días» (`js/plan/animo.js`) lo responde la persona: no lo calcules ni añadas rachas o porcentajes.
+- «Tus días» se calcula en `js/plan/resultados.js`, que guarda el resultado de cada día al terminar (`datos.resultados`). `datos.animo` son solo los colores elegidos a mano y mandan. Un módulo nuevo que se marque a diario se añade a `MEDIDAS`. No enseñes porcentajes ni rachas.
 - Las frases de `js/modulos/frases.js` vienen de una lista revisada. No añadas frases ni autores de memoria.
 - `js/plan/reparto.js` reparte las horas de los objetivos. El plan no se guarda, se calcula; solo se guarda la lista de hoy, en `actividades`.
 - `js/plan/recolocacion.js` mueve una vez al día las tareas sin hacer y guarda qué movió, para avisar y deshacer. `js/plan/opciones.js` calcula qué hacer cuando un objetivo no cabe; no cambia nada hasta que se elige.

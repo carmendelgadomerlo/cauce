@@ -99,15 +99,15 @@ La barra tiene cuatro apartados: **Inicio, Calendario, Visión y Más**. Las dir
 4. **Inicio**, en este orden:
    - Cabecera con el saludo, la fecha y una frase, la misma todo el día y sin repetirse hasta agotar la lista.
    - **De un vistazo:** una tarjeta por módulo activo, que ocupa lo que necesita. **Lo configurado una vez se marca aquí con un toque**, con «Deshacer», y no se vuelve a preguntar. El icono de ajustes abre su apartado. El orden se cambia en Mis módulos.
-   - **Tu día:** «Con hora» son las citas, con los huecos libres. «Cuando puedas» son las tareas y lo programado, sin hora de reloj. Aquí van los avisos de lo recolocado y de lo que no cabe.
-   - **Para no tenerlo en la cabeza:** los tres recordatorios más próximos, y añadir uno en una línea.
+   - **Tu día:** «Con hora» son las citas, con los huecos libres. «Cuando puedas» son las tareas, las horas de los objetivos y los recordatorios que ya tocan, sin hora de reloj. Lo que tiene tarjeta en Inicio, como el deporte, no se repite, pero sus horas cuentan. Aquí van los avisos de lo recolocado y de lo que no cabe.
+   - **Para no tenerlo en la cabeza:** los cinco próximos recordatorios que aún no tocan, y añadir uno en una línea.
    - **Tu tablero**, **Tu montaña**, **Por si te apetece** (guardados), **Tus días** y **Tu estantería**.
 5. **Calendario:** pestañas Mes y Semana. En el mes, cada día puede llevar cita, recordatorio y trabajo programado, con formas distintas y leyenda. Las citas y los recordatorios se descargan como `.ics`, sin la nota salvo que se elija.
 6. **Visión:** dos pestañas, Mi tablero y Mi montaña. Las dos abren en el año y se pueden cambiar al semestre. Debajo de la montaña van los objetivos en lista; cada uno abre su plan.
 7. **Mis módulos:** todos, con interruptor. Los activos llevan un botón «Configurar».
 8. **Apartado de un módulo:** lo de hoy y su configuración, para añadir, editar, ordenar y borrar. Libros, Recordatorios, Guardados y la lista de la compra tienen su propia pantalla.
 9. **Estadísticas:** semana, mes y año, y el año entero de «Tus días».
-10. **Ajustes:** nombre, frases, horas máximas, qué hacer cuando no da tiempo, calendario, descargar datos (con o sin fotos), restaurar una copia y borrar cuenta.
+10. **Ajustes:** nombre, frases, horas máximas, qué hacer cuando no da tiempo, calendario, descargar datos (con o sin imágenes), restaurar una copia y borrar cuenta.
 11. **Créditos:** cuadros, museo, tipografías y sus licencias.
 
 Inicio se construye con lo que el usuario ha configurado y muestra solo los módulos activos. Las tareas y los objetivos se pueden añadir, editar y borrar. Borrar pide siempre confirmación.
@@ -170,13 +170,13 @@ Escribe pruebas para: reparto simple, un día fallado que cabe, varios días sin
 Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo oculta sus datos, no los borra. Al activar uno sin configurar, la app ofrece configurarlo.
 
 - **Plan diario:** tareas con tick y horas totales. Siempre activo.
-- **Mi tablero:** un collage por año y otro por semestre, de hasta 12 piezas: fotos propias, frases o palabras. Se colocan solas, con tres composiciones, y se ordenan con botones. Cada pieza puede abrir el plan de un objetivo. Los de periodos anteriores solo se miran.
+- **Mi tablero:** un collage por año y otro por semestre, de hasta 12 piezas. **Ilustraciones, no fotos reales.** Hay tres formas de añadir: elegir una lámina de la app (pinturas de dominio público, por temas), crear una con IA, o una frase. Para la IA, Cauce solo prepara una descripción con lo que la persona escribe y un estilo fijo; ella la pega donde quiera y añade la imagen. No hay conexión ni coste. Las fotos de antes se conservan. Las piezas se colocan solas, con tres composiciones, y se ordenan con botones. Cada una puede abrir el plan de un objetivo. Los tableros de periodos anteriores solo se miran.
 - **Mi montaña:** una montaña en SVG para el semestre y otra para el año. Una persona sube hacia el sol y cada objetivo es una bandera, por fecha límite; si hay muchas, se agrupan. La altura es la media del avance de los objetivos del periodo: horas hechas entre totales o, sin horas, 0 o 1 según esté conseguido. Si se añade una meta y el avance baja, se explica sin sensación de fracaso. Un objetivo conseguido se puede volver a poner en marcha; si lo está por sus horas, se pregunta cuántas más hacen falta. El dibujo en acuarela con IA queda como extra opcional: desde texto, sin fotos de personas y con dos repeticiones como máximo.
 - **Energía:** ver apartado 6.
-- **Deporte:** tipo (funcional, fuerza, correr, yoga, otros), días por semana y duración.
+- **Deporte:** tipo (funcional, fuerza, correr, yoga, otros), días por semana y duración. En Inicio sale una figura, la de hoy o la del próximo día. Cada persona elige «Mujer», «Hombre» o «Sin dibujo»: es solo una preferencia de dibujo y no se usa para nada más.
 - **Agua:**
   - El usuario elige su objetivo de vasos. **La app no recomienda cantidades** ni propone un número inicial.
-  - En su apartado hay una gota por vaso. Al tocarla se llena y muestra un tick; al volver a tocarla se deshace. Lleva el texto «3 de 6 vasos».
+  - En Inicio, un vaso se llena con los que se beben, con + y −. En su apartado hay una gota por vaso. Al tocarla se llena y muestra un tick; al volver a tocarla se deshace. Lleva el texto «3 de 6 vasos».
   - Una planta en SVG pasa de tener sed a estar frondosa según los vasos. Nunca aparece muerta ni con mensajes de culpa. Al llegar al objetivo, la app no anima a beber más.
   - Cada día empieza de cero. En Estadísticas no cuentan los días en que no se abrió la app, porque no se sabe qué pasó. La animación respeta `prefers-reduced-motion`.
 - **Suplementos:**
@@ -187,20 +187,22 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
   - Los olvidados no se acumulan.
   - **La app no recomienda suplementos, dosis ni combinaciones.** Puede mostrar fichas informativas con enlace a fuentes oficiales y el aviso de consultar con un profesional sanitario.
 - **Skincare:**
-  - Rutinas de mañana y de noche formadas por pasos. De cada paso: nombre, producto, aparato o modo opcional, y días de la semana.
+  - Rutinas de mañana y de noche formadas por pasos. De cada paso: qué se hace, producto, aparato y modo opcionales, cuándo (mañana, noche o las dos) y frecuencia: todos los días, días concretos o veces por semana.
+  - Lo que va por semana sale cada día con su cuenta, «1 de 2 esta semana», hasta completarla. No se acumula, no lo marca «Marcar todo» y no cuenta como sin hacer.
   - Solo salen los pasos que tocan, con un tick por paso, el recuento «2 de 3» y un botón «Marcar todo».
   - Sin consejos de tratamiento.
 - **Proyectos:** idea, estado, siguiente paso y horas. Al marcar el paso, pregunta cuál es el próximo y guarda los hechos. Se pueden convertir en objetivo, que reparte sus horas; el proyecto sigue en su lista y enlaza a él. En pausa o terminado, no se reparten.
 - **Libros:** pendientes, leyendo y leídos, con páginas al día. Autor, páginas totales y página actual son opcionales. Se ven de lomo en una balda, dibujados con CSS y siempre iguales para el mismo libro. Se puede poner una foto propia de la portada; la app no las busca en internet. Al llegar a la última página, pregunta si pasa a leídos.
 - **Recordatorios** (en los datos, `renovaciones`):
-  - Lo que caduca, se repite, tiene un plazo o no se quiere olvidar: nombre, categoría, fecha o periodo (o ninguna, si aún no se sabe), repetición, antelación del aviso, importe opcional y nota.
+  - Lo que caduca, se repite, tiene un plazo o no se quiere olvidar: nombre, categoría, fecha o periodo (o ninguna, si aún no se sabe), repetición, una sola antelación, importe opcional y nota.
+  - Desde el día de la antelación sale en «Cuando puedas», hasta que se hace o se elige «Más tarde». No cuenta horas.
   - «Más tarde» lo quita de Inicio hasta el día elegido, sin cambiar su fecha.
   - Al terminar uno de «Pedir cita», ofrece crearla en el calendario. Al comprar un suplemento, pregunta cuántas tomas trae.
   - «Hecho» lo guarda en el historial. Si se repite, propone la siguiente, calculada desde la fecha prevista, y deja cambiarla. Se puede deshacer.
   - La app no inventa plazos legales: las plantillas solo ponen nombre y categoría.
   - Sin campos para números de DNI, tarjetas, pólizas ni contraseñas, y con un aviso para no guardarlos.
-  - Solo puede avisar con la app abierta. Para lo demás está el `.ics`.
-- **Tus días:** «¿Cómo ha ido el día?», desde las 18:00: Genial, Bien o Regular. Lo decide la persona, no se calcula. Se pueden cambiar hoy y los 7 días anteriores. Sin rachas, sin porcentajes y sin reproches.
+  - No hay mensajes ni notificaciones: sale en Inicio al abrir la app. Para lo demás está el `.ics`, en su apartado.
+- **Tus días:** cada día se colorea solo según lo hecho. Cada módulo con algo previsto pesa lo mismo. **Casi todo** desde el 75 %, **buena parte** desde el 40 % y **algo** por debajo; sin nada apuntado o previsto, neutro. Lo aplazado, lo aligerado y lo pasado a otro día no resta. Al terminar el día se guarda su resultado, y cambiar la configuración después no lo altera. La persona puede poner otro color, hoy y los 7 días anteriores, y volver al automático. No se enseñan porcentajes, rachas, comparaciones ni reproches.
 - **Guardados:** se pega un enlace. Un **sitio** lleva zona y estación; un **plan** lleva fecha y se archiva cuando pasa. «Me apetece» lo pasa al calendario. Inicio enseña los planes de la semana y los sitios de la estación. No extraigas contenido de Instagram automáticamente.
 - **Calendario:**
   - Vista de mes, empezando en lunes. Al tocar un día se ven sus citas, sus recordatorios y lo programado.
@@ -217,7 +219,7 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
 ### En el navegador
 
 - Hasta que haya login, los datos propios se guardan en el navegador, detrás de la interfaz de `js/datos/`, con un formato que se pueda pasar después a Supabase.
-- Las fotos propias se guardan en IndexedDB, reducidas. Solo JPG, PNG y WebP; nunca SVG. **No salen del dispositivo**, salvo en la copia que descarga el usuario si elige incluirlas.
+- Las imágenes propias (portadas de libros y las creadas con IA) se guardan en IndexedDB, reducidas y sin metadatos. Solo JPG, PNG y WebP; nunca SVG. **No salen del dispositivo**, salvo en la copia que descarga el usuario si elige incluirlas.
 - Si cambia el formato de los datos, sube su versión y se guarda una copia intacta de la anterior. Se admiten las versiones 1, 2 y 3.
 - La demo vive en memoria y no escribe nunca donde están los datos propios.
 - Los datos no salen del dispositivo, pero tampoco van cifrados ni tienen copia: se pierden si se borran los datos del navegador, y puede verlos quien use ese mismo navegador. La app lo explica antes de empezar.
@@ -290,6 +292,11 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 
 - ✅ Marcar todo desde Inicio, tareas sin tiempo o a medias, Mi tablero, Recordatorios, Guardados y lista de la compra, con una prueba que recorre todas las pantallas.
 
+**Detalles de uso** (encargo aparte, también antes del paso 16)
+
+- ✅ Portada en cada apertura, nada repetido en Inicio, vaso y figuras de deporte, skincare por semana, recordatorios en «Cuando puedas», «Tus días» automático y tablero con láminas.
+- Pendiente: aprobar y añadir las láminas nuevas. De momento usa los cuadros de las cabeceras.
+
 **Datos y login**
 
 16. Esquema de Supabase, RLS y pruebas con dos usuarios.
@@ -303,7 +310,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 21. Patrimonio.
 22. ✅ Guardados. Adelantado en los ajustes.
 23. ✅ Lista de la compra. Adelantada en los ajustes.
-24. Dibujo en acuarela para Visión, como extra opcional.
+24. Crear dentro de la app, con un servicio de pago, el dibujo en acuarela de Visión y las imágenes del tablero, como extra opcional.
 25. Google Calendar en solo lectura.
 26. Agenda de planes del finde, a partir de fuentes públicas que lo permitan.
 27. Articulación verbal.
