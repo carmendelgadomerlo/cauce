@@ -77,6 +77,7 @@ Estilo inspirado en Monet: un cuadro de fondo distinto cada mes y tarjetas color
 - Define los colores como variables CSS.
 - Tipografía Italiana solo para el nombre y títulos grandes. Para el resto, Nunito Sans. Guarda las fuentes en el proyecto, no las cargues de otra web.
 - Primero móvil (desde 360 px), luego ordenador.
+- El logo solo aparece en la Entrada y como icono de la app. Las demás cabeceras son compactas y llevan el cuadro del mes, para no quitar protagonismo al contenido.
 - El texto va siempre sobre tarjetas, nunca directamente sobre el cuadro.
 - Contraste mínimo 4,5:1, foco visible en botones, enlaces y campos, botones de al menos 44 px, todo usable con teclado y respeto a `prefers-reduced-motion`.
 - Al cambiar de pantalla, el foco pasa al título para el teclado y los lectores, pero el título no lleva recuadro.
@@ -104,8 +105,9 @@ Cada pantalla necesita sus estados: vacía, cargando, con error y con datos.
 
 ### Objetivos y tareas
 
-- Un objetivo tiene título, periodo (mensual, semestral o anual), fecha límite, horas totales y prioridad.
-- La app reparte las horas que faltan entre los días disponibles hasta la fecha límite. Muestra duraciones, **nunca horas de reloj**. La única excepción son las citas.
+- Un objetivo tiene título, periodo (mensual, semestral o anual), fecha límite, prioridad y, si se conocen, horas totales.
+- Las horas hechas no se escriben: la app las cuenta con las tareas que se van marcando.
+- La app reparte las horas que faltan entre los días disponibles hasta la fecha límite. Si un objetivo no tiene horas totales, no calcula cuántas faltan: solo cuenta las hechas. Muestra duraciones, **nunca horas de reloj**. La única excepción son las citas.
 - Una tarea puede ser **movible** (estudio, proyecto, lectura, deporte) o **de rutina** (agua, suplementos, skincare). Las de rutina salen de la configuración de su módulo y no suman horas.
 - Las citas se muestran, pero la app no las mueve.
 
