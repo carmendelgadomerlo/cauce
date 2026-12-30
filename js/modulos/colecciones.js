@@ -15,7 +15,7 @@ export const DIAS = [
 
 const opcion = (id, nombre) => ({ id, nombre });
 const nombreDe = (opciones, id) => opciones.find((una) => una.id === id)?.nombre ?? "";
-const unir = (...partes) => partes.filter(Boolean).join(" · ");
+export const unir = (...partes) => partes.filter(Boolean).join(" · ");
 
 const textoDias = (dias) =>
   dias.length === DIAS.length ? "Todos los días" : dias.map((dia) => DIAS[dia - 1].corto).join(", ");
@@ -46,6 +46,10 @@ export const MOMENTOS = [
   opcion("cualquiera", "En cualquier momento"),
 ];
 
+/** Rutinas de skincare. Sus identificadores son también momentos del día. */
+export const RUTINAS_SKINCARE = [opcion("manana", "Rutina de mañana"), opcion("noche", "Rutina de noche")];
+
+// `grupos`: campo por el que se separa la lista en su pantalla «Configurar».
 export const COLECCIONES = {
   tareas: {
     singular: "tarea",
@@ -106,6 +110,19 @@ export const COLECCIONES = {
     titulo: (suplemento) => suplemento.nombre,
     detalle: (suplemento) =>
       unir(nombreDe(MOMENTOS, suplemento.momento), textoDias(suplemento.dias), suplemento.nota),
+  },
+  skincare: {
+    singular: "paso",
+    grupos: { campo: "momento", opciones: RUTINAS_SKINCARE },
+    campos: [
+      { id: "momento", etiqueta: "Rutina", tipo: "opcion", opciones: RUTINAS_SKINCARE },
+      { id: "nombre", etiqueta: "Paso", tipo: "texto", obligatorio: true, maximo: 80 },
+      { id: "producto", etiqueta: "Producto", tipo: "texto", maximo: 120 },
+      { id: "aparato", etiqueta: "Aparato o modo", tipo: "texto", maximo: 120 },
+      { id: "dias", etiqueta: "Días", tipo: "dias", obligatorio: true },
+    ],
+    titulo: (paso) => paso.nombre,
+    detalle: (paso) => unir(paso.producto, paso.aparato, textoDias(paso.dias)),
   },
   proyectos: {
     singular: "proyecto",

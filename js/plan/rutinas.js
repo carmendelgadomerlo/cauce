@@ -2,23 +2,33 @@
 // Cada día guarda su propia lista, con la hora a la que se marcó cada una:
 //   { clave, modulo, titulo, detalle, momento, hora: "09:05" o null }
 // Lo olvidado se queda en su día: no se acumula para el siguiente.
+import { unir } from "../modulos/colecciones.js";
 import { diaSemana } from "./fechas.js";
 
 const estaActivo = (datos, modulo) => datos.preferencias.modulos.includes(modulo);
 
-/** Lo que toca en un día según la configuración actual. */
-function rutinasPrevistas(datos, clave) {
-  if (!estaActivo(datos, "suplementos")) return [];
-  return datos.suplementos
-    .filter((suplemento) => suplemento.dias.includes(diaSemana(clave)))
-    .map(({ id, nombre, nota, momento }) => ({
-      clave: `suplementos:${id}`,
-      modulo: "suplementos",
-      titulo: nombre,
-      detalle: nota,
-      momento,
-      hora: null,
-    }));
+// Qué se copia de cada módulo a la lista del día.
+const TEXTO_DETALLE = {
+  suplementos: (suplemento) => suplemento.nota,
+  skincare: (paso) => unir(paso.producto, paso.aparato),
+};
+
+/** Lo que toca en un día según la configuración actual, en su orden. */
+export function rutinasPrevistas(datos, clave) {
+  return Object.keys(TEXTO_DETALLE)
+    .filter((modulo) => estaActivo(datos, modulo))
+    .flatMap((modulo) =>
+      datos[modulo]
+        .filter((elemento) => elemento.dias.includes(diaSemana(clave)))
+        .map((elemento) => ({
+          clave: `${modulo}:${elemento.id}`,
+          modulo,
+          titulo: elemento.nombre,
+          detalle: TEXTO_DETALLE[modulo](elemento),
+          momento: elemento.momento,
+          hora: null,
+        })),
+    );
 }
 
 /**

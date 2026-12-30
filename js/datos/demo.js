@@ -1,5 +1,6 @@
 // Datos de la demo. Todo es inventado y vive en memoria: nunca se guarda.
 import { aClave, limitesSemana, sumarDias } from "../plan/fechas.js";
+import { rutinasPrevistas } from "../plan/rutinas.js";
 import { crearDatosVacios } from "./almacen.js";
 
 /** Guarda en memoria. Da copias para que nadie cambie los datos por accidente. */
@@ -74,23 +75,18 @@ export function crearDatosDemo(ahora = new Date()) {
     { id: "capsula", nombre: "Cápsula de ejemplo", momento: "manana", dias: [1, 2, 3, 4, 5, 6, 7], nota: "Con el desayuno" },
     { id: "sobre", nombre: "Sobre de ejemplo", momento: "noche", dias: [1, 2, 3, 4, 5, 6, 7], nota: "" },
   ];
-  const rutinas = {};
-  for (let dias = 1; dias <= 365; dias += 1) {
-    rutinas[dentroDe(-dias)] = suplementos.map(({ id, nombre, momento, nota }, indice) => ({
-      clave: `suplementos:${id}`,
-      modulo: "suplementos",
-      titulo: nombre,
-      detalle: nota,
-      momento,
-      hora: (dias + indice) % 4 === 0 ? null : ["08:30", "22:15"][indice],
-    }));
-  }
+  const skincare = [
+    { id: "gel", momento: "manana", nombre: "Limpieza", producto: "Gel de ejemplo", aparato: "", dias: [1, 2, 3, 4, 5, 6, 7] },
+    { id: "crema", momento: "manana", nombre: "Hidratación", producto: "Crema de ejemplo", aparato: "", dias: [1, 2, 3, 4, 5, 6, 7] },
+    { id: "gel-noche", momento: "noche", nombre: "Limpieza", producto: "Gel de ejemplo", aparato: "Cepillo, modo suave", dias: [1, 2, 3, 4, 5, 6, 7] },
+    { id: "mascarilla", momento: "noche", nombre: "Mascarilla", producto: "Mascarilla de ejemplo", aparato: "", dias: [3, 7] },
+  ];
 
-  return {
+  const datos = {
     ...crearDatosVacios(),
     preferencias: {
       maximoDiario: 300,
-      modulos: ["plan", "vision", "energia", "agua", "suplementos", "deporte", "proyectos", "libros", "estadisticas"],
+      modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "estadisticas"],
     },
     aviso: { minutos: 120, asunto: "estudio", fecha: dentroDe(2) },
     tareas,
@@ -109,8 +105,18 @@ export function crearDatosDemo(ahora = new Date()) {
       { id: "tren", titulo: "Trenes de madrugada", estado: "pendiente", paginas: 0, minutos: 0 },
     ],
     suplementos,
-    rutinas,
+    skincare,
     actividades,
     agua: { objetivo: 6, dias: vasosDeAgua },
   };
+
+  // Un año de suplementos y skincare, con algún olvido.
+  for (let dias = 1; dias <= 365; dias += 1) {
+    const clave = dentroDe(-dias);
+    datos.rutinas[clave] = rutinasPrevistas(datos, clave).map((rutina, indice) => ({
+      ...rutina,
+      hora: (dias + indice) % 4 === 0 ? null : rutina.momento === "manana" ? "08:30" : "22:15",
+    }));
+  }
+  return datos;
 }

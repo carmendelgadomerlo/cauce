@@ -19,11 +19,12 @@ export function crearDatosVacios() {
     objetivos: [],
     deporte: [],
     suplementos: [],
+    skincare: [],
     proyectos: [],
     libros: [],
     energia: {}, // { "2026-12-30": 3 }
     actividades: {}, // { "2026-12-30": [lo que ponen los módulos ese día] }
-    rutinas: {}, // { "2026-12-30": [suplementos de ese día, con su hora] }
+    rutinas: {}, // { "2026-12-30": [suplementos y pasos de skincare, con su hora] }
     agua: { objetivo: null, dias: {} }, // dias: { "2026-12-30": [true, true, false] }
     aviso: null,
   };
@@ -97,6 +98,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         pendientes: datos.tareas.filter((tarea) => tarea.fecha < fecha && !tarea.hecha),
         actividades: actividadesDe(datos, fecha),
         suplementos: rutinasDe(datos, fecha, "suplementos"),
+        skincare: rutinasDe(datos, fecha, "skincare"),
         vasos: modulos.includes("agua") ? (datos.agua.dias[fecha] ?? null) : null,
         proyectos: modulos.includes("proyectos")
           ? datos.proyectos.filter((proyecto) => proyecto.estado === "en-marcha" && proyecto.siguiente)
@@ -201,16 +203,18 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     },
 
     /**
-     * Marca o desmarca una rutina y devuelve la hora guardada. Si ya estaba marcada
-     * (por ejemplo, en otra pestaña), conserva la primera hora.
+     * Marca o desmarca varias rutinas a la vez y devuelve la hora guardada de cada una.
+     * Las que ya estaban marcadas (por ejemplo, en otra pestaña) conservan su primera hora.
      */
-    async marcarRutina(fecha, clave, hecha) {
-      return cambiar((datos) => {
-        const rutina = datos.rutinas[fecha]?.find((una) => una.clave === clave);
-        if (!rutina) throw new Error("Eso ya no está en la lista de hoy.");
-        rutina.hora = hecha ? (rutina.hora ?? aHora(ahora())) : null;
-        return rutina.hora;
-      });
+    async marcarRutinas(fecha, claves, hecha) {
+      return cambiar((datos) =>
+        claves.map((clave) => {
+          const rutina = datos.rutinas[fecha]?.find((una) => una.clave === clave);
+          if (!rutina) throw new Error("Eso ya no está en la lista de hoy.");
+          rutina.hora = hecha ? (rutina.hora ?? aHora(ahora())) : null;
+          return rutina.hora;
+        }),
+      );
     },
 
     async guardarEnergia(fecha, nivel) {

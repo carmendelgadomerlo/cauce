@@ -31,13 +31,13 @@ test("cada uno guarda la hora en que se marcó, sin tocar los demás", async () 
   const id = await anadir("Uno");
   await anadir("Dos");
   await deHoy();
-  assert.equal(await almacen.marcarRutina(HOY, `suplementos:${id}`, true), "09:05");
+  assert.deepEqual(await almacen.marcarRutinas(HOY, [`suplementos:${id}`], true), ["09:05"]);
   assert.deepEqual((await deHoy()).map((uno) => uno.hora), ["09:05", null]);
   // Marcarlo otra vez, por ejemplo desde otra pestaña, no cambia la primera hora.
   reloj.ahora = new Date(2027, 0, 6, 14, 30);
-  assert.equal(await almacen.marcarRutina(HOY, `suplementos:${id}`, true), "09:05");
-  assert.equal(await almacen.marcarRutina(HOY, `suplementos:${id}`, false), null);
-  await assert.rejects(almacen.marcarRutina(HOY, "suplementos:otro", true));
+  assert.deepEqual(await almacen.marcarRutinas(HOY, [`suplementos:${id}`], true), ["09:05"]);
+  assert.deepEqual(await almacen.marcarRutinas(HOY, [`suplementos:${id}`], false), [null]);
+  await assert.rejects(almacen.marcarRutinas(HOY, ["suplementos:otro"], true));
 });
 
 test("un olvido de ayer no se acumula hoy, tampoco tras varios días sin abrir", async () => {
@@ -54,7 +54,7 @@ test("lo ya marcado no se pierde al editar o borrar el suplemento", async () => 
   const { almacen, anadir, deHoy } = await preparar();
   const id = await anadir("Uno");
   await deHoy();
-  await almacen.marcarRutina(HOY, `suplementos:${id}`, true);
+  await almacen.marcarRutinas(HOY, [`suplementos:${id}`], true);
   await almacen.guardar("suplementos", { id, nombre: "Otro nombre", momento: "noche", dias: [1], nota: "" });
   assert.equal((await deHoy())[0].hora, "09:05");
   await almacen.borrar("suplementos", id);
@@ -66,7 +66,7 @@ test("Estadísticas cuenta 1 de 2 como la mitad, y no como horas", async () => {
   const id = await anadir("Uno");
   await anadir("Dos");
   await deHoy();
-  await almacen.marcarRutina(HOY, `suplementos:${id}`, true);
+  await almacen.marcarRutinas(HOY, [`suplementos:${id}`], true);
   const tramo = (await almacen.cargarEstadisticas()).semana.at(-1);
   assert.deepEqual(tramo.suplementos, { hechos: 1, previstos: 2 });
   assert.equal(tramo.minutos, 0);

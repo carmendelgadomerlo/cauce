@@ -15,8 +15,8 @@ test("restaurar una copia deja los datos como estaban", async () => {
   assert.deepEqual(JSON.parse(await nuevo.exportar()), datos);
 });
 
-test("acepta copias anteriores al agua y a los suplementos", async () => {
-  const { agua, suplementos, rutinas, ...antigua } = crearDatosDemo();
+test("acepta copias anteriores al agua, los suplementos y el skincare", async () => {
+  const { agua, suplementos, skincare, rutinas, ...antigua } = crearDatosDemo();
   const nuevo = crear();
   await nuevo.restaurar(JSON.stringify(antigua));
   assert.equal((await nuevo.cargarAgua()).objetivo, null);

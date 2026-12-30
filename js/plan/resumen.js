@@ -119,7 +119,7 @@ function sumarRutinas(datos, modulo, desde, hasta) {
   return total;
 }
 
-/** Horas, vasos y suplementos, previstos y hechos hasta `hoy`, por días, semanas y meses. */
+/** Horas, vasos, suplementos y pasos de skincare, previstos y hechos hasta `hoy`, por días, semanas y meses. */
 export function resumirEstadisticas(datos, hoy) {
   const porDia = new Map();
   const apuntar = (clave, lista) => porDia.set(clave, [...(porDia.get(clave) ?? []), ...lista]);
@@ -137,6 +137,7 @@ export function resumirEstadisticas(datos, hoy) {
       ...sumar(lista),
       agua: sumarAgua(datos, desde, fin),
       suplementos: sumarRutinas(datos, "suplementos", desde, fin),
+      skincare: sumarRutinas(datos, "skincare", desde, fin),
     };
   };
 
@@ -150,7 +151,7 @@ export function resumirEstadisticas(datos, hoy) {
   });
 
   const hayDatos = [...semana, ...mes, ...anio].some(
-    (tramo) => tramo.minutos + tramo.agua.previstos + tramo.suplementos.previstos > 0,
+    (tramo) => tramo.minutos + tramo.agua.previstos + tramo.suplementos.previstos + tramo.skincare.previstos > 0,
   );
   return hayDatos ? { semana, mes, anio } : null;
 }
