@@ -6,6 +6,7 @@ import { crearAgua } from "./agua.js";
 import { actualizarBarra, crearBarra, montarPantalla, textoHoras } from "./comunes.js";
 import { abrirEditor } from "./editor.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
+import { crearSuplementos } from "./suplementos.js";
 
 const NIVELES_ENERGIA = ["Muy baja", "Baja", "Media", "Alta", "Muy alta"];
 
@@ -32,6 +33,7 @@ function crearDia(almacen, dia, { titulo, recargar }) {
   const lateral = [];
   if (dia.modulos.has("energia")) lateral.push(crearEnergia(almacen, dia));
   if (dia.vasos) lateral.push(crearAgua(almacen, dia));
+  if (dia.suplementos.length) lateral.push(crearSuplementos(almacen, dia));
   if (horas.hayMinutos) lateral.push(horas.tarjeta);
   if (dia.proyectos.length) lateral.push(crearProyectos(dia.proyectos));
 

@@ -26,7 +26,7 @@ export function mostrarConfigurar(contenedor, almacen, idModulo) {
 }
 
 function crearLista(almacen, coleccion, elementos, { recargar }) {
-  const { singular, femenino, titulo, detalle } = COLECCIONES[coleccion];
+  const { singular, femenino, nota, titulo, detalle } = COLECCIONES[coleccion];
 
   const editar = async (elemento) => {
     if (await abrirEditor(almacen, coleccion, elemento)) recargar();
@@ -75,6 +75,7 @@ function crearLista(almacen, coleccion, elementos, { recargar }) {
     crear(
       "section",
       { class: "tarjeta" },
+      nota ? crear("p", { class: "texto-suave" }, nota) : "",
       filas.length
         ? crear("ul", { class: "lista" }, ...filas)
         : crear("p", {}, `Todavía no hay ${femenino ? "ninguna" : "ningún"} ${singular}.`),

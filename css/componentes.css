@@ -109,6 +109,11 @@
   visibility: visible;
 }
 
+.marcado--hecho {
+  color: var(--color-hecho);
+  font-weight: 700;
+}
+
 /* Interruptor ------------------------------------------------------------ */
 .interruptor {
   display: flex;
