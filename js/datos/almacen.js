@@ -7,6 +7,14 @@ import { COLECCIONES, limpiar } from "../modulos/colecciones.js";
 import { ordenarCitas, proximasCitas } from "../plan/calendario.js";
 import { aClave, aHora } from "../plan/fechas.js";
 import { actividadesDe } from "../plan/actividades.js";
+import { aplicarOpcion, calcularOpciones, maximoParaPendientes } from "../plan/opciones.js";
+import {
+  cambiosVigentes,
+  crearRecolocacion,
+  deshacerRecolocacion,
+  recolocar,
+  recolocarAlDia,
+} from "../plan/recolocacion.js";
 import { avanceSemanal, ponerAlDia, repartir } from "../plan/reparto.js";
 import { minutosHechos, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
 import { ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
@@ -32,7 +40,7 @@ export function crearDatosVacios() {
     actividades: {}, // { "2026-12-30": [lo que ponen los módulos ese día] }
     rutinas: {}, // { "2026-12-30": [suplementos y pasos de skincare, con su hora] }
     agua: { objetivo: null, dias: {} }, // dias: { "2026-12-30": [true, true, false] }
-    aviso: null,
+    recolocacion: crearRecolocacion(), // tareas movidas hoy; ver js/plan/recolocacion.js
   };
 }
 
@@ -52,7 +60,12 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
   /** Datos con lo de hoy ya preparado. Lo usan todas las pantallas que suman, para que coincidan. */
   function leerAlDia() {
     const datos = leer();
-    const cambios = [ponerAlDia(datos, hoy()), ponerAguaAlDia(datos, hoy()), ponerRutinasAlDia(datos, hoy())];
+    const cambios = [
+      recolocarAlDia(datos, hoy(), crearId), // Antes que el reparto, que cuenta con las tareas de cada día.
+      ponerAlDia(datos, hoy()),
+      ponerAguaAlDia(datos, hoy()),
+      ponerRutinasAlDia(datos, hoy()),
+    ];
     if (cambios.includes(true)) persistencia.escribir(datos);
     return datos;
   }
@@ -63,6 +76,11 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     const resultado = accion(datos);
     persistencia.escribir(datos);
     return resultado;
+  }
+
+  /** Prueba otra vez con las tareas que no cabían, salvo si hoy se ha deshecho la recolocación. */
+  function reintentar(datos) {
+    if (datos.recolocacion.dia === hoy() && !datos.recolocacion.deshecho) recolocar(datos, hoy(), crearId);
   }
 
   function lista(datos, coleccion) {
@@ -100,15 +118,28 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       const datos = leerAlDia();
       const fecha = hoy();
       const { modulos } = datos.preferencias;
+      const pendientes = datos.tareas.filter((tarea) => tarea.fecha < fecha && !tarea.hecha);
+      const sinSitio = pendientes.length > 0 && !datos.recolocacion.deshecho;
+      const { falta } = repartir(datos, fecha);
+      const noCaben = datos.objetivos
+        .filter((objetivo) => falta.get(objetivo.id) && objetivo.fechaLimite >= fecha)
+        .map(({ id, titulo, minutosSemana }) => ({ id, titulo, falta: falta.get(id), porSemana: minutosSemana > 0 }));
+      const movidas = cambiosVigentes(datos).map(({ id, partes }) => ({
+        titulo: datos.tareas.find((tarea) => tarea.id === id).titulo,
+        partes,
+      }));
       return {
         fecha,
         modulos: new Set(modulos),
         sinConfigurar: modulos.filter((id) => id !== "plan" && estaVacio(datos, id)),
-        aviso: datos.aviso,
+        movidas,
+        noCaben,
         citas: modulos.includes("calendario") ? ordenarCitas(datos.citas.filter((cita) => cita.fecha === fecha)) : [],
         energia: datos.energia[fecha] ?? null,
         tareas: datos.tareas.filter((tarea) => tarea.fecha === fecha),
-        pendientes: datos.tareas.filter((tarea) => tarea.fecha < fecha && !tarea.hecha),
+        pendientes,
+        // Solo si la app no ha encontrado sitio. `maximo`: horas al día con las que cabrían.
+        sinSitio: sinSitio ? { maximo: maximoParaPendientes(datos, fecha) } : null,
         actividades: actividadesDe(datos, fecha),
         suplementos: rutinasDe(datos, fecha, "suplementos"),
         skincare: rutinasDe(datos, fecha, "skincare"),
@@ -150,7 +181,13 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         .map(([fecha, bloques]) => ({ fecha, minutos: bloques.find((bloque) => bloque.objetivoId === id)?.minutos }))
         .filter((dia) => dia.minutos)
         .sort((uno, otro) => uno.fecha.localeCompare(otro.fecha));
-      return { ...conAvance(datos, objetivo, reparto), proximas, dias, vencido: objetivo.fechaLimite < hoy() };
+      return {
+        ...conAvance(datos, objetivo, reparto),
+        proximas,
+        dias,
+        vencido: objetivo.fechaLimite < hoy(),
+        opciones: calcularOpciones(datos, id, hoy()),
+      };
     },
 
     async cargarPreferencias() {
@@ -165,7 +202,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
 
     // --- Listas: tareas, objetivos, citas y las de cada módulo
     async listar(coleccion) {
-      const elementos = lista(leer(), coleccion);
+      const elementos = lista(leerAlDia(), coleccion);
       // Las tareas ya hechas de otros días no hace falta gestionarlas.
       if (coleccion === "tareas") return elementos.filter((tarea) => !tarea.hecha || tarea.fecha >= hoy());
       return elementos;
@@ -181,7 +218,11 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
           const yaEra = anterior?.minutosSemana > 0;
           if (limpio.minutosSemana) limpio.semanalDesde = (yaEra && anterior.semanalDesde) || hoy();
         }
-        if (elemento.id) return Object.assign(buscar(datos, coleccion, elemento.id), limpio).id;
+        if (elemento.id) {
+          Object.assign(buscar(datos, coleccion, elemento.id), limpio);
+          if (coleccion === "objetivos") reintentar(datos);
+          return elemento.id;
+        }
         const nuevo = { id: crearId(), ...limpio, ...(coleccion === "tareas" ? { hecha: false } : {}) };
         lista(datos, coleccion).push(nuevo);
         return nuevo.id;
@@ -271,10 +312,28 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       });
     },
 
-    async cerrarAviso() {
+    // --- Recolocación
+    async deshacerMovidas() {
+      cambiar(deshacerRecolocacion);
+    },
+
+    /** Cierra el aviso. Las tareas se quedan donde están. */
+    async aceptarMovidas() {
       cambiar((datos) => {
-        datos.aviso = null;
+        datos.recolocacion.cambios = [];
       });
+    },
+
+    /** Aplica una de las opciones de `cargarObjetivo`, si sigue siendo la misma. */
+    async elegirOpcion(id, opcion) {
+      const datos = leer();
+      const texto = JSON.stringify(opcion);
+      if (!calcularOpciones(datos, id, hoy()).some((una) => JSON.stringify(una) === texto)) {
+        throw new Error("Esa opción ya no sirve.");
+      }
+      const nuevos = aplicarOpcion(datos, opcion);
+      reintentar(nuevos);
+      persistencia.escribir(nuevos);
     },
 
     // --- Preferencias
@@ -289,8 +348,9 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
 
     async guardarMaximoDiario(minutos) {
       if (!Number.isInteger(minutos) || minutos < 30 || minutos > 1440) throw new Error("Máximo diario no válido.");
-      cambiar(({ preferencias }) => {
-        preferencias.maximoDiario = minutos;
+      cambiar((datos) => {
+        datos.preferencias.maximoDiario = minutos;
+        reintentar(datos);
       });
     },
 

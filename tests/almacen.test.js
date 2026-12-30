@@ -132,10 +132,12 @@ test("lo marcado se mantiene al recargar y al cambiar la configuración", async 
   assert.deepEqual((await almacen.cargarDia()).actividades.map((una) => una.hecha), [true]);
 });
 
-test("una tarea atrasada queda pendiente y cuenta el día en que se hace", async () => {
+test("una tarea atrasada sin recolocar queda pendiente y cuenta el día en que se hace", async () => {
   const { almacen, reloj } = preparar();
   const id = await almacen.guardar("tareas", TAREA);
   reloj.ahora = new Date(2027, 0, 9, 10);
+  await almacen.cargarDia();
+  await almacen.deshacerMovidas();
   let dia = await almacen.cargarDia();
   assert.equal(dia.tareas.length, 0);
   assert.equal(dia.pendientes[0].id, id);

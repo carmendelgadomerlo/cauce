@@ -4,9 +4,9 @@
 import { actividadesPrevistas, conservarHechas } from "./actividades.js";
 import { limitesSemana, sumarDias } from "./fechas.js";
 
-const BLOQUE = 30; // minutos
+export const BLOQUE = 30; // minutos
 const DIAS_MAXIMOS = 3650; // Límite para fechas muy lejanas.
-const ORDEN_PRIORIDAD = { alta: 0, media: 1, baja: 2 };
+export const ORDEN_PRIORIDAD = { alta: 0, media: 1, baja: 2 };
 
 const sumarMinutos = (lista) => lista.reduce((suma, uno) => suma + uno.minutos, 0);
 const esBloque = (actividad) => Boolean(actividad.objetivoId);
@@ -94,6 +94,20 @@ function colocar(minutos, dias, libre, poner) {
   return Math.max(0, resto);
 }
 
+/** Minutos libres de cada día, de `hoy` a `ultimo`, sin contar los bloques por hacer. */
+export function minutosLibres(datos, hoy, ultimo) {
+  const ocupado = new Map();
+  const ocupar = (dia, minutos) => ocupado.set(dia, (ocupado.get(dia) ?? 0) + minutos);
+  for (const tarea of datos.tareas) ocupar(tarea.fecha, tarea.minutos);
+  for (const bloque of bloquesHechos(datos)) if (bloque.fecha === hoy) ocupar(hoy, bloque.minutos);
+  const libre = new Map();
+  for (let dia = hoy; dia <= ultimo && libre.size < DIAS_MAXIMOS; dia = sumarDias(dia, 1)) {
+    const otras = dia === hoy ? otrasDeHoy(datos, hoy) : actividadesPrevistas(datos, dia);
+    libre.set(dia, Math.max(0, datos.preferencias.maximoDiario - (ocupado.get(dia) ?? 0) - sumarMinutos(otras)));
+  }
+  return libre;
+}
+
 /**
  * Reparte las horas desde `hoy`. Nunca supera el máximo diario, contando lo que ya hay cada día.
  * Orden: fecha límite más cercana, después prioridad y después antigüedad.
@@ -116,18 +130,8 @@ export function repartir(datos, hoy) {
     .map(({ objetivo }) => objetivo);
   if (objetivos.length === 0) return { porDia, falta };
 
-  // Minutos libres de cada día, hasta la última fecha límite.
-  const ultimo = objetivos.at(-1).fechaLimite;
   const hechos = bloquesHechos(datos);
-  const ocupado = new Map();
-  const ocupar = (dia, minutos) => ocupado.set(dia, (ocupado.get(dia) ?? 0) + minutos);
-  for (const tarea of datos.tareas) ocupar(tarea.fecha, tarea.minutos);
-  for (const bloque of hechos) if (bloque.fecha === hoy) ocupar(hoy, bloque.minutos);
-  const libre = new Map();
-  for (let dia = hoy; dia <= ultimo && libre.size < DIAS_MAXIMOS; dia = sumarDias(dia, 1)) {
-    const otras = dia === hoy ? otrasDeHoy(datos, hoy) : actividadesPrevistas(datos, dia);
-    libre.set(dia, Math.max(0, datos.preferencias.maximoDiario - (ocupado.get(dia) ?? 0) - sumarMinutos(otras)));
-  }
+  const libre = minutosLibres(datos, hoy, objetivos.at(-1).fechaLimite);
   const todos = [...libre.keys()];
 
   for (const objetivo of objetivos) {

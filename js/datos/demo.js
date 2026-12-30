@@ -33,7 +33,9 @@ export function crearDatosDemo(ahora = new Date()) {
     tarea("Repasar el tema 4", 90, hoy, "ingles", true),
     tarea("Editar las fotos del mercado", 60, hoy, "fotos"),
     tarea("Llamar a la biblioteca", 15, hoy),
+    // Sin hacer: el almacén las recoloca al abrir la demo.
     tarea("Ordenar los apuntes", 30, dentroDe(-1), "ingles"),
+    tarea("Arreglar la bicicleta", 60, dentroDe(-2)),
     tarea("Repasar el tema 5", 90, dentroDe(1), "ingles"),
     tarea("Practicar la escucha", 120, dentroDe(2), "ingles"),
     tarea("Elegir las diez mejores fotos", 60, dentroDe(2), "fotos"),
@@ -88,7 +90,6 @@ export function crearDatosDemo(ahora = new Date()) {
       maximoDiario: 300,
       modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "calendario", "estadisticas"],
     },
-    aviso: { minutos: 120, asunto: "estudio", fecha: dentroDe(2) },
     tareas,
     objetivos: [
       { id: "novelas", titulo: "Leer tres novelas", periodo: "mensual", fechaLimite: dentroDe(21), minutos: 1080, minutosSemana: 0, prioridad: "baja" },

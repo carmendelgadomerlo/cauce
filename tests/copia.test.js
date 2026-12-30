@@ -6,7 +6,7 @@ import { crearDatosDemo, crearPersistenciaMemoria } from "../js/datos/demo.js";
 const crear = (datos = crearDatosVacios()) => crearAlmacen(crearPersistenciaMemoria(datos));
 
 test("restaurar una copia deja los datos como estaban", async () => {
-  const datos = { ...crearDatosDemo(), aviso: null };
+  const datos = { ...crearDatosDemo(), recolocacion: { dia: null, deshecho: false, cambios: [] } };
   const texto = await crear(datos).exportar();
   const nuevo = crear();
   assert.deepEqual(await nuevo.revisarCopia(texto), { tareas: datos.tareas.length, objetivos: 3 });

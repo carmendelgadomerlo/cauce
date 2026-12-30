@@ -79,9 +79,14 @@ export function leerCopia(texto, vacios) {
 
   exigir(esObjeto(datos.agua) && (datos.agua.objetivo === null || esObjetivoAgua(datos.agua.objetivo)));
 
+  // De la recolocación solo se conserva el día, para no mover dos veces. El aviso no se restaura.
+  const { dia, deshecho } = datos.recolocacion ?? {};
+  exigir((dia === null || esClave(dia)) && typeof deshecho === "boolean");
+
   return {
     ...vacios,
     ...listas,
+    recolocacion: { dia, deshecho, cambios: [] },
     preferencias: {
       maximoDiario,
       modulos: ["plan", ...new Set(modulos.filter((id) => id !== "plan" && buscarModulo(id)?.disponible))],
