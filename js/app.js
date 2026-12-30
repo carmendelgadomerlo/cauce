@@ -1,5 +1,9 @@
-import { crearAlmacenDemo } from "./datos/demo.js";
+import { crearAlmacen, crearDatosVacios } from "./datos/almacen.js";
+import { crearDatosDemo, crearPersistenciaMemoria } from "./datos/demo.js";
+import { crearPersistenciaLocal } from "./datos/local.js";
+import { simularEstado } from "./datos/pruebas.js";
 import { mostrarAjustes } from "./pantallas/ajustes.js";
+import { mostrarConfigurar } from "./pantallas/configurar.js";
 import { mostrarEntrada } from "./pantallas/entrada.js";
 import { mostrarEstadisticas } from "./pantallas/estadisticas.js";
 import { mostrarHoy } from "./pantallas/hoy.js";
@@ -8,12 +12,67 @@ import { mostrarModulos } from "./pantallas/modulos.js";
 import { mostrarPrimerosPasos } from "./pantallas/primeros-pasos.js";
 import { mostrarSemana } from "./pantallas/semana.js";
 import { mostrarObjetivo, mostrarVision } from "./pantallas/vision.js";
+import { aClave } from "./plan/fechas.js";
 
-// Solo para pruebas: index.html?estado=vacia, cargando o error.
-const estado = new URLSearchParams(location.search).get("estado");
-const almacen = crearAlmacenDemo(estado);
 const contenedor = document.querySelector("#pantalla");
 const navegacion = document.querySelector(".navegacion");
+const cintaDemo = document.querySelector(".cinta-demo");
+
+// --- Demo o datos propios
+
+const CLAVE_MODO = "cauce:modo";
+
+const crearDemo = (datos) => ({ ...crearAlmacen(crearPersistenciaMemoria(datos)), esDemo: true });
+const crearPropio = () => ({ ...crearAlmacen(crearPersistenciaLocal(localStorage)), esDemo: false });
+
+/** El navegador puede tener bloqueado el almacenamiento. En ese caso no hay datos propios. */
+function hayDatosPropios() {
+  try {
+    return crearPersistenciaLocal(localStorage).existe();
+  } catch {
+    return false;
+  }
+}
+
+function enDemo() {
+  try {
+    return sessionStorage.getItem(CLAVE_MODO) === "demo";
+  } catch {
+    return false;
+  }
+}
+
+function elegirAlmacen() {
+  // Solo para desarrollar: index.html?estado=vacia, cargando o error. No toca los datos propios.
+  const estado = new URLSearchParams(location.search).get("estado");
+  if (estado) return simularEstado(crearDemo(estado === "vacia" ? crearDatosVacios() : crearDatosDemo()), estado);
+  if (enDemo()) return crearDemo(crearDatosDemo());
+  if (hayDatosPropios()) return crearPropio();
+  return null;
+}
+
+let almacen = elegirAlmacen();
+
+function verDemo() {
+  almacen = crearDemo(crearDatosDemo());
+  try {
+    // Solo recuerda que esta pestaña está en la demo. Los datos no se guardan.
+    sessionStorage.setItem(CLAVE_MODO, "demo");
+  } catch {
+    // Sin almacenamiento, la demo dura hasta recargar.
+  }
+  location.hash = "#/hoy";
+}
+
+function empezar() {
+  const esNuevo = !hayDatosPropios();
+  if (esNuevo) crearPersistenciaLocal(localStorage).escribir(crearDatosVacios());
+  sessionStorage.removeItem(CLAVE_MODO);
+  almacen = crearPropio();
+  location.hash = esNuevo ? "#/primeros-pasos" : "#/hoy";
+}
+
+// --- Pantallas
 
 // `menu`: enlace de la barra que se resalta, si no es el de la propia pantalla.
 // `sinBarra`: la pantalla se ve antes de entrar en la app.
@@ -26,9 +85,14 @@ const RUTAS = {
   },
   mas: { nombre: "Más", mostrar: mostrarMas },
   modulos: { nombre: "Mis módulos", mostrar: mostrarModulos, menu: "mas" },
+  configurar: { nombre: "Configurar", mostrar: mostrarConfigurar, menu: "mas" },
   estadisticas: { nombre: "Estadísticas", mostrar: mostrarEstadisticas, menu: "mas" },
   ajustes: { nombre: "Ajustes", mostrar: mostrarAjustes, menu: "mas" },
-  entrada: { nombre: "Entrada", mostrar: mostrarEntrada, sinBarra: true },
+  entrada: {
+    nombre: "Entrada",
+    mostrar: (destino) => mostrarEntrada(destino, { hayDatos: hayDatosPropios(), empezar, verDemo }),
+    sinBarra: true,
+  },
   "primeros-pasos": { nombre: "Primeros pasos", mostrar: mostrarPrimerosPasos, sinBarra: true },
 };
 
@@ -38,25 +102,49 @@ function leerDireccion() {
   return Object.hasOwn(RUTAS, ruta) ? { ruta, id } : { ruta: "hoy" };
 }
 
+let diaMostrado;
+
 function navegar() {
   const { ruta, id } = leerDireccion();
+  if (!almacen && ruta !== "entrada") {
+    location.replace("#/entrada");
+    return;
+  }
+  for (const ventana of document.querySelectorAll("dialog[open]")) ventana.close();
+
   const { nombre, mostrar, menu, sinBarra = false } = RUTAS[ruta];
   mostrar(contenedor, almacen, id);
+  diaMostrado = aClave(new Date());
   document.title = `${nombre} · Cauce`;
   navegacion.hidden = sinBarra;
+  cintaDemo.hidden = sinBarra || !almacen?.esDemo;
 
   for (const enlace of navegacion.querySelectorAll("a")) {
     // "page" es la pantalla exacta; "true", una que cuelga de ella.
     if (enlace.hash === `#/${menu ?? ruta}`) enlace.setAttribute("aria-current", id || menu ? "true" : "page");
     else enlace.removeAttribute("aria-current");
   }
+  actualizarMenu();
 }
+
+/** «Visión» solo sale en la barra si su módulo está activo. */
+async function actualizarMenu() {
+  const modulos = await almacen?.cargarMenu().catch(() => null);
+  if (modulos) navegacion.querySelector('a[href="#/vision"]').parentElement.hidden = !modulos.has("vision");
+}
+
+window.addEventListener("cauce:modulos", actualizarMenu);
 
 window.addEventListener("hashchange", () => {
   navegar();
   // Al cambiar de pantalla, el teclado y los lectores empiezan por el título.
   window.scrollTo(0, 0);
-  contenedor.querySelector("h1").focus({ preventScroll: true });
+  contenedor.querySelector("h1")?.focus({ preventScroll: true });
+});
+
+// Si la app se queda abierta de un día para otro, se pone al día al volver a ella.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && diaMostrado !== aClave(new Date())) navegar();
 });
 
 navegar();

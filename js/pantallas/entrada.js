@@ -1,15 +1,27 @@
-import { crear } from "../dom.js";
+import { crear, crearBoton } from "../dom.js";
+import { ocultarMensajes } from "./mensajes.js";
 
-export function mostrarEntrada(contenedor) {
+/** `hayDatos`: ya existen datos propios en este navegador. */
+export function mostrarEntrada(contenedor, { hayDatos, empezar, verDemo }) {
   // Existe desde el principio, vacío, para que los lectores de pantalla anuncien el cambio.
   const mensaje = crear("p", { role: "status" });
+  ocultarMensajes();
 
-  const crearPendiente = (nombre) => {
-    const boton = crear("button", { class: "boton boton--secundario", type: "button" }, nombre);
-    boton.addEventListener("click", () => {
-      mensaje.textContent = `«${nombre}» aún no está disponible. Mientras tanto, puedes ver la demo.`;
-    });
-    return boton;
+  const crearPendiente = (nombre) =>
+    crearBoton(
+      nombre,
+      () => {
+        mensaje.textContent = `«${nombre}» aún no está disponible. Mientras tanto, puedes empezar en este navegador.`;
+      },
+      "boton boton--secundario",
+    );
+
+  const alEmpezar = () => {
+    try {
+      empezar();
+    } catch {
+      mensaje.textContent = "Este navegador no deja guardar datos. Puedes ver la demo o probar con otro.";
+    }
   };
 
   contenedor.replaceChildren(
@@ -22,10 +34,16 @@ export function mostrarEntrada(contenedor) {
         crear("img", { src: "assets/logo/cauce-logo.svg", alt: "Cauce", width: "280", height: "78" }),
       ),
       crear("p", { class: "texto-grande" }, "Si el día se tuerce, tu plan vuelve a su cauce."),
-      crear("a", { class: "boton", href: "#/hoy" }, "Ver demo"),
+      crearBoton(hayDatos ? "Seguir con mis datos" : "Empezar con mis datos", alEmpezar),
+      crearBoton("Ver demo", verDemo, "boton boton--secundario"),
       crearPendiente("Crear cuenta"),
       crearPendiente("Iniciar sesión"),
       mensaje,
+      crear(
+        "p",
+        { class: "texto-suave" },
+        "Tus datos se guardan solo en este navegador, sin cifrar. Si borras los datos del navegador, se pierden. Puedes descargar una copia en Ajustes.",
+      ),
     ),
   );
 }
