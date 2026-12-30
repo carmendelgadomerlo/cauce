@@ -2,6 +2,7 @@
 import { crear } from "../dom.js";
 import { saludar } from "../plan/saludo.js";
 import { crearCabecera, crearTituloSeccion, montarPantalla } from "./comunes.js";
+import { crearQueNoSeTePase } from "./renovaciones.js";
 import { crearTarjetas } from "./tarjetas.js";
 import { crearTuDia } from "./tu-dia.js";
 
@@ -24,7 +25,12 @@ export function mostrarInicio(contenedor, almacen) {
     pintar: (dia, pantalla) => {
       pantalla.titulo.textContent = saludar(new Date(), dia.nombre);
       pintarFrase(frase, dia.frase);
-      return [crearDeUnVistazo(almacen, dia, pantalla.recargar), crearTuDia(almacen, dia, pantalla.recargar)];
+      const parejas = dia.modulos.has("renovaciones") ? [crearQueNoSeTePase(dia)] : [];
+      return [
+        crearDeUnVistazo(almacen, dia, pantalla.recargar),
+        crearTuDia(almacen, dia, pantalla.recargar),
+        parejas.length ? crear("div", { class: "parejas" }, ...parejas) : "",
+      ];
     },
   });
 }

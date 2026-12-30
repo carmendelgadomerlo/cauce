@@ -13,6 +13,7 @@ import { mostrarModulo } from "./pantallas/modulo.js";
 import { mostrarModulos } from "./pantallas/modulos.js";
 import { mostrarPortada } from "./pantallas/portada.js";
 import { mostrarPrimerosPasos } from "./pantallas/primeros-pasos.js";
+import { mostrarRenovaciones } from "./pantallas/renovaciones.js";
 import { mostrarObjetivo, mostrarVision } from "./pantallas/vision.js";
 import { aClave } from "./plan/fechas.js";
 
@@ -88,6 +89,7 @@ const RUTAS = {
   mas: { nombre: "Más", mostrar: mostrarMas },
   modulos: { nombre: "Mis módulos", mostrar: mostrarModulos, menu: "mas" },
   modulo: { nombre: (id) => buscarModulo(id)?.nombre ?? "Módulo", mostrar: mostrarModulo, menu: "inicio" },
+  renovaciones: { nombre: "Renovaciones", mostrar: mostrarRenovaciones, menu: "inicio" },
   estadisticas: { nombre: "Estadísticas", mostrar: mostrarEstadisticas, menu: "mas" },
   ajustes: { nombre: "Ajustes", mostrar: mostrarAjustes, menu: "mas" },
   entrada: {

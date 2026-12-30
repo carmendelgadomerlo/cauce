@@ -3,6 +3,7 @@ import { crearCabecera } from "./comunes.js";
 
 const ENLACES = [
   { href: "#/modulos", nombre: "Mis módulos", detalle: "Elige qué quieres organizar y configúralo." },
+  { href: "#/renovaciones", nombre: "Renovaciones", detalle: "Lo que caduca o se repite, con sus fechas.", modulo: "renovaciones" },
   { href: "#/estadisticas", nombre: "Estadísticas", detalle: "Tus horas por semana, mes y año.", modulo: "estadisticas" },
   { href: "#/ajustes", nombre: "Ajustes", detalle: "Tu nombre, las frases, las horas máximas y tus datos." },
 ];

@@ -336,6 +336,54 @@
   margin-bottom: 0.875rem;
 }
 
+/* Secciones de dos en dos. La última, si va sola, ocupa todo el ancho. */
+.parejas {
+  display: grid;
+  gap: var(--espacio-xl) 0.875rem;
+}
+
+.parejas > * {
+  min-width: 0;
+}
+
+@media (min-width: 60rem) {
+  .parejas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .parejas > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Renovaciones */
+.filtro {
+  max-width: 20rem;
+}
+
+.renovacion .elemento__acciones .boton {
+  padding-inline: var(--espacio-m);
+  white-space: nowrap;
+}
+
+.total {
+  padding-top: var(--espacio-s);
+  border-top: 1px solid var(--linea);
+}
+
+.historial summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--alto-tactil);
+  font-size: var(--texto-s);
+  cursor: pointer;
+}
+
+.historial__lista {
+  padding-left: var(--espacio-l);
+  font-size: var(--texto-s);
+}
+
 .agenda {
   padding: 0;
   list-style: none;

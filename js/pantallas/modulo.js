@@ -2,7 +2,7 @@ import { crear, crearBoton, crearBotonIcono } from "../dom.js";
 import { buscarModulo, rutaDe } from "../modulos/catalogo.js";
 import { COLECCIONES } from "../modulos/colecciones.js";
 import { crearAgua, crearConfigurarAgua } from "./agua.js";
-import { crearFila, crearVacio, crearVolver, formatearFecha, montarPantalla } from "./comunes.js";
+import { crearApagado, crearFila, crearVacio, crearVolver, formatearFecha, montarPantalla } from "./comunes.js";
 import { abrirEditor, borrarElemento } from "./editor.js";
 import { crearEnergia } from "./energia.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
@@ -36,9 +36,7 @@ function crearApartado(almacen, modulo, { dia, agua, elementos }, pantalla) {
   const { id, ruta } = modulo;
   const partes = [];
   if (!dia.modulos.has(id)) {
-    const aviso = crearVacio("Este módulo está apagado", "Sus datos siguen guardados. Actívalo en Mis módulos para verlo en Inicio.");
-    aviso.append(crear("a", { class: "enlace-suelto", href: "#/modulos" }, "Ir a Mis módulos"));
-    partes.push(aviso);
+    partes.push(crearApagado());
   } else {
     partes.push(...(HOY[id]?.(almacen, dia, pantalla.recargar) ?? []));
   }

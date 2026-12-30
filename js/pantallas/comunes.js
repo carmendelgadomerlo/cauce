@@ -108,6 +108,13 @@ export function crearVacio(titulo, texto) {
   return crear("section", { class: "tarjeta vacio" }, crear("h2", {}, titulo), crear("p", {}, texto));
 }
 
+/** Aviso de que un módulo está apagado. Sus datos se pueden seguir viendo. */
+export function crearApagado() {
+  const aviso = crearVacio("Este módulo está apagado", "Sus datos siguen guardados. Actívalo en Mis módulos para verlo en Inicio.");
+  aviso.append(crear("a", { class: "enlace-suelto", href: "#/modulos" }, "Ir a Mis módulos"));
+  return aviso;
+}
+
 /** Barra de horas. Va siempre acompañada de los números escritos. */
 export function crearBarra(etiqueta, hechos, minutos) {
   const barra = crear("progress", { class: "barra", "aria-label": etiqueta });
