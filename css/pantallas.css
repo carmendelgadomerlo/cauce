@@ -349,11 +349,131 @@
 @media (min-width: 60rem) {
   .parejas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--espacio-l);
   }
 
   .parejas > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
+}
+
+/* Tus días: una columna por semana y una fila por día de la semana. */
+.dias__caja {
+  padding: 3px; /* para que quepa el foco */
+  overflow-x: auto;
+}
+
+.dias {
+  display: grid;
+  grid-template-columns: repeat(var(--semanas), minmax(0, 1fr));
+  gap: 3px;
+}
+
+.dias--anio {
+  grid-template-columns: 2rem repeat(var(--semanas), minmax(0.75rem, 1fr));
+  min-width: 52rem;
+}
+
+.dias__fila {
+  display: contents;
+}
+
+.dias__mes {
+  grid-row: 1;
+  grid-column-end: span 4;
+  font-size: 0.75rem;
+}
+
+.dias__dia {
+  align-self: center;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.dia-celda {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 20%;
+  background: var(--linea);
+  cursor: pointer;
+}
+
+.dia-celda:disabled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--linea);
+  cursor: default;
+}
+
+.dia-celda[data-animo="genial"] {
+  background: var(--color-hecho);
+}
+
+.dia-celda[data-animo="bien"] {
+  background: var(--bien);
+}
+
+.dia-celda[data-animo="regular"] {
+  background: var(--girasol);
+}
+
+.dia-celda[aria-selected="true"] {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 1px;
+}
+
+.dia-celda:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 1px;
+}
+
+.leyenda .dia-celda,
+.animo .dia-celda {
+  flex: none;
+  width: 0.875rem;
+}
+
+/* Los cuadraditos son pequeños: con estas flechas se va día a día en el móvil. */
+.dias__detalle,
+.anio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-s);
+  text-align: center;
+}
+
+.anio {
+  justify-content: flex-start;
+}
+
+.dias__texto strong {
+  display: inline-block;
+}
+
+.dias__texto strong::first-letter {
+  text-transform: uppercase;
+}
+
+.animo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-s);
+  min-height: var(--alto-tactil);
+  padding: 0 var(--espacio-m);
+  border: 2px solid var(--color-accion);
+  border-radius: var(--radio-total);
+  background: transparent;
+  color: var(--color-accion);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.animo[aria-pressed="true"] {
+  background: var(--color-accion);
+  color: var(--nata);
 }
 
 /* Renovaciones */
@@ -443,6 +563,8 @@
   padding: var(--espacio-s) var(--espacio-xs);
   border: 2px solid var(--color-accion);
   border-radius: var(--radio-m);
+  background: transparent;
+  color: inherit;
   text-align: center;
   cursor: pointer;
 }
@@ -460,6 +582,7 @@
 }
 
 .energia__opcion:has(:checked),
+.energia__opcion[aria-pressed="true"],
 .segmento:has(:checked) {
   background: var(--color-accion);
   color: var(--papel);

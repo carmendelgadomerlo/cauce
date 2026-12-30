@@ -3,6 +3,7 @@ import { buscarModulo, rutaDe } from "../modulos/catalogo.js";
 import { COLECCIONES } from "../modulos/colecciones.js";
 import { crearAgua, crearConfigurarAgua } from "./agua.js";
 import { crearApagado, crearFila, crearVacio, crearVolver, formatearFecha, montarPantalla } from "./comunes.js";
+import { crearTusDias } from "./dias.js";
 import { abrirEditor, borrarElemento } from "./editor.js";
 import { crearEnergia } from "./energia.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
@@ -52,6 +53,7 @@ const HOY = {
   agua: (almacen, dia) => (dia.vasos ? [crearAgua(almacen, dia)] : []),
   suplementos: (almacen, dia) => (dia.suplementos.length ? [crearSuplementos(almacen, dia)] : []),
   skincare: (almacen, dia) => (dia.skincare.length ? [crearSkincare(almacen, dia)] : []),
+  dias: (almacen, dia) => [crearTusDias(almacen, dia)],
   energia: (almacen, dia, recargar) => [crearEnergia(almacen, dia, recargar)],
   deporte: (almacen, { apuntes: { deporte } }, recargar) =>
     crearApuntes(almacen, "deporte", "Apuntar minutos", deporte, recargar, ({ titulo, hechos, previstos }) => ({ titulo, hechos, minutos: previstos, detalle: "Hoy" })),

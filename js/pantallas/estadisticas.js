@@ -3,6 +3,7 @@ import { textoVasos } from "../modulos/agua.js";
 import { DIAS } from "../modulos/colecciones.js";
 import { deClave } from "../plan/fechas.js";
 import { crearFila, crearVacio, crearVolver, crearBarra, montarPantalla, textoHoras } from "./comunes.js";
+import { crearAnio } from "./dias.js";
 import { textoMarcados, textoPasos } from "./rutinas.js";
 
 const formato = (opciones) => new Intl.DateTimeFormat("es-ES", opciones);
@@ -26,8 +27,13 @@ export function mostrarEstadisticas(contenedor, almacen) {
     clase: "pila",
     cargando: "Cargando tus estadísticas…",
     error: "No he podido cargar tus estadísticas",
-    pedir: () => almacen.cargarEstadisticas(),
-    pintar: crearEstadisticas,
+    pedir: async () => ({ datos: await almacen.cargarEstadisticas(), animo: await almacen.cargarAnimo() }),
+    pintar: ({ datos, animo }) => {
+      const partes = crearEstadisticas(datos);
+      // Un año vacío no dice nada: sale cuando hay alguna respuesta.
+      if (animo && Object.keys(animo).length) partes.push(crearAnio(almacen, animo));
+      return partes;
+    },
   });
 }
 
