@@ -15,8 +15,8 @@ test("restaurar una copia deja los datos como estaban", async () => {
   assert.deepEqual(JSON.parse(await nuevo.exportar()), datos);
 });
 
-test("acepta copias anteriores al agua, los suplementos y el skincare", async () => {
-  const { agua, suplementos, skincare, rutinas, ...antigua } = crearDatosDemo();
+test("acepta copias anteriores al agua, los suplementos, el skincare y las citas", async () => {
+  const { agua, suplementos, skincare, rutinas, citas, ...antigua } = crearDatosDemo();
   const nuevo = crear();
   await nuevo.restaurar(JSON.stringify(antigua));
   assert.equal((await nuevo.cargarAgua()).objetivo, null);
@@ -43,6 +43,7 @@ test("rechaza una copia no válida y conserva lo que había", async () => {
     romper((datos) => (datos.agua.dias["2027-01-01"] = ["sí"])),
     romper((datos) => (datos.actividades["2027-01-01"] = [null])),
     romper((datos) => (datos.preferencias = null)),
+    romper((datos) => (datos.citas[0].hora = "24:00")),
     romper((datos) => (datos.suplementos[0].dias = [])),
     romper((datos) => (datos.rutinas["2027-01-01"] = [{ ...Object.values(datos.rutinas)[0][0], hora: "25:00" }])),
   ];

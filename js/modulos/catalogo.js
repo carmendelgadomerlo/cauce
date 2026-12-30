@@ -2,6 +2,7 @@
 // - `fijo`: siempre activo, no se puede apagar.
 // - `disponible`: ya está construido. El resto sale como «Próximamente».
 // - `coleccion`: la lista que se edita en su pantalla «Configurar».
+// - `ruta`: tiene su propia pantalla, donde se añade y se edita todo.
 // - `configurable`: tiene pantalla «Configurar», pero no es una lista.
 export const MODULOS = [
   { id: "plan", nombre: "Plan diario", descripcion: "Tareas con tick y horas totales.", fijo: true, disponible: true, coleccion: "tareas" },
@@ -14,7 +15,7 @@ export const MODULOS = [
   { id: "proyectos", nombre: "Proyectos", descripcion: "Ideas, siguiente paso y horas.", disponible: true, coleccion: "proyectos" },
   { id: "libros", nombre: "Libros", descripcion: "Pendientes, leyendo y leídos.", disponible: true, coleccion: "libros" },
   { id: "guardados", nombre: "Guardados", descripcion: "Enlaces de sitios y planes." },
-  { id: "calendario", nombre: "Calendario", descripcion: "Tus citas del mes." },
+  { id: "calendario", nombre: "Calendario", descripcion: "Tus citas del mes.", disponible: true, ruta: "#/calendario" },
   { id: "patrimonio", nombre: "Patrimonio", descripcion: "Saldos apuntados a mano y su evolución." },
   { id: "compra", nombre: "Lista de la compra", descripcion: "Lo que hay, se acaba o falta." },
   { id: "articulacion", nombre: "Articulación verbal", descripcion: "Ejercicios para hablar con más claridad." },

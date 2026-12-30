@@ -86,7 +86,7 @@ export function crearDatosDemo(ahora = new Date()) {
     ...crearDatosVacios(),
     preferencias: {
       maximoDiario: 300,
-      modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "estadisticas"],
+      modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "calendario", "estadisticas"],
     },
     aviso: { minutos: 120, asunto: "estudio", fecha: dentroDe(2) },
     tareas,
@@ -103,6 +103,13 @@ export function crearDatosDemo(ahora = new Date()) {
     libros: [
       { id: "faro", titulo: "El faro de papel", estado: "leyendo", paginas: 20, minutos: 30 },
       { id: "tren", titulo: "Trenes de madrugada", estado: "pendiente", paginas: 0, minutos: 0 },
+    ],
+    citas: [
+      { id: "cita-1", titulo: "Taller de cerámica", fecha: hoy, hora: "18:00", tipo: "otro", nota: "Llevar delantal" },
+      { id: "cita-2", titulo: "Comida familiar", fecha: dentroDe(2), hora: null, tipo: "familia", nota: "" },
+      { id: "cita-3", titulo: "Revisión de la vista", fecha: dentroDe(6), hora: "10:15", tipo: "medico", nota: "" },
+      { id: "cita-4", titulo: "Reunión de equipo", fecha: dentroDe(6), hora: "09:00", tipo: "trabajo", nota: "" },
+      { id: "cita-5", titulo: "Visita al museo", fecha: dentroDe(-4), hora: "11:30", tipo: "otro", nota: "" },
     ],
     suplementos,
     skincare,

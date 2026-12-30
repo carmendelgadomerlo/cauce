@@ -4,12 +4,15 @@
 import { buscarModulo } from "../modulos/catalogo.js";
 import { esObjetivoAgua, ponerAguaAlDia } from "../modulos/agua.js";
 import { COLECCIONES, limpiar } from "../modulos/colecciones.js";
+import { ordenarCitas, proximasCitas } from "../plan/calendario.js";
 import { aClave, aHora } from "../plan/fechas.js";
 import { actividadesDe, minutosHechos, ponerAlDia, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
 import { ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
 import { leerCopia } from "./copia.js";
 
 export const VERSION = 1;
+
+const CITAS_EN_SEMANA = 5;
 
 export function crearDatosVacios() {
   return {
@@ -22,6 +25,7 @@ export function crearDatosVacios() {
     skincare: [],
     proyectos: [],
     libros: [],
+    citas: [],
     energia: {}, // { "2026-12-30": 3 }
     actividades: {}, // { "2026-12-30": [lo que ponen los módulos ese día] }
     rutinas: {}, // { "2026-12-30": [suplementos y pasos de skincare, con su hora] }
@@ -93,6 +97,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         modulos: new Set(modulos),
         sinConfigurar: modulos.filter((id) => id !== "plan" && estaVacio(datos, id)),
         aviso: datos.aviso,
+        citas: modulos.includes("calendario") ? ordenarCitas(datos.citas.filter((cita) => cita.fecha === fecha)) : [],
         energia: datos.energia[fecha] ?? null,
         tareas: datos.tareas.filter((tarea) => tarea.fecha === fecha),
         pendientes: datos.tareas.filter((tarea) => tarea.fecha < fecha && !tarea.hecha),
@@ -107,7 +112,12 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     },
 
     async cargarSemana() {
-      return resumirSemana(leerAlDia(), hoy());
+      const datos = leerAlDia();
+      const conCitas = datos.preferencias.modulos.includes("calendario");
+      return {
+        ...resumirSemana(datos, hoy()),
+        citas: conCitas ? proximasCitas(datos.citas, hoy(), CITAS_EN_SEMANA) : [],
+      };
     },
 
     async cargarEstadisticas() {
@@ -139,7 +149,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       return { objetivo: leer().agua.objetivo };
     },
 
-    // --- Listas: tareas, objetivos, deporte, proyectos y libros
+    // --- Listas: tareas, objetivos, citas y las de cada módulo
     async listar(coleccion) {
       const elementos = lista(leer(), coleccion);
       // Las tareas ya hechas de otros días no hace falta gestionarlas.

@@ -1,7 +1,7 @@
 // Qué se puede guardar en cada lista y con qué reglas.
 // De aquí salen los formularios, los textos de cada fila y la validación del almacén.
 import { formatearDuracion } from "../plan/duracion.js";
-import { esClave } from "../plan/fechas.js";
+import { esClave, esHora } from "../plan/fechas.js";
 
 export const DIAS = [
   { id: 1, nombre: "Lunes", corto: "Lun" },
@@ -34,6 +34,12 @@ const ESTADOS_PROYECTO = [
   opcion("en-marcha", "En marcha"),
   opcion("en-pausa", "En pausa"),
   opcion("terminado", "Terminado"),
+];
+const TIPOS_CITA = [
+  opcion("medico", "Médico"),
+  opcion("familia", "Familia"),
+  opcion("trabajo", "Trabajo"),
+  opcion("otro", "Otro"),
 ];
 const ESTADOS_LIBRO = [opcion("pendiente", "Pendiente"), opcion("leyendo", "Leyendo"), opcion("leido", "Leído")];
 
@@ -140,6 +146,19 @@ export const COLECCIONES = {
         proyecto.minutos ? formatearDuracion(proyecto.minutos) : "",
       ),
   },
+  citas: {
+    singular: "cita",
+    femenino: true,
+    campos: [
+      { id: "titulo", etiqueta: "Cita", tipo: "texto", obligatorio: true, maximo: 120 },
+      { id: "fecha", etiqueta: "Día", tipo: "fecha", obligatorio: true },
+      { id: "hora", etiqueta: "Hora", tipo: "hora" },
+      { id: "tipo", etiqueta: "Tipo", tipo: "opcion", opciones: TIPOS_CITA, inicial: "otro" },
+      { id: "nota", etiqueta: "Nota", tipo: "texto", maximo: 200 },
+    ],
+    titulo: (cita) => cita.titulo,
+    detalle: (cita) => unir(cita.hora ?? "Sin hora", nombreDe(TIPOS_CITA, cita.tipo)),
+  },
   libros: {
     singular: "libro",
     campos: [
@@ -178,6 +197,9 @@ function limpiarCampo(campo, valor) {
     case "fecha":
       if (!esClave(valor)) throw fallo();
       return valor;
+    case "hora":
+      if (valor && !esHora(valor)) throw fallo();
+      return valor || null;
     case "opcion":
       if (!campo.opciones.some((una) => una.id === valor)) throw fallo();
       return valor;

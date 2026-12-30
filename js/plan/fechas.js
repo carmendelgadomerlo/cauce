@@ -11,6 +11,8 @@ export function aClave(fecha) {
 /** Date → «09:05», según la hora del dispositivo. */
 export const aHora = (fecha) => `${dosCifras(fecha.getHours())}:${dosCifras(fecha.getMinutes())}`;
 
+export const esHora = (valor) => typeof valor === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(valor);
+
 /** «2026-12-30» → Date a medianoche de ese día. */
 export function deClave(clave) {
   const [anio, mes, dia] = clave.split("-").map(Number);

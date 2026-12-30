@@ -3,7 +3,7 @@
 import { buscarModulo } from "../modulos/catalogo.js";
 import { esObjetivoAgua } from "../modulos/agua.js";
 import { COLECCIONES, limpiar, MOMENTOS } from "../modulos/colecciones.js";
-import { esClave } from "../plan/fechas.js";
+import { esClave, esHora } from "../plan/fechas.js";
 
 const exigir = (condicion) => {
   if (!condicion) throw new Error("La copia no es válida.");
@@ -50,7 +50,7 @@ function leerRutina(rutina) {
   exigir(typeof clave === "string" && clave.length <= 100 && buscarModulo(modulo)?.disponible);
   exigir([titulo, detalle].every((texto) => typeof texto === "string" && texto.length <= 300));
   exigir(MOMENTOS.some((uno) => uno.id === momento));
-  exigir(hora === null || (typeof hora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora)));
+  exigir(hora === null || esHora(hora));
   return { clave, modulo, titulo, detalle, momento, hora };
 }
 
