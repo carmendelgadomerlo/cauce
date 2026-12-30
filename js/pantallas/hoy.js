@@ -6,7 +6,7 @@ import { crearAgua } from "./agua.js";
 import { actualizarBarra, crearBarra, montarPantalla, textoHoras } from "./comunes.js";
 import { abrirEditor } from "./editor.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
-import { crearSuplementos } from "./suplementos.js";
+import { crearSkincare, crearSuplementos } from "./rutinas.js";
 
 const NIVELES_ENERGIA = ["Muy baja", "Baja", "Media", "Alta", "Muy alta"];
 
@@ -33,16 +33,17 @@ function crearDia(almacen, dia, { titulo, recargar }) {
   const lateral = [];
   if (dia.modulos.has("energia")) lateral.push(crearEnergia(almacen, dia));
   if (dia.vasos) lateral.push(crearAgua(almacen, dia));
-  if (dia.suplementos.length) lateral.push(crearSuplementos(almacen, dia));
   if (horas.hayMinutos) lateral.push(horas.tarjeta);
   if (dia.proyectos.length) lateral.push(crearProyectos(dia.proyectos));
 
   const partes = [];
   if (dia.aviso) partes.push(crearAviso(almacen, dia.aviso, titulo));
   if (lateral.length) partes.push(crear("div", { class: "pila" }, ...lateral));
-  const tareas = crearTareas(almacen, dia, horas.actualizar, recargar);
-  if (!lateral.length) tareas.classList.add("ancho-completo");
-  partes.push(tareas);
+  const principal = crear("div", { class: "pila" }, crearTareas(almacen, dia, horas.actualizar, recargar));
+  if (dia.suplementos.length) principal.append(crearSuplementos(almacen, dia));
+  if (dia.skincare.length) principal.append(crearSkincare(almacen, dia));
+  if (!lateral.length) principal.classList.add("ancho-completo");
+  partes.push(principal);
   if (dia.sinConfigurar.length) partes.push(crearSinConfigurar(dia.sinConfigurar));
   return partes;
 }

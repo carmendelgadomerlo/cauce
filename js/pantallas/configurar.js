@@ -26,7 +26,7 @@ export function mostrarConfigurar(contenedor, almacen, idModulo) {
 }
 
 function crearLista(almacen, coleccion, elementos, { recargar }) {
-  const { singular, femenino, nota, titulo, detalle } = COLECCIONES[coleccion];
+  const { singular, femenino, nota, grupos, titulo, detalle } = COLECCIONES[coleccion];
 
   const editar = async (elemento) => {
     if (await abrirEditor(almacen, coleccion, elemento)) recargar();
@@ -34,23 +34,28 @@ function crearLista(almacen, coleccion, elementos, { recargar }) {
   const borrar = async (elemento) => {
     if (await borrarElemento(almacen, coleccion, elemento)) recargar();
   };
-  const mover = async (indice, paso) => {
-    const { id } = elementos[indice];
+  /** El elemento de al lado: el anterior (-1) o el siguiente (1) de su mismo grupo. */
+  const buscarVecino = (elemento, paso) => {
+    const grupo = grupos ? elementos.filter((uno) => uno[grupos.campo] === elemento[grupos.campo]) : elementos;
+    return grupo[grupo.indexOf(elemento) + paso];
+  };
+  const mover = async (elemento, paso) => {
+    const { id } = elemento;
     // El foco sigue en la misma flecha o, si ya no se puede usar, en la contraria.
     const foco = paso < 0 ? [`subir-${id}`, `bajar-${id}`] : [`bajar-${id}`, `subir-${id}`];
-    const vecino = elementos[indice + paso];
+    const vecino = buscarVecino(elemento, paso);
     if (await intentar(() => almacen.intercambiar(coleccion, id, vecino.id))) recargar(foco);
   };
 
-  const crearFlecha = (elemento, indice, paso) => {
+  const crearFlecha = (elemento, paso) => {
     const icono = paso < 0 ? "subir" : "bajar";
-    const boton = crearBotonIcono(icono, `${paso < 0 ? "Subir" : "Bajar"} «${titulo(elemento)}»`, () => mover(indice, paso));
+    const boton = crearBotonIcono(icono, `${paso < 0 ? "Subir" : "Bajar"} «${titulo(elemento)}»`, () => mover(elemento, paso));
     boton.dataset.foco = `${icono}-${elemento.id}`;
-    boton.disabled = !elementos[indice + paso];
+    boton.disabled = !buscarVecino(elemento, paso);
     return boton;
   };
 
-  const filas = elementos.map((elemento, indice) =>
+  const crearElemento = (elemento) =>
     crear(
       "li",
       { class: "elemento" },
@@ -63,22 +68,28 @@ function crearLista(almacen, coleccion, elementos, { recargar }) {
       crear(
         "div",
         { class: "elemento__acciones" },
-        crearFlecha(elemento, indice, -1),
-        crearFlecha(elemento, indice, 1),
+        crearFlecha(elemento, -1),
+        crearFlecha(elemento, 1),
         crearBotonIcono("editar", `Editar «${titulo(elemento)}»`, () => editar(elemento)),
         crearBotonIcono("borrar", `Borrar «${titulo(elemento)}»`, () => borrar(elemento)),
       ),
-    ),
-  );
+    );
+  const crearUl = (lista) => crear("ul", { class: "lista" }, ...lista.map(crearElemento));
+  const crearGrupo = ({ id, nombre }) => {
+    const lista = elementos.filter((elemento) => elemento[grupos.campo] === id);
+    return lista.length ? [crear("h2", {}, nombre), crearUl(lista)] : [];
+  };
 
   return [
     crear(
       "section",
       { class: "tarjeta" },
       nota ? crear("p", { class: "texto-suave" }, nota) : "",
-      filas.length
-        ? crear("ul", { class: "lista" }, ...filas)
-        : crear("p", {}, `Todavía no hay ${femenino ? "ninguna" : "ningún"} ${singular}.`),
+      ...(elementos.length === 0
+        ? [crear("p", {}, `Todavía no hay ${femenino ? "ninguna" : "ningún"} ${singular}.`)]
+        : grupos
+          ? grupos.opciones.flatMap(crearGrupo)
+          : [crearUl(elementos)]),
       crearBoton(`Añadir ${singular}`, () => editar()),
     ),
   ];

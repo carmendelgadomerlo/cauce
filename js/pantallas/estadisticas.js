@@ -2,7 +2,7 @@ import { crear } from "../dom.js";
 import { textoVasos } from "../modulos/agua.js";
 import { deClave } from "../plan/fechas.js";
 import { crearFila, crearVacio, crearVolver, crearBarra, montarPantalla, textoHoras } from "./comunes.js";
-import { textoMarcados } from "./suplementos.js";
+import { textoMarcados, textoPasos } from "./rutinas.js";
 
 const formato = (opciones) => new Intl.DateTimeFormat("es-ES", opciones);
 const dia = formato({ weekday: "long", day: "numeric" });
@@ -54,11 +54,12 @@ function crearPeriodo({ titulo, etiqueta }, tramos) {
     ...crearMedida(titulo, etiqueta, horas, { nombre: "Horas", texto: textoHoras }),
     ...crearMedida(titulo, etiqueta, rutina("agua"), { nombre: "Vasos de agua", texto: textoVasos }),
     ...crearMedida(titulo, etiqueta, rutina("suplementos"), { nombre: "Suplementos", texto: textoMarcados }),
+    ...crearMedida(titulo, etiqueta, rutina("skincare"), { nombre: "Skincare", texto: textoPasos }),
   ];
   return partes.length ? partes : [crearVacio(titulo, "No había nada previsto.")];
 }
 
-/** Resumen y detalle de una medida: horas, vasos o suplementos. Lo hecho a medias cuenta su parte. */
+/** Resumen y detalle de una medida: horas, vasos, suplementos o pasos. Lo hecho a medias cuenta su parte. */
 function crearMedida(titulo, etiqueta, tramos, { nombre, texto }) {
   const total = tramos.reduce((suma, tramo) => suma + tramo.total, 0);
   const hechos = tramos.reduce((suma, tramo) => suma + tramo.hechos, 0);
