@@ -82,7 +82,7 @@ Estilo inspirado en Monet: un cuadro de fondo distinto cada mes y tarjetas color
 - Contraste mínimo 4,5:1, foco visible en botones, enlaces y campos, botones de al menos 44 px, todo usable con teclado y respeto a `prefers-reduced-motion`.
 - Al cambiar de pantalla, el foco pasa al título para el teclado y los lectores, pero el título no lleva recuadro.
 - El estado no se indica solo con color: añade icono o texto.
-- Cuadros: uno por mes y otro para la Entrada. Solo obras de Monet de colecciones con acceso abierto, como el Met, la National Gallery de Washington o el Art Institute of Chicago. Antes de descargar nada, enséñame la lista con título, museo, enlace y licencia. Después se apuntan en `assets/cuadros/CREDITOS.md`. Mientras no estén, usa un fondo liso de la paleta. Comprímelos para móvil.
+- Cuadros: uno por mes y otro para la Entrada. Solo obras de Monet de colecciones con acceso abierto, como el Met, la National Gallery de Washington o el Art Institute of Chicago. Antes de descargar nada, enséñame la lista con título, museo, enlace y licencia. Después se apuntan en `assets/cuadros/CREDITOS.md`. Van comprimidos para móvil.
 
 ## 5. Pantallas
 
@@ -239,7 +239,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 8. **Bloque C. Suplementos:** módulo separado, configuración, ticks con hora y Estadísticas.
 9. **Bloque D. Skincare:** pasos, días, «Marcar todo» y Estadísticas.
 10. **Bloque E. Calendario:** vista de mes, citas a mano, y citas en Hoy y en Semana.
-11. **Bloque F. Cuadros de Monet:** lista para aprobar, descarga, optimización y créditos.
+11. ✅ **Bloque F. Cuadros de Monet:** lista para aprobar, descarga, optimización y créditos. Adelantado a petición de la autora.
 
 **Que el plan funcione**
 

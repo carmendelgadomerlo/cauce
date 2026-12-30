@@ -52,6 +52,10 @@ node --test
 
 En el almacenamiento local del navegador, sin cifrar. No salen del dispositivo, pero se pierden si se borran los datos del navegador. En Ajustes se puede descargar una copia. La demo vive en memoria y no los toca nunca.
 
+## Imágenes
+
+Cuadros de Claude Monet del Art Institute of Chicago, con licencia CC0. Títulos y enlaces en [CREDITOS.md](assets/cuadros/CREDITOS.md).
+
 ## Plan de trabajo
 
 El diseño, las reglas y el orden de los pasos están en [PLAN.md](PLAN.md).
