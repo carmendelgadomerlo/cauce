@@ -190,3 +190,17 @@ test("cancelar la siguiente fecha deja el recordatorio sin marcar", async () => 
   assert.ok(!leer().renovaciones[0].hecha);
   assert.equal(seVe("Pedir cita dentista · vence hoy"), 1);
 });
+
+test("«Tus días» cuenta lo hecho, y el color se cambia a mano y vuelve a salir solo", async () => {
+  await empezar("inicio", { agua: { objetivo: 2, dias: {} }, actividades: {}, rutinas: {}, tareas: [], objetivos: [], proyectos: [], animo: {}, deporte: [], suplementos: [], skincare: [], libros: [] });
+  assert.equal(seVe("Desde las 18:00"), 0);
+  await pulsar("Sumar un vaso");
+  assert.match(pantalla().querySelector(".dias__texto").textContent, /1 vaso$/);
+  const hoy = () => pantalla().querySelector('[aria-current="date"]').getAttribute("aria-label");
+  assert.match(hoy(), /: Buena parte$/);
+  await pulsar("Algo");
+  assert.match(hoy(), /: Algo$/);
+  await pulsar("Volver al automático");
+  assert.match(hoy(), /: Buena parte$/);
+  assert.deepEqual(leer().animo, {});
+});

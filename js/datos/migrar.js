@@ -2,7 +2,8 @@
 // Versión 1: hasta diciembre de 2026.
 // Versión 2: nombre, frases, renovaciones, «Tus días», montaña, y autor y páginas de los libros.
 // Versión 3: tomas de los suplementos, tareas sin tiempo, tablero, guardados y lista de la compra.
-// Versión 4: modo y frecuencia de los pasos de skincare, y una sola antelación en los recordatorios.
+// Versión 4: modo y frecuencia de los pasos de skincare, y una sola antelación en los recordatorios
+// y el resultado de cada día. Las respuestas de «Tus días» se quedan como elegidas a mano.
 import { ANTELACION_INICIAL } from "../modulos/colecciones.js";
 
 export const VERSION = 4;

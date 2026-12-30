@@ -39,6 +39,8 @@ function comprobar(datos, texto) {
   // De los recordatorios solo cambia la antelación: queda la mayor o, si no había, siete días.
   contiene(datos.renovaciones, (antes.renovaciones ?? []).map(({ avisos, ...una }) => ({ ...una, antelacion: String(avisos.length ? Math.max(...avisos) : 7) })));
   assert.ok(datos.renovaciones.every(({ avisos }) => avisos === undefined));
+  // Las respuestas de «Tus días» quedan como elegidas a mano.
+  assert.deepEqual(datos.animo, antes.animo ?? {});
   // Los pasos de skincare no se juntan ni cambian de rutina o de días.
   assert.deepEqual(datos.skincare.map(({ id, nombre, producto, aparato, momento, dias, modo }) => [id, nombre, producto, aparato, momento, dias, modo]),
     antes.skincare.map(({ id, nombre, producto, aparato, momento, dias }) => [id, nombre, producto, aparato, momento, dias, ""]));

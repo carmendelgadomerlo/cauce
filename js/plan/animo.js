@@ -1,18 +1,15 @@
-// «Tus días»: cómo ha ido cada día, según la persona. No se calcula ni se puntúa nada.
+// «Tus días»: el color de cada día. Sale solo de lo hecho (js/plan/resultados.js) y la persona lo puede
+// cambiar a mano. `datos.animo` guarda solo lo elegido a mano, con los identificadores de siempre.
 import { diaSemana, sumarDias } from "./fechas.js";
 
 export const ANIMOS = [
-  { id: "genial", nombre: "Genial" },
-  { id: "bien", nombre: "Bien" },
-  { id: "regular", nombre: "Regular" },
+  { id: "genial", nombre: "Casi todo" },
+  { id: "bien", nombre: "Buena parte" },
+  { id: "regular", nombre: "Algo" },
 ];
 const DIAS_EDITABLES = 7; // Hacia atrás, además de hoy.
-const HORA_PREGUNTA = 18;
 
 export const esAnimo = (valor) => ANIMOS.some(({ id }) => id === valor);
-
-/** Se pregunta desde las 18:00, cuando el día ya está hecho. */
-export const tocaPreguntar = (fecha) => fecha.getHours() >= HORA_PREGUNTA;
 
 export const esEditable = (clave, hoy) => clave <= hoy && clave >= sumarDias(hoy, -DIAS_EDITABLES);
 

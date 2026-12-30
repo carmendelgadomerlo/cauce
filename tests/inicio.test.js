@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { crearAlmacen, crearDatosVacios } from "../js/datos/almacen.js";
 import { crearDatosDemo, crearPersistenciaMemoria } from "../js/datos/demo.js";
 import { FRASES } from "../js/modulos/frases.js";
-import { esEditable, semanasEntre, tocaPreguntar, ultimoMedioAnio } from "../js/plan/animo.js";
+import { semanasEntre, ultimoMedioAnio } from "../js/plan/animo.js";
 import { crearAgenda } from "../js/plan/calendario.js";
 import { saludar } from "../js/plan/saludo.js";
 
@@ -75,19 +75,6 @@ test("un vaso más, y ninguno cuando ya están todos", async () => {
   assert.deepEqual([await almacen.quitarVaso(fecha), await almacen.quitarVaso(fecha), await almacen.quitarVaso(fecha)], [1, 0, null]);
 });
 
-test("Tus días: se cambia hoy y los siete anteriores, y se puede quitar", async () => {
-  const { almacen } = preparar();
-  await almacen.activarModulo("dias", true);
-  await almacen.guardarAnimo("2026-12-30", "genial");
-  await almacen.guardarAnimo("2027-01-06", "regular");
-  assert.deepEqual(await almacen.cargarAnimo(), { "2026-12-30": "genial", "2027-01-06": "regular" });
-  await almacen.guardarAnimo("2027-01-06", null);
-  assert.deepEqual(await almacen.cargarAnimo(), { "2026-12-30": "genial" });
-  for (const fecha of ["2026-12-29", "2027-01-07"]) await assert.rejects(almacen.guardarAnimo(fecha, "bien"));
-  await assert.rejects(almacen.guardarAnimo("2027-01-06", "fatal"));
-  assert.deepEqual([esEditable("2026-12-30", "2027-01-06"), tocaPreguntar(new Date(2027, 0, 6, 17, 59)), tocaPreguntar(new Date(2027, 0, 6, 18))], [true, false, true]);
-});
-
 test("la cuadrícula va de lunes a domingo y cambia bien de año", () => {
   const semanas = semanasEntre("2027-01-01", "2027-12-31"); // El 1 de enero de 2027 es viernes.
   assert.deepEqual(semanas[0], [null, null, null, null, "2027-01-01", "2027-01-02", "2027-01-03"]);
@@ -108,5 +95,5 @@ test("Inicio funciona con todos los módulos, con ninguno y sin datos", async ()
   const dia = await demo.cargarDia();
   assert.deepEqual([dia.nombre, dia.tarjetas.length, dia.recordatorios.hoy.length, dia.recordatorios.proximos.length, dia.sinConfigurar.length], ["Lucía", 8, 1, 4, 0]);
   const vacio = await preparar().almacen.cargarDia();
-  assert.deepEqual([vacio.tarjetas.length, vacio.montana, vacio.animo, vacio.libros.length], [0, null, null, 0]);
+  assert.deepEqual([vacio.tarjetas.length, vacio.montana, vacio.dias, vacio.libros.length], [0, null, null, 0]);
 });

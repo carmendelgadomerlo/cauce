@@ -33,7 +33,7 @@ export function mostrarInicio(contenedor, almacen) {
         dia.tablero ? crearTuTablero(almacen, dia) : null,
         dia.montana ? crearTuMontana(dia) : null,
         dia.guardados ? crearTusGuardados(almacen, dia, pantalla.recargar) : null,
-        dia.modulos.has("dias") ? crearTusDias(almacen, dia) : null,
+        dia.modulos.has("dias") ? crearTusDias(almacen, dia, pantalla.recargar) : null,
         dia.modulos.has("libros") ? crearTuEstanteria(almacen, dia, pantalla.recargar) : null,
       ].filter(Boolean);
       return [

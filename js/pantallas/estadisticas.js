@@ -27,11 +27,11 @@ export function mostrarEstadisticas(contenedor, almacen) {
     clase: "pila",
     cargando: "Cargando tus estadísticas…",
     error: "No he podido cargar tus estadísticas",
-    pedir: async () => ({ datos: await almacen.cargarEstadisticas(), animo: await almacen.cargarAnimo() }),
-    pintar: ({ datos, animo }) => {
+    pedir: async () => ({ datos: await almacen.cargarEstadisticas(), dias: await almacen.cargarDias() }),
+    pintar: ({ datos, dias }, { recargar }) => {
       const partes = crearEstadisticas(datos);
-      // Un año vacío no dice nada: sale cuando hay alguna respuesta.
-      if (animo && Object.keys(animo).length) partes.push(crearAnio(almacen, animo));
+      // Un año vacío no dice nada: sale cuando hay algún día con algo hecho.
+      if (dias && Object.keys(dias).length) partes.push(crearAnio(almacen, dias, recargar));
       return partes;
     },
   });

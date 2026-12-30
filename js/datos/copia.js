@@ -6,6 +6,7 @@ import { COLECCIONES, limpiar, MODOS_TAREA, MOMENTOS } from "../modulos/coleccio
 import { esAnimo } from "../plan/animo.js";
 import { esClave, esHora } from "../plan/fechas.js";
 import { crearSubida } from "../plan/montana.js";
+import { MODULOS_MEDIDOS } from "../plan/resultados.js";
 import { esClaveTablero, PIEZAS_MAXIMAS, PLANTILLAS, TEXTO_MAXIMO } from "../plan/tablero.js";
 import { migrar, MODULOS_NUEVOS } from "./migrar.js";
 
@@ -135,6 +136,15 @@ function leerRutina(rutina) {
   return { clave, modulo, titulo, detalle, momento, ...leerOpcionales(rutina, { prevista: esHora, porSemana: esVeces }), hora, ...leerOpcionales(rutina, { restada: esBooleano }) };
 }
 
+/** Lo hecho y lo previsto de un día, módulo a módulo. */
+function leerResultado(partes) {
+  exigir(Array.isArray(partes));
+  return partes.map((parte) => {
+    exigir(esObjeto(parte) && MODULOS_MEDIDOS.includes(parte.modulo) && [parte.hecho, parte.previsto].every((valor) => esEntero(valor, 1e6)));
+    return { modulo: parte.modulo, hecho: parte.hecho, previsto: parte.previsto };
+  });
+}
+
 /** Convierte el texto de una copia en datos listos para guardar, o lanza un error. */
 export function leerCopia(texto, vacios) {
   // Una copia antigua se pasa antes al formato actual.
@@ -160,6 +170,8 @@ export function leerCopia(texto, vacios) {
   }
 
   exigir(esObjeto(datos.agua) && (datos.agua.objetivo === null || esObjetivoAgua(datos.agua.objetivo)));
+
+  exigir(datos.resultados.desde === null || esClave(datos.resultados.desde));
 
   const { dia: diaFrase, id: idFrase, vistas } = datos.frase;
   exigir((diaFrase === null || esClave(diaFrase)) && (idFrase === null || esId(idFrase)));
@@ -199,6 +211,7 @@ export function leerCopia(texto, vacios) {
       exigir(esAnimo(valor));
       return valor;
     }),
+    resultados: { desde: datos.resultados.desde, dias: leerDias(datos.resultados.dias, leerResultado) },
     energia: leerDias(datos.energia, (nivel) => {
       exigir([1, 2, 3, 4, 5].includes(nivel));
       return nivel;

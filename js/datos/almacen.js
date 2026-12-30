@@ -32,6 +32,7 @@ import { apuntarSubida, calcularMontana, compararSubida, crearSubidas } from "..
 import { crearFrase, fraseDeHoy, ponerFraseAlDia } from "../plan/frases.js";
 import { conDias, deshacerHecha, marcarHecha, recordatoriosDeInicio } from "../plan/renovaciones.js";
 import { ponerReposicionAlDia } from "../plan/reponer.js";
+import { cerrarDias, corregirDia, crearResultados, resultadosHasta } from "../plan/resultados.js";
 import { minutosHechos, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
 import { diasHechos, ponerHora, ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
 import { clavesDe, crearTablero } from "../plan/tablero.js";
@@ -67,7 +68,8 @@ export function crearDatosVacios() {
     actividades: {}, // { "2026-12-30": [lo que ponen los módulos ese día] }
     rutinas: {}, // { "2026-12-30": [suplementos y pasos de skincare, con su hora] }
     agua: { objetivo: null, dias: {} }, // dias: { "2026-12-30": [true, true, false] }
-    animo: {}, // { "2026-12-30": "genial" }
+    animo: {}, // { "2026-12-30": "genial" }: colores de «Tus días» elegidos a mano
+    resultados: crearResultados(), // lo hecho cada día; ver js/plan/resultados.js
     frase: crearFrase(), // la de hoy y las que ya han salido; ver js/plan/frases.js
     montana: crearSubidas(), // hasta dónde se vio subir; ver js/plan/montana.js
     aligerado: crearAligerado(), // lo que hoy se ha quitado por poca energía
@@ -92,6 +94,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
   function leerAlDia() {
     const datos = leer();
     const cambios = [
+      cerrarDias(datos, hoy()), // Antes de mover nada: cuenta el día como quedó.
       recolocarAlDia(datos, hoy(), crearId), // Antes que el reparto, que cuenta con las tareas de cada día.
       ponerAlDia(datos, hoy()),
       ponerAguaAlDia(datos, hoy()),
@@ -110,6 +113,14 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
     persistencia.escribir(datos);
     return resultado;
   }
+
+  /** Cambia algo de un día. Si ya había terminado, pone al día su resultado. */
+  const cambiarDia = (fecha, modulo, accion) =>
+    cambiar((datos) => {
+      const resultado = accion(datos);
+      corregirDia(datos, fecha, modulo);
+      return resultado;
+    });
 
   /** Prueba otra vez con las tareas que no cabían, salvo si hoy se ha deshecho la recolocación. */
   function reintentar(datos) {
@@ -190,7 +201,9 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
   function reponerActividad(datos, fecha, clave, anterior) {
     const suyas = datos.actividades[fecha] ?? [];
     const sitio = suyas.findIndex((una) => una.clave === clave);
-    if (sitio >= 0) suyas.splice(sitio, 1, ...(anterior ? [anterior] : []));
+    if (sitio < 0) return;
+    const [{ modulo }] = suyas.splice(sitio, 1, ...(anterior ? [anterior] : []));
+    corregirDia(datos, fecha, modulo);
   }
 
   /** Lo que se puede apuntar hoy en deporte, libros y proyectos, con lo que ya lleva cada uno. */
@@ -277,7 +290,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
         tablero: modulos.includes("vision") ? (datos.tablero[clavesDe(fecha).anual] ?? crearTablero()) : null,
         reposiciones: datos.suplementos.filter(({ reponer, avisado }) => reponer && avisado).map(({ nombre, quedan }) => ({ nombre, quedan })),
         montana: modulos.includes("vision") ? montanaDe(datos, "anual") : null,
-        animo: modulos.includes("dias") ? datos.animo : null,
+        dias: modulos.includes("dias") ? resultadosHasta(datos, fecha) : null,
         libros: modulos.includes("libros") ? datos.libros : [],
         modulos: new Set(modulos),
         sinConfigurar: modulos.filter((id) => id !== "plan" && estaVacio(datos, id)),
@@ -322,10 +335,10 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
       };
     },
 
-    /** Respuestas de «Tus días», o null si el módulo está apagado. */
-    async cargarAnimo() {
-      const { preferencias, animo } = leer();
-      return preferencias.modulos.includes("dias") ? animo : null;
+    /** Los días de «Tus días», o null si el módulo está apagado. Ver `resultadosHasta`. */
+    async cargarDias() {
+      const datos = leerAlDia();
+      return datos.preferencias.modulos.includes("dias") ? resultadosHasta(datos, hoy()) : null;
     },
 
     /** Montañas de Visión. Se apunta lo que se ha visto con `verMontana`. */
@@ -549,7 +562,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
 
     /** Devuelve el id del libro si con esto se ha llegado a su última página, o null. */
     async marcarActividad(fecha, clave, hecha) {
-      return cambiar((datos) => {
+      return cambiarDia(fecha, clave.startsWith("objetivo:") ? "vision" : clave.split(":")[0], (datos) => {
         const actividad = datos.actividades[fecha]?.find((una) => una.clave === clave);
         if (!actividad) throw new Error("Esa actividad ya no existe.");
         marcarActividad(datos, actividad, hecha);
@@ -609,7 +622,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
      * Las que ya estaban marcadas (por ejemplo, en otra pestaña) conservan su primera hora.
      */
     async marcarRutinas(fecha, claves, hecha) {
-      return cambiar((datos) =>
+      return cambiarDia(fecha, claves[0].split(":")[0], (datos) =>
         claves.map((clave) => {
           const rutina = datos.rutinas[fecha]?.find((una) => una.clave === clave);
           if (!rutina) throw new Error("Eso ya no está en la lista de hoy.");
@@ -621,7 +634,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
 
     /** Deja las rutinas con las horas indicadas: { clave: hora o null }. Sirve para deshacer. */
     async ponerRutinas(fecha, horas) {
-      cambiar((datos) => {
+      cambiarDia(fecha, Object.keys(horas)[0].split(":")[0], (datos) => {
         for (const rutina of datos.rutinas[fecha] ?? []) {
           if (Object.hasOwn(horas, rutina.clave)) ponerHora(datos, rutina, horas[rutina.clave]);
         }
@@ -645,9 +658,9 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
       });
     },
 
-    /** Cómo ha ido un día. `valor` null lo deja sin contestar. */
+    /** Color de un día elegido a mano. Con null, vuelve al automático. */
     async guardarAnimo(fecha, valor) {
-      if (valor !== null && !esAnimo(valor)) throw new Error("Respuesta no válida.");
+      if (valor !== null && !esAnimo(valor)) throw new Error("Color no válido.");
       if (!esEditable(fecha, hoy())) throw new Error("Solo se pueden cambiar hoy y los siete días anteriores.");
       cambiar((datos) => {
         if (valor) datos.animo[fecha] = valor;
@@ -657,7 +670,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
 
     /** Llena o vacía un vaso. `indice` empieza en 0. */
     async marcarVaso(fecha, indice, lleno) {
-      cambiar((datos) => {
+      cambiarDia(fecha, "agua", (datos) => {
         const vasos = datos.agua.dias[fecha];
         if (vasos?.[indice] === undefined) throw new Error("Ese vaso ya no existe.");
         vasos[indice] = lleno;
@@ -666,7 +679,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
 
     /** Llena el siguiente vaso vacío y devuelve cuál, o null si ya están todos. */
     async sumarVaso(fecha) {
-      return cambiar((datos) => {
+      return cambiarDia(fecha, "agua", (datos) => {
         const vasos = datos.agua.dias[fecha] ?? [];
         if (contarVasos(vasos) === vasos.length) return null;
         const indice = vasos.indexOf(false);
@@ -677,7 +690,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
 
     /** Vacía el último vaso lleno y devuelve cuál, o null si no hay ninguno. */
     async quitarVaso(fecha) {
-      return cambiar((datos) => {
+      return cambiarDia(fecha, "agua", (datos) => {
         const vasos = datos.agua.dias[fecha] ?? [];
         const indice = vasos.lastIndexOf(true);
         if (indice < 0) return null;
@@ -756,7 +769,12 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
     },
 
     async deshacerRenovacion(id) {
-      cambiar((datos) => deshacerHecha(buscar(datos, "renovaciones", id)));
+      cambiar((datos) => {
+        const renovacion = buscar(datos, "renovaciones", id);
+        const dia = renovacion.historial.at(-1)?.hecha;
+        deshacerHecha(renovacion);
+        corregirDia(datos, dia, "renovaciones");
+      });
     },
 
     // --- Objetivos

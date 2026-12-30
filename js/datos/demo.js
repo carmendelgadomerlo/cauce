@@ -60,13 +60,14 @@ export function crearDatosDemo(ahora = new Date()) {
   }
 
   // Un año de deporte y lectura para las estadísticas, con días mejores y peores.
+  const esFlojo = (dias) => dias % 9 === 0;
   const actividades = {};
   for (let dias = 1; dias <= 365; dias += 1) {
     const caminar = { clave: "deporte:caminar", modulo: "deporte", titulo: "Otros · Caminar por el parque", minutos: 45 };
     const leer = { clave: "libros:faro", modulo: "libros", titulo: "Leer 20 páginas de «El faro de papel»", minutos: 0, paginas: 20 };
     actividades[dentroDe(-dias)] = [
-      { ...caminar, hecha: dias % 3 !== 0 },
-      { ...leer, hecha: (dias * 7) % 5 !== 0 },
+      { ...caminar, hecha: dias % 3 !== 0 && !esFlojo(dias) },
+      { ...leer, hecha: (dias * 7) % 5 !== 0 && !esFlojo(dias) },
     ];
     // Un rato en el huerto cada cuatro días, el último mes.
     if (dias <= 28 && dias % 4 === 0) {
@@ -77,7 +78,7 @@ export function crearDatosDemo(ahora = new Date()) {
   // Vasos de agua: hoy va por la mitad.
   const vasosDeAgua = { [hoy]: [true, true, true, false, false, false] };
   for (let dias = 1; dias <= 365; dias += 1) {
-    const llenos = 3 + ((dias * 5) % 4);
+    const llenos = esFlojo(dias) ? 1 : 3 + ((dias * 5) % 4);
     vasosDeAgua[dentroDe(-dias)] = Array.from({ length: 6 }, (_, indice) => indice < llenos);
   }
 
@@ -89,12 +90,8 @@ export function crearDatosDemo(ahora = new Date()) {
     if (dias % 4 === 0) energia[clave] += 1;
   }
 
-  // Seis meses de «Tus días», con días buenos, regulares y sin contestar.
-  const animo = {};
-  for (let dias = 1; dias <= 183; dias += 1) {
-    const valor = ["genial", "bien", "bien", "genial", null, "regular", "genial", "bien", "genial", "bien", "regular"][(dias * 7 + (dias % 5)) % 11];
-    if (valor) animo[dentroDe(-dias)] = valor;
-  }
+  // «Tus días» se colorea solo con lo de arriba. Un día está cambiado a mano.
+  const animo = { [dentroDe(-3)]: "genial" };
 
   const renovacion = (datos) =>
     conDias({ fin: null, repeticion: "no", anios: 0, antelacion: "7", importe: 0, nota: "", hecha: false, historial: [], ...datos });
@@ -205,7 +202,7 @@ export function crearDatosDemo(ahora = new Date()) {
     const clave = dentroDe(-dias);
     datos.rutinas[clave] = rutinasPrevistas(datos, clave).map((rutina, indice) => ({
       ...rutina,
-      hora: (dias + indice) % 4 === 0 ? null : rutina.momento === "manana" ? "08:30" : "22:15",
+      hora: (dias + indice) % 4 === 0 || (esFlojo(dias) && indice) ? null : rutina.momento === "manana" ? "08:30" : "22:15",
     }));
   }
   return datos;

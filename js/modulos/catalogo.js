@@ -16,7 +16,7 @@ export const MODULOS = [
   { id: "proyectos", nombre: "Proyectos", descripcion: "Ideas y su siguiente paso.", disponible: true, coleccion: "proyectos", tarjeta: true },
   { id: "libros", nombre: "Libros", descripcion: "Pendientes, leyendo y leídos.", disponible: true, coleccion: "libros", ruta: "#/libros", tarjeta: true },
   { id: "renovaciones", nombre: "Recordatorios", descripcion: "Lo que caduca, se repite o no quieres olvidar.", disponible: true, coleccion: "renovaciones", ruta: "#/recordatorios" },
-  { id: "dias", nombre: "Tus días", descripcion: "Cómo ha ido cada día, con un toque.", disponible: true },
+  { id: "dias", nombre: "Tus días", descripcion: "Cada día se colorea solo con lo que has hecho.", disponible: true },
   { id: "guardados", nombre: "Guardados", descripcion: "Enlaces de sitios y planes.", disponible: true, coleccion: "guardados", ruta: "#/guardados" },
   { id: "calendario", nombre: "Calendario", descripcion: "Tus citas del mes.", disponible: true, ruta: "#/calendario" },
   { id: "patrimonio", nombre: "Patrimonio", descripcion: "Saldos apuntados a mano y su evolución." },
