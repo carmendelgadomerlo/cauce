@@ -1,0 +1,124 @@
+// Renovaciones: lo que caduca, se repite o tiene un plazo. Sin DOM ni red.
+// Cada una guarda `fecha` (y `fin`, si es un periodo) y el día del mes que le toca (`dia`, `diaFin`):
+// así una del día 31 pasa por el 28 de febrero y vuelve al 31 en marzo.
+import { deClave, sumarDias } from "./fechas.js";
+
+const LIMITE = 5000; // Repeticiones que se calculan como mucho.
+const CATEGORIAS_CON_TOTAL = ["facturas", "suscripciones"];
+
+const diaDe = (clave) => Number(clave.slice(8));
+
+/** Días de calendario entre dos fechas. Negativo si `clave` ya ha pasado. */
+export function diasHasta(clave, hoy) {
+  const enDias = (una) => {
+    const [anio, mes, dia] = una.split("-").map(Number);
+    return Date.UTC(anio, mes - 1, dia) / 86_400_000;
+  };
+  return enDias(clave) - enDias(hoy);
+}
+
+/** Cada cuántos meses se repite. 0 si no se repite. */
+export const mesesDe = ({ repeticion, anios }) => (repeticion === "anios" ? anios * 12 : Number(repeticion) || 0);
+
+/** Suma meses a una fecha y va al día `dia` o, si ese mes es más corto, al último. */
+export function sumarMeses(clave, meses, dia = diaDe(clave)) {
+  const [anio, mes] = clave.split("-").map(Number);
+  const total = anio * 12 + mes - 1 + meses;
+  const primero = `${String(Math.floor(total / 12)).padStart(4, "0")}-${String((total % 12) + 1).padStart(2, "0")}-01`;
+  const base = deClave(primero);
+  const ultimo = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+  return sumarDias(primero, Math.min(dia, ultimo) - 1);
+}
+
+/** Día del mes que se recuerda. Si la fecha es solo el recorte de un mes corto, sigue el anterior. */
+function recordarDia(clave, anterior) {
+  if (!clave) return null;
+  return anterior && sumarMeses(clave, 0, anterior) === clave ? anterior : diaDe(clave);
+}
+
+/** Añade a una renovación los días que se recuerdan. `anterior` es como estaba antes, si existía. */
+export const conDias = (renovacion, anterior = {}) => ({
+  ...renovacion,
+  dia: recordarDia(renovacion.fecha, anterior.dia),
+  diaFin: recordarDia(renovacion.fin, anterior.diaFin),
+});
+
+/** Fechas de la repetición número `numero`, contada desde la prevista. */
+const repetir = (renovacion, numero) => {
+  const meses = mesesDe(renovacion) * numero;
+  return {
+    fecha: sumarMeses(renovacion.fecha, meses, renovacion.dia),
+    fin: renovacion.fin ? sumarMeses(renovacion.fin, meses, renovacion.diaFin) : null,
+  };
+};
+
+/** La siguiente, calculada desde la fecha prevista. Null si no se repite. */
+export const siguienteDe = (renovacion) => (mesesDe(renovacion) ? repetir(renovacion, 1) : null);
+
+/** La primera repetición que no ha pasado, y cuántas quedan por el camino. Null si no se repite. */
+export function proximaSinPasar(renovacion, hoy) {
+  if (!mesesDe(renovacion)) return null;
+  for (let numero = 1; numero < LIMITE; numero += 1) {
+    const una = repetir(renovacion, numero);
+    if ((una.fin ?? una.fecha) >= hoy) return { ...una, saltadas: numero - 1 };
+  }
+  return null;
+}
+
+/** "adelante", "cerca", "hoy", "abierto", "pasada" o "hecha". */
+export function estadoDe({ fecha, fin, avisos, hecha }, hoy) {
+  if (hecha) return "hecha";
+  if ((fin ?? fecha) < hoy) return "pasada";
+  if (fin && fecha <= hoy) return "abierto";
+  if (fecha === hoy) return "hoy";
+  return diasHasta(fecha, hoy) <= Math.max(0, ...avisos) ? "cerca" : "adelante";
+}
+
+/** El día que importa: el fin de un plazo ya abierto o, si no, la fecha. */
+export const diaClave = ({ fecha, fin }, hoy) => (fin && fecha <= hoy ? fin : fecha);
+
+export const ordenarRenovaciones = (renovaciones, hoy) =>
+  [...renovaciones].sort((una, otra) => diaClave(una, hoy).localeCompare(diaClave(otra, hoy)));
+
+/** Las próximas sin hacer. Las de fecha pasada van primero: siguen pendientes. */
+export const proximasRenovaciones = (renovaciones, hoy, cuantas) =>
+  ordenarRenovaciones(renovaciones.filter((una) => !una.hecha), hoy).slice(0, cuantas);
+
+/** Marca una como hecha. `proxima`, { fecha, fin }, es la siguiente que se ha confirmado, o null. */
+export function marcarHecha(renovacion, hoy, proxima) {
+  const { fecha, fin, dia, diaFin } = renovacion;
+  renovacion.historial.push({ fecha, fin, dia, diaFin, hecha: hoy });
+  if (proxima) Object.assign(renovacion, conDias({ fecha: proxima.fecha, fin: proxima.fin }, renovacion));
+  else renovacion.hecha = true;
+}
+
+/** Deshace la última vez que se marcó como hecha. */
+export function deshacerHecha(renovacion) {
+  const ultima = renovacion.historial.pop();
+  if (!ultima) throw new Error("No hay nada que deshacer.");
+  const { hecha, ...antes } = ultima;
+  Object.assign(renovacion, antes, { hecha: false });
+}
+
+/** Fechas de una renovación entre dos días, con sus repeticiones: [{ fecha, tipo }]. */
+export function ocurrencias(renovacion, desde, hasta) {
+  if (renovacion.hecha) return [];
+  const encontradas = [];
+  const seRepite = mesesDe(renovacion) > 0;
+  for (let numero = 0; numero < LIMITE; numero += 1) {
+    const { fecha, fin } = repetir(renovacion, numero);
+    if (fecha > hasta) break;
+    if (fecha >= desde) encontradas.push({ fecha, tipo: fin ? "abre" : "vence" });
+    if (fin && fin >= desde && fin <= hasta) encontradas.push({ fecha: fin, tipo: "cierra" });
+    if (!seRepite) break;
+  }
+  return encontradas;
+}
+
+/** Céntimos al mes, de media, de las facturas y suscripciones que se repiten. */
+export const totalMensual = (renovaciones) =>
+  Math.round(
+    renovaciones
+      .filter((una) => !una.hecha && una.importe && mesesDe(una) && CATEGORIAS_CON_TOTAL.includes(una.categoria))
+      .reduce((suma, una) => suma + una.importe / mesesDe(una), 0),
+  );

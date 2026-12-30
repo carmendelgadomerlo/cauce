@@ -19,18 +19,20 @@ import {
   recolocarAlDia,
 } from "../plan/recolocacion.js";
 import { avanceSemanal, crearAligerado, estaParado, ponerAlDia, repartir } from "../plan/reparto.js";
+import { crearSubidas } from "../plan/montana.js";
+import { crearFrase } from "../plan/frases.js";
 import { minutosHechos, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
 import { ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
 import { leerCopia } from "./copia.js";
-
-export const VERSION = 1;
+import { VERSION } from "./migrar.js";
 
 const CITAS_EN_SEMANA = 5;
 
 export function crearDatosVacios() {
   return {
     version: VERSION,
-    preferencias: { maximoDiario: 240, modulos: ["plan"] },
+    // orden: tarjetas de Inicio, de la primera a la última. frases: "todas", "cauce", "mias" o "ninguna".
+    preferencias: { maximoDiario: 240, modulos: ["plan"], nombre: "", orden: [], frases: "todas" },
     tareas: [],
     objetivos: [],
     deporte: [],
@@ -38,11 +40,16 @@ export function crearDatosVacios() {
     skincare: [],
     proyectos: [],
     libros: [],
+    renovaciones: [],
+    frases: [], // las propias
     citas: [],
     energia: {}, // { "2026-12-30": 3 }
     actividades: {}, // { "2026-12-30": [lo que ponen los módulos ese día] }
     rutinas: {}, // { "2026-12-30": [suplementos y pasos de skincare, con su hora] }
     agua: { objetivo: null, dias: {} }, // dias: { "2026-12-30": [true, true, false] }
+    animo: {}, // { "2026-12-30": "genial" }
+    frase: crearFrase(), // la de hoy y las que ya han salido; ver js/plan/frases.js
+    montana: crearSubidas(), // hasta dónde se vio subir; ver js/plan/montana.js
     aligerado: crearAligerado(), // lo que hoy se ha quitado por poca energía
     recolocacion: crearRecolocacion(), // tareas movidas hoy; ver js/plan/recolocacion.js
   };

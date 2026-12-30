@@ -1,5 +1,6 @@
 // Datos de la demo. Todo es inventado y vive en memoria: nunca se guarda.
 import { aClave, diaSemana, limitesSemana, sumarDias } from "../plan/fechas.js";
+import { conDias, sumarMeses } from "../plan/renovaciones.js";
 import { rutinasPrevistas } from "../plan/rutinas.js";
 import { crearDatosVacios } from "./almacen.js";
 
@@ -81,6 +82,27 @@ export function crearDatosDemo(ahora = new Date()) {
     if (dias % 4 === 0) energia[clave] += 1;
   }
 
+  // Seis meses de «Tus días», con días buenos, regulares y sin contestar.
+  const animo = {};
+  for (let dias = 1; dias <= 183; dias += 1) {
+    const valor = ["genial", "bien", "bien", "genial", null, "regular", "genial", "bien", "genial", "bien", "regular"][(dias * 7 + (dias % 5)) % 11];
+    if (valor) animo[dentroDe(-dias)] = valor;
+  }
+
+  const renovacion = (datos) =>
+    conDias({ fin: null, repeticion: "no", anios: 0, avisos: [30], importe: 0, nota: "", hecha: false, historial: [], ...datos });
+  const cuota = dentroDe(4);
+  const renovaciones = [
+    renovacion({ id: "seguro", nombre: "Seguro del coche", categoria: "seguros", fecha: dentroDe(13), repeticion: "12", avisos: [15, 30] }),
+    renovacion({ id: "natacion", nombre: "Matrícula de natación", categoria: "ninos", fecha: dentroDe(19), fin: dentroDe(33), avisos: [7, 30] }),
+    renovacion({ id: "documento", nombre: "Renovar el DNI", categoria: "documentos", fecha: dentroDe(63), repeticion: "anios", anios: 10, avisos: [90] }),
+    renovacion({ id: "luz", nombre: "Recibo de la luz", categoria: "facturas", fecha: dentroDe(21), repeticion: "1", avisos: [7], importe: 4800 }),
+    {
+      ...renovacion({ id: "musica", nombre: "Música sin anuncios", categoria: "suscripciones", fecha: sumarMeses(cuota, 1), repeticion: "1", avisos: [7], importe: 999 }),
+      historial: [{ ...conDias({ fecha: cuota, fin: null }), hecha: dentroDe(-1) }],
+    },
+  ];
+
   // Suplementos con nombres inventados. Los de hoy los prepara el almacén.
   const suplementos = [
     { id: "capsula", nombre: "Cápsula de ejemplo", momento: "manana", dias: [1, 2, 3, 4, 5, 6, 7], nota: "Con el desayuno" },
@@ -93,11 +115,16 @@ export function crearDatosDemo(ahora = new Date()) {
     { id: "mascarilla", momento: "noche", nombre: "Mascarilla", producto: "Mascarilla de ejemplo", aparato: "", dias: [3, 7] },
   ];
 
+  const libro = (datos) => ({ autor: "", estado: "pendiente", paginasTotales: 0, paginaActual: 0, paginas: 0, minutos: 0, ...datos });
+
   const datos = {
     ...crearDatosVacios(),
     preferencias: {
+      ...crearDatosVacios().preferencias,
+      nombre: "Lucía",
       maximoDiario: 300,
-      modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "calendario", "estadisticas"],
+      modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "renovaciones", "dias", "calendario", "estadisticas"],
+      orden: ["agua", "suplementos", "skincare", "energia", "libros", "deporte", "proyectos", "renovaciones"],
     },
     tareas,
     objetivos: [
@@ -112,10 +139,18 @@ export function crearDatosDemo(ahora = new Date()) {
       { id: "recetas", nombre: "Cuaderno de recetas", estado: "idea", siguiente: "", minutos: 0 },
     ],
     libros: [
-      { id: "faro", titulo: "El faro de papel", estado: "leyendo", paginas: 20, minutos: 30 },
-      { id: "tren", titulo: "Trenes de madrugada", estado: "pendiente", paginas: 0, minutos: 0 },
+      libro({ id: "faro", titulo: "El faro de papel", autor: "Inés Robledal", estado: "leyendo", paginasTotales: 320, paginaActual: 140, paginas: 20, minutos: 30 }),
+      libro({ id: "tren", titulo: "Trenes de madrugada", autor: "Bruno Salcedal" }),
+      libro({ id: "agua", titulo: "La casa del agua", autor: "Marta Olivar", paginasTotales: 210 }),
+      libro({ id: "mapas", titulo: "Mapas para volver" }),
+      libro({ id: "oslo", titulo: "Un verano en Oslo", autor: "Teo Barranco", estado: "leido", paginasTotales: 260, paginaActual: 260 }),
+      libro({ id: "cartas", titulo: "Cartas sin sello", autor: "Inés Robledal", estado: "leido" }),
+      libro({ id: "jardin", titulo: "Pequeño manual de jardines imposibles", estado: "leido", paginasTotales: 180, paginaActual: 180 }),
     ],
+    renovaciones,
+    animo,
     citas: [
+      { id: "cita-0", titulo: "Revisión del dentista", fecha: hoy, hora: "10:30", tipo: "medico", nota: "" },
       { id: "cita-1", titulo: "Taller de cerámica", fecha: hoy, hora: "18:00", tipo: "otro", nota: "Llevar delantal" },
       { id: "cita-2", titulo: "Comida familiar", fecha: dentroDe(2), hora: null, tipo: "familia", nota: "" },
       { id: "cita-3", titulo: "Revisión de la vista", fecha: dentroDe(6), hora: "10:15", tipo: "medico", nota: "" },

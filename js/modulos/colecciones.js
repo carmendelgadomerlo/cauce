@@ -41,7 +41,27 @@ const TIPOS_CITA = [
   opcion("trabajo", "Trabajo"),
   opcion("otro", "Otro"),
 ];
-const ESTADOS_LIBRO = [opcion("pendiente", "Pendiente"), opcion("leyendo", "Leyendo"), opcion("leido", "Leído")];
+export const ESTADOS_LIBRO = [opcion("pendiente", "Pendiente"), opcion("leyendo", "Leyendo"), opcion("leido", "Leído")];
+
+export const CATEGORIAS_RENOVACION = [
+  opcion("documentos", "Documentos"),
+  opcion("coche", "Coche"),
+  opcion("seguros", "Seguros"),
+  opcion("ninos", "Niños y cole"),
+  opcion("facturas", "Facturas"),
+  opcion("suscripciones", "Suscripciones"),
+  opcion("salud", "Salud"),
+  opcion("otros", "Otros"),
+];
+const REPETICIONES = [
+  opcion("no", "No se repite"),
+  opcion("1", "Cada mes"),
+  opcion("3", "Cada 3 meses"),
+  opcion("6", "Cada 6 meses"),
+  opcion("12", "Cada 12 meses"),
+  opcion("anios", "Cada varios años"),
+];
+const AVISOS = [7, 15, 30, 60, 90].map((dias) => ({ id: dias, nombre: `${dias} días antes`, corto: `${dias} días` }));
 
 /** Momentos del día, en el orden en que se muestran. No son horas: la app no planifica por reloj. */
 export const MOMENTOS = [
@@ -65,6 +85,7 @@ const textoExigente = ({ exigente }) => (exigente ? EXIGENTE.etiqueta : "");
 
 // `revisar`: comprobación entre varios campos. Devuelve el fallo, o nada si está bien.
 // `oculto`, en un campo: cuándo no se muestra en el formulario. Conserva su valor.
+// `depende`, en un campo: solo se ve si otro campo tiene ese valor.
 // `grupos`: campo por el que se separa la lista en su pantalla «Configurar».
 export const COLECCIONES = {
   tareas: {
@@ -186,19 +207,77 @@ export const COLECCIONES = {
     singular: "libro",
     campos: [
       { id: "titulo", etiqueta: "Libro", tipo: "texto", obligatorio: true, maximo: 120 },
+      { id: "autor", etiqueta: "Autor o autora", tipo: "texto", maximo: 120 },
       { id: "estado", etiqueta: "Estado", tipo: "opcion", opciones: ESTADOS_LIBRO },
+      { id: "paginasTotales", etiqueta: "Páginas totales", tipo: "entero", maximo: 20000 },
+      { id: "paginaActual", etiqueta: "Página actual", tipo: "entero", maximo: 20000 },
       { id: "paginas", etiqueta: "Páginas al día", tipo: "entero", maximo: 2000 },
       { id: "minutos", etiqueta: "Tiempo de lectura al día", tipo: "duracion", maximo: 24 },
     ],
+    revisar: ({ paginasTotales, paginaActual }) =>
+      paginasTotales && paginaActual > paginasTotales ? "La página actual no puede pasar de las páginas totales." : "",
     titulo: (libro) => libro.titulo,
     detalle: (libro) =>
       unir(
+        libro.autor,
         nombreDe(ESTADOS_LIBRO, libro.estado),
         libro.paginas ? `${libro.paginas} páginas al día` : "",
         libro.minutos ? formatearDuracion(libro.minutos) : "",
       ),
   },
+  renovaciones: {
+    singular: "renovación",
+    femenino: true,
+    campos: [
+      { id: "nombre", etiqueta: "Qué es", tipo: "texto", obligatorio: true, maximo: 120 },
+      { id: "categoria", etiqueta: "Categoría", tipo: "opcion", opciones: CATEGORIAS_RENOVACION },
+      { id: "fecha", etiqueta: "Fecha", tipo: "fecha", obligatorio: true, sinInicial: true },
+      {
+        id: "fin",
+        etiqueta: "Fin del plazo",
+        tipo: "fecha",
+        sinInicial: true,
+        ayuda: "Solo si es un periodo, como una matrícula. La fecha de arriba es entonces el inicio.",
+      },
+      { id: "repeticion", etiqueta: "Repetición", tipo: "opcion", opciones: REPETICIONES },
+      { id: "anios", etiqueta: "Cada cuántos años", tipo: "entero", maximo: 50, depende: { campo: "repeticion", valor: "anios" } },
+      { id: "avisos", etiqueta: "Con cuánta antelación avisar", tipo: "varios", opciones: AVISOS, inicial: [30] },
+      { id: "importe", etiqueta: "Importe en euros", tipo: "importe", maximo: 1_000_000 },
+      {
+        id: "nota",
+        etiqueta: "Nota",
+        tipo: "texto",
+        maximo: 200,
+        ayuda: "No guardes aquí números de DNI, tarjetas, pólizas ni contraseñas.",
+      },
+    ],
+    titulo: (renovacion) => renovacion.nombre,
+    detalle: ({ categoria, repeticion, anios, importe }) =>
+      unir(
+        nombreDe(CATEGORIAS_RENOVACION, categoria),
+        repeticion === "anios" ? `Cada ${anios === 1 ? "año" : `${anios} años`}` : repeticion === "no" ? "" : nombreDe(REPETICIONES, repeticion),
+        importe ? formatearImporte(importe) : "",
+      ),
+    revisar: ({ fecha, fin, repeticion, anios }) => {
+      if (fin && fin < fecha) return "El fin del plazo no puede ser anterior a su inicio.";
+      return repeticion === "anios" && !anios ? "Indica cada cuántos años se repite." : "";
+    },
+  },
+  frases: {
+    singular: "frase",
+    femenino: true,
+    campos: [
+      { id: "texto", etiqueta: "Frase", tipo: "texto", obligatorio: true, maximo: 200 },
+      { id: "autor", etiqueta: "De quién es", tipo: "texto", maximo: 80 },
+    ],
+    titulo: (frase) => frase.texto,
+    detalle: (frase) => frase.autor,
+  },
 };
+
+const formatoImporte = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+/** Los importes se guardan en céntimos, para no arrastrar decimales: 1250 → «12,50 €». */
+export const formatearImporte = (centimos) => formatoImporte.format(centimos / 100);
 
 const esEntero = (valor, maximo) => Number.isInteger(valor) && valor >= 0 && valor <= maximo;
 
@@ -217,7 +296,11 @@ function limpiarCampo(campo, valor) {
     case "duracion":
       if (!esEntero(valor ?? 0, campo.maximo * 60) || (campo.obligatorio && !valor)) throw fallo();
       return valor ?? 0;
+    case "importe":
+      if (!esEntero(valor ?? 0, campo.maximo * 100)) throw fallo();
+      return valor ?? 0;
     case "fecha":
+      if (!valor && !campo.obligatorio) return null;
       if (!esClave(valor)) throw fallo();
       return valor;
     case "hora":
@@ -231,6 +314,9 @@ function limpiarCampo(campo, valor) {
       if (dias.length === 0) throw fallo();
       return dias;
     }
+    case "varios":
+      if (valor !== undefined && !Array.isArray(valor)) throw fallo();
+      return campo.opciones.map(({ id }) => id).filter((id) => valor?.includes(id));
     case "objetivo":
       return valor || null;
     case "casilla":

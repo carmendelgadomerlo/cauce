@@ -2,18 +2,21 @@
 // - `fijo`: siempre activo, no se puede apagar.
 // - `disponible`: ya está construido. El resto sale como «Próximamente».
 // - `coleccion`: la lista que se edita en su pantalla «Configurar».
-// - `ruta`: tiene su propia pantalla, donde se añade y se edita todo.
-// - `configurable`: tiene pantalla «Configurar», pero no es una lista.
+// - `ruta`: tiene su propia pantalla. El resto usa la común, `#/modulo/agua`.
+// - `configurable`: se configura, pero no es una lista.
+// - `tarjeta`: sale en «De un vistazo», en Inicio.
 export const MODULOS = [
   { id: "plan", nombre: "Plan diario", descripcion: "Tareas con tick y horas totales.", fijo: true, disponible: true, coleccion: "tareas" },
   { id: "vision", nombre: "Tablero de visión", descripcion: "Tus objetivos del mes, del semestre y del año.", disponible: true, coleccion: "objetivos" },
-  { id: "energia", nombre: "Energía", descripcion: "Cómo te sientes cada día, del 1 al 5.", disponible: true },
-  { id: "deporte", nombre: "Deporte", descripcion: "Tipo, días de la semana y duración.", disponible: true, coleccion: "deporte" },
-  { id: "agua", nombre: "Agua", descripcion: "Los vasos que tú elijas.", disponible: true, configurable: true },
-  { id: "suplementos", nombre: "Suplementos", descripcion: "Los que añadas, con su momento del día.", disponible: true, coleccion: "suplementos" },
-  { id: "skincare", nombre: "Skincare", descripcion: "Rutinas de mañana y de noche.", disponible: true, coleccion: "skincare" },
-  { id: "proyectos", nombre: "Proyectos", descripcion: "Ideas, siguiente paso y horas.", disponible: true, coleccion: "proyectos" },
-  { id: "libros", nombre: "Libros", descripcion: "Pendientes, leyendo y leídos.", disponible: true, coleccion: "libros" },
+  { id: "energia", nombre: "Energía", descripcion: "Cómo te sientes cada día, del 1 al 5.", disponible: true, tarjeta: true },
+  { id: "deporte", nombre: "Deporte", descripcion: "Tipo, días de la semana y duración.", disponible: true, coleccion: "deporte", tarjeta: true },
+  { id: "agua", nombre: "Agua", descripcion: "Los vasos que tú elijas.", disponible: true, configurable: true, tarjeta: true },
+  { id: "suplementos", nombre: "Suplementos", descripcion: "Los que añadas, con su momento del día.", disponible: true, coleccion: "suplementos", tarjeta: true },
+  { id: "skincare", nombre: "Skincare", descripcion: "Rutinas de mañana y de noche.", disponible: true, coleccion: "skincare", tarjeta: true },
+  { id: "proyectos", nombre: "Proyectos", descripcion: "Ideas, siguiente paso y horas.", disponible: true, coleccion: "proyectos", tarjeta: true },
+  { id: "libros", nombre: "Libros", descripcion: "Pendientes, leyendo y leídos.", disponible: true, coleccion: "libros", ruta: "#/libros", tarjeta: true },
+  { id: "renovaciones", nombre: "Renovaciones", descripcion: "Lo que caduca, se repite o tiene un plazo.", disponible: true, coleccion: "renovaciones", ruta: "#/renovaciones", tarjeta: true },
+  { id: "dias", nombre: "Tus días", descripcion: "Cómo ha ido cada día, con un toque.", disponible: true },
   { id: "guardados", nombre: "Guardados", descripcion: "Enlaces de sitios y planes." },
   { id: "calendario", nombre: "Calendario", descripcion: "Tus citas del mes.", disponible: true, ruta: "#/calendario" },
   { id: "patrimonio", nombre: "Patrimonio", descripcion: "Saldos apuntados a mano y su evolución." },
@@ -23,3 +26,6 @@ export const MODULOS = [
 ];
 
 export const buscarModulo = (id) => MODULOS.find((modulo) => modulo.id === id);
+
+/** Apartado de un módulo: donde se usa y se configura. */
+export const rutaDe = ({ id, ruta }) => ruta ?? `#/modulo/${id}`;
