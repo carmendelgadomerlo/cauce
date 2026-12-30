@@ -1,5 +1,6 @@
 // Créditos: de quién son los cuadros y las fuentes, y con qué licencia se usan.
 import { crear } from "../dom.js";
+import { LAMINAS } from "../modulos/laminas.js";
 import { crearCabecera, crearVolver } from "./comunes.js";
 
 // Mismos datos que en assets/cuadros/CREDITOS.md. Los títulos van como los da el museo.
@@ -60,6 +61,34 @@ export function mostrarCreditos(contenedor) {
       crear(
         "div",
         { class: "pila" },
+        crear(
+          "section",
+          { class: "tarjeta" },
+          crear("h2", {}, "Láminas del tablero"),
+          crear(
+            "p",
+            {},
+            "Son del ",
+            crearEnlace("https://www.artic.edu/", "Art Institute of Chicago"),
+            " y del ",
+            crearEnlace("https://www.clevelandart.org/", "Cleveland Museum of Art"),
+            ", en dominio público y con imágenes ",
+            crearEnlace("https://creativecommons.org/publicdomain/zero/1.0/deed.es", "CC0 1.0"),
+            ". Están recortadas y reducidas.",
+          ),
+          crear(
+            "ul",
+            { class: "lista" },
+            ...LAMINAS.filter(({ credito }) => credito).map(({ nombre, credito: { titulo, autor, anio, enlace } }) =>
+              crear(
+                "li",
+                { class: "fila" },
+                crear("p", { class: "texto-suave" }, nombre),
+                crear("p", {}, crear("a", { class: "enlace-suelto", href: enlace, target: "_blank", rel: "noopener noreferrer", lang: "en" }, titulo), ` ${autor}, ${anio}`),
+              ),
+            ),
+          ),
+        ),
         crear(
           "section",
           { class: "tarjeta" },

@@ -1,10 +1,10 @@
 // «Mi tablero»: el collage de un año o de un semestre, con sus piezas para ordenar y cambiar.
 import { crear, crearBoton, crearBotonIcono } from "../dom.js";
-import { LAMINAS, TEMAS_LAMINA } from "../modulos/laminas.js";
+import { esLamina, LAMINAS, TEMAS_LAMINA } from "../modulos/laminas.js";
 import { describirEscena, ESCENA_MAXIMA, nombreTablero, PIEZAS_MAXIMAS, PLANTILLAS, TEXTO_MAXIMO } from "../plan/tablero.js";
 import { crearTituloSeccion } from "./comunes.js";
 import { abrirVentana, confirmar, crearControl } from "./editor.js";
-import { crearCampoFoto, crearFoto, guardarConFoto, rutaLamina, TAMANO_PIEZA } from "./fotos.js";
+import { crearCampoFoto, crearFoto, guardarConFoto, TAMANO_PIEZA } from "./fotos.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 
 const SIN_NOMBRE = "Imagen de tu tablero";
@@ -84,7 +84,7 @@ function crearEdicion(almacen, { clave, plantilla, piezas, objetivos }, recargar
     if (await abrirPieza(almacen, clave, pieza, objetivos)) recargar([`editar-${pieza.id}`]);
   };
   const borrar = async (pieza) => {
-    if (!(await confirmar("¿Quitar esta pieza?", pieza.tipo === "foto" && !LAMINAS.some(({ id }) => id === pieza.foto) ? "También se borra su imagen de Cauce. No se puede deshacer." : "No se puede deshacer.", "Quitar"))) return;
+    if (!(await confirmar("¿Quitar esta pieza?", pieza.tipo === "foto" && !esLamina(pieza.foto) ? "También se borra su imagen de Cauce. No se puede deshacer." : "No se puede deshacer.", "Quitar"))) return;
     if (await intentar(() => almacen.borrarPieza(clave, pieza.id))) recargar(["anadir-lamina"]);
   };
   const crearFlecha = ({ id }, indice, nombre, paso) => {
@@ -179,12 +179,12 @@ function abrirLaminas(almacen, clave, objetivos) {
         "fieldset",
         { class: "laminas" },
         crear("legend", { class: "etiqueta" }, tema),
-        ...suyas.map(({ id, nombre }) =>
+        ...suyas.map(({ id, nombre, ruta }) =>
           crear(
             "label",
             { class: "lamina" },
             crear("input", { type: "radio", name: "lamina", value: id }),
-            crear("img", { src: rutaLamina(id), alt: "", loading: "lazy" }),
+            crear("img", { src: ruta, alt: "", loading: "lazy" }),
             crear("span", {}, nombre),
           ),
         ),

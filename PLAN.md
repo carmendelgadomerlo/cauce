@@ -108,7 +108,7 @@ La barra tiene cuatro apartados: **Inicio, Calendario, Visión y Más**. Las dir
 8. **Apartado de un módulo:** lo de hoy y su configuración, para añadir, editar, ordenar y borrar. Libros, Recordatorios, Guardados y la lista de la compra tienen su propia pantalla.
 9. **Estadísticas:** semana, mes y año, y el año entero de «Tus días».
 10. **Ajustes:** nombre, frases, horas máximas, qué hacer cuando no da tiempo, calendario, descargar datos (con o sin imágenes), restaurar una copia y borrar cuenta.
-11. **Créditos:** cuadros, museo, tipografías y sus licencias.
+11. **Créditos:** cuadros, láminas, museos, tipografías y sus licencias.
 
 Inicio se construye con lo que el usuario ha configurado y muestra solo los módulos activos. Las tareas y los objetivos se pueden añadir, editar y borrar. Borrar pide siempre confirmación.
 
@@ -295,7 +295,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 **Detalles de uso** (encargo aparte, también antes del paso 16)
 
 - ✅ Portada en cada apertura, nada repetido en Inicio, vaso y figuras de deporte, skincare por semana, recordatorios en «Cuando puedas», «Tus días» automático y tablero con láminas.
-- Pendiente: aprobar y añadir las láminas nuevas. De momento usa los cuadros de las cabeceras.
+- ✅ 28 láminas de los museos de Chicago y Cleveland, dos por tema, además de diez cuadros de las cabeceras.
 
 **Datos y login**
 

@@ -35,13 +35,12 @@ export function clavesAnteriores(tablero, periodo, hoy) {
     .reverse();
 }
 
-const PREFIJO_CUADRO = "cuadro-";
-/** Mes del cuadro de Monet que hace de lámina, o null si es una imagen propia. */
-export const cuadroDe = (foto) => (foto?.startsWith(PREFIJO_CUADRO) ? foto.slice(PREFIJO_CUADRO.length) : null);
+/** Si una imagen es de la app y no de la persona. Las propias llevan un id al azar, que nunca empieza así. */
+export const esDeLaApp = (foto) => /^(cuadro|lamina)-/.test(foto ?? "");
 
 /** Imágenes propias que usan los datos: las del tablero y las portadas de los libros. */
 export const fotosUsadas = ({ tablero, libros }) =>
-  [...Object.values(tablero).flatMap(({ piezas }) => piezas), ...libros].map(({ foto }) => foto).filter((foto) => foto && !cuadroDe(foto));
+  [...Object.values(tablero).flatMap(({ piezas }) => piezas), ...libros].map(({ foto }) => foto).filter((foto) => foto && !esDeLaApp(foto));
 
 export const ESCENA_MAXIMA = 300;
 /** Descripción para un generador de imágenes. Solo lleva lo que la persona ha escrito, siempre con el mismo estilo. */

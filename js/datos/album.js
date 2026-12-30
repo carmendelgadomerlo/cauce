@@ -2,12 +2,12 @@
 // Al añadir, primero se guarda la foto y después el dato; al borrar, al revés. Así, si algo
 // falla a medias, como mucho sobra una foto: nunca falta.
 import { esLamina } from "../modulos/laminas.js";
-import { clavesAnteriores, clavesDe, crearTablero, cuadroDe, esClaveTablero, fotosUsadas, PIEZAS_MAXIMAS, PLANTILLAS, TEXTO_MAXIMO } from "../plan/tablero.js";
+import { clavesAnteriores, clavesDe, crearTablero, esClaveTablero, esDeLaApp, fotosUsadas, PIEZAS_MAXIMAS, PLANTILLAS, TEXTO_MAXIMO } from "../plan/tablero.js";
 import { aTexto, deTexto, revisarFoto } from "./fotos.js";
 
 export function crearAlbum({ leer, cambiar, hoy, fotos, crearId }) {
   const borrarFoto = async (id) => {
-    if (id && !cuadroDe(id)) await fotos.borrar(id).catch(() => {}); // Una foto suelta no estorba.
+    if (id && !esDeLaApp(id)) await fotos.borrar(id).catch(() => {}); // Una foto suelta no estorba.
   };
 
   /** Guarda la foto, si la hay, y luego el dato. Si el dato falla, quita la foto. */

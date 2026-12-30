@@ -1,7 +1,8 @@
 // Imágenes propias (portadas y las creadas con IA): elegirlas, reducirlas y enseñarlas. No salen nunca del dispositivo.
 import { crear } from "../dom.js";
 import { tipoDeImagen } from "../datos/fotos.js";
-import { cuadroDe } from "../plan/tablero.js";
+import { buscarLamina } from "../modulos/laminas.js";
+import { esDeLaApp } from "../plan/tablero.js";
 import { mostrarError } from "./mensajes.js";
 
 const ARCHIVO_MAXIMO = 40 * 1024 * 1024;
@@ -69,12 +70,14 @@ export function crearCampoFoto(etiqueta, maximo) {
 // Direcciones ya creadas. El identificador de una foto no se reutiliza, así que siguen valiendo.
 const direcciones = new Map();
 
-export const rutaLamina = (id) => `assets/cuadros/${cuadroDe(id)}-800.jpg`;
-
 /** Imagen de una foto guardada. Si ya no está, `alFaltar` devuelve qué poner en su sitio. */
 export function crearFoto(almacen, foto, alt, clase, alFaltar) {
   const imagen = crear("img", { class: clase, alt, loading: "lazy" });
-  if (cuadroDe(foto)) imagen.src = rutaLamina(foto);
+  if (esDeLaApp(foto)) {
+    const lamina = buscarLamina(foto);
+    if (!lamina) return alFaltar();
+    imagen.src = lamina.ruta;
+  }
   else if (direcciones.has(foto)) imagen.src = direcciones.get(foto);
   else {
     almacen.leerFoto(foto).then((blob) => {

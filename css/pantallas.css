@@ -983,6 +983,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 25%; /* en las verticales, lo importante suele estar arriba */
 }
 
 .tablero__texto,
@@ -1070,6 +1071,7 @@ textarea.campo {
   width: 100%;
   height: 6rem;
   object-fit: cover;
+  object-position: center 25%; /* en las verticales, lo importante suele estar arriba */
 }
 
 .lamina span {

@@ -65,7 +65,7 @@ En el almacenamiento del navegador, sin cifrar; las imágenes propias, en Indexe
 
 ## Imágenes y tipografías
 
-Cuadros de Claude Monet del Art Institute of Chicago, con licencia CC0. Títulos y enlaces en [CREDITOS.md](assets/cuadros/CREDITOS.md).
+Cuadros de Claude Monet del Art Institute of Chicago, con licencia CC0. Títulos y enlaces en [CREDITOS.md](assets/cuadros/CREDITOS.md). Las láminas del tablero son de ese museo y del Cleveland Museum of Art, también CC0: [CREDITOS.md](assets/laminas/CREDITOS.md).
 
 Las tipografías Italiana y Nunito Sans usan la SIL Open Font License. Su texto está junto a cada una, en `assets/fuentes/`. La app lo reúne todo en Más > Créditos.
 

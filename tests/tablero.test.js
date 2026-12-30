@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { crearAlmacen, crearDatosVacios } from "../js/datos/almacen.js";
 import { crearPersistenciaMemoria } from "../js/datos/demo.js";
 import { crearFotosMemoria } from "../js/datos/fotos.js";
 import { LAMINAS, TEMAS_LAMINA } from "../js/modulos/laminas.js";
-import { clavesDe, cuadroDe, describirEscena, nombreTablero, PIEZAS_MAXIMAS } from "../js/plan/tablero.js";
+import { clavesDe, esDeLaApp, describirEscena, nombreTablero, PIEZAS_MAXIMAS } from "../js/plan/tablero.js";
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 const crearImagen = (contenido = PNG, type = "image/png") => new Blob([contenido], { type });
@@ -89,11 +89,15 @@ test("una lámina se guarda por su identificador: no ocupa como imagen propia ni
   assert.deepEqual(await fotos.listar(), []);
 });
 
-test("cada lámina tiene un tema de la lista y su archivo", () => {
+test("cada lámina tiene un tema de la lista, su archivo y sus créditos, y hay dos o más por tema", () => {
+  const creditos = readFileSync(new URL("../assets/laminas/CREDITOS.md", import.meta.url), "utf8");
+  for (const tema of TEMAS_LAMINA) assert.ok(LAMINAS.filter((una) => una.tema === tema).length >= 2, tema);
   assert.equal(new Set(LAMINAS.map(({ id }) => id)).size, LAMINAS.length);
-  for (const { id, tema, nombre } of LAMINAS) {
+  for (const { id, tema, nombre, ruta, credito } of LAMINAS) {
+    assert.ok(esDeLaApp(id), id);
+    if (credito) assert.ok(creditos.includes(`[${credito.titulo}](${credito.enlace})`), id);
     assert.ok(TEMAS_LAMINA.includes(tema) && nombre, id);
-    assert.ok(existsSync(new URL(`../assets/cuadros/${cuadroDe(id)}-800.jpg`, import.meta.url)), id);
+    assert.ok(existsSync(new URL(`../${ruta}`, import.meta.url)), id);
   }
 });
 
