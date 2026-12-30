@@ -160,6 +160,7 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
 - **Suplementos:**
   - De cada uno: nombre, momento del día, días de la semana y una nota libre.
   - Un tick independiente por suplemento, con la hora en que se marcó, para no tomarlo dos veces por error. Esa hora es un registro, no una planificación.
+  - Al desmarcar uno, la app recuerda a qué hora se había marcado, por si ha sido sin querer.
   - Los olvidados no se acumulan.
   - **La app no recomienda suplementos, dosis ni combinaciones.** Puede mostrar fichas informativas con enlace a fuentes oficiales y el aviso de consultar con un profesional sanitario.
 - **Skincare:**
@@ -236,7 +237,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
    5. Hoy, Semana y Estadísticas con los datos configurados y solo los módulos activos.
    6. Descargar una copia de los datos en JSON desde Ajustes.
 7. ✅ **Bloque B. Agua:** configuración, gotas, planta y cumplimiento parcial en Estadísticas, con pruebas. Incluye restaurar una copia desde Ajustes.
-8. **Bloque C. Suplementos:** módulo separado, configuración, ticks con hora y Estadísticas.
+8. ✅ **Bloque C. Suplementos:** módulo separado, configuración, ticks con hora y Estadísticas.
 9. **Bloque D. Skincare:** pasos, días, «Marcar todo» y Estadísticas.
 10. **Bloque E. Calendario:** vista de mes, citas a mano, y citas en Hoy y en Semana.
 11. ✅ **Bloque F. Cuadros de Monet:** lista para aprobar, descarga, optimización y créditos. Adelantado a petición de la autora.
