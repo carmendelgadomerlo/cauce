@@ -33,7 +33,7 @@ cauce/
     datos/      una interfaz común: almacén local, Supabase y demo
     modulos/    un archivo por módulo
     pantallas/  un archivo por pantalla
-  supabase/     migraciones SQL y funciones
+  supabase/     migraciones SQL, pruebas de permisos y funciones
   tests/
 ```
 
@@ -64,6 +64,7 @@ cauce/
 - Un proyecto convertido guarda el `objetivoId` de su objetivo, y sus horas se cambian solo allí. En pausa o terminado, `reparto.js` no las reparte.
 - El cuadro del mes lo pone `crearCabecera`, con `js/pantallas/cuadros.js`. Si cambias un cuadro, actualiza `assets/cuadros/CREDITOS.md` y `js/pantallas/creditos.js`. El velo no baja de 0,72 bajo el texto.
 - Los días se guardan como texto `2026-12-30` y se calculan con `js/plan/fechas.js`.
+- `supabase/migrations/` tiene el esquema. Una migración ya aplicada no se edita: se añade otra. Una tabla nueva necesita RLS, sus cuatro reglas, los permisos y una fila en `supabase/pruebas/rls.sql`. Un campo nuevo en los datos necesita su columna: lo vigila `tests/esquema.test.js`.
 - Rutas siempre relativas: GitHub Pages publica la web en una subcarpeta.
 
 ## Comandos
@@ -73,4 +74,5 @@ cauce/
 - **Ver los estados de una pantalla**: `index.html?estado=vacia#/inicio`; también `cargando` o `error`. Usa la demo y no toca los datos propios.
 - **Web publicada**: https://carmendelgadomerlo.github.io/cauce/. GitHub Pages publica la raíz de `main`, así que cada push actualiza la web.
 - **Pruebas de pantallas**: `tests/pantallas.test.js` pinta todas las rutas y `tests/pulsar-*.test.js` pulsa todos sus botones, con un navegador mínimo en `tests/ayudas/`. Una ruta nueva se recorre sola; añádela también a un `pulsar-*`. No sustituyen a mirarlo en el navegador.
+- **Pruebas de permisos**: pegar `supabase/pruebas/rls.sql` en el SQL Editor de Supabase. Si algo falla, dice «FALLO». No deja nada guardado.
 - **Pruebas**: `node --test`. Pásalas antes de cada commit que toque `js/`.

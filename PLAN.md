@@ -226,18 +226,19 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
 
 ### En Supabase
 
-Tablas orientativas en Supabase, todas con `id`, `user_id` (salvo `perfiles`, cuyo `id` es el del usuario), `created_at` y `updated_at`:
+El esquema está en `supabase/migrations/`. Todas las tablas tienen `id`, `user_id` (salvo `perfiles`, cuyo `id` es el del usuario), `created_at` y `updated_at`:
 
-`perfiles`, `modulos_activos`, `objetivos`, `tareas`, `movimientos`, `habitos`, `registros_habito`, `energia`, `proyectos`, `libros`, `guardados`, `cuentas`, `saldos`, `compra`, `dibujos`, `citas`.
+- `perfiles`: los ajustes, los módulos activos y su orden, y lo que la app recuerda de un día para otro. Ahí va también qué tarea se movió, de qué día a cuál y por qué, para poder avisar, deshacer y no repetir.
+- Una por lista: `objetivos`, `tareas`, `proyectos`, `deporte`, `suplementos`, `skincare`, `libros`, `renovaciones`, `citas`, `guardados`, `compra` y `frases` (las propias).
+- `tableros`: uno por año y otro por semestre, con sus piezas. De las imágenes propias solo se guarda el id.
+- `dias`: una fila por día con la energía, el agua, las actividades, las tomas y pasos de skincare con su hora, y el resultado.
 
-`habitos` y `registros_habito` sirven para agua, suplementos y skincare: el registro guarda la cantidad hecha, la prevista y la hora.
-
-`movimientos` guarda qué tarea se movió, de qué día a cuál y por qué, para poder avisar, deshacer y no repetir. Enséñame el esquema SQL antes de aplicarlo.
+`cuentas`, `saldos` y `dibujos` se añaden con sus módulos. Enséñame el SQL de cada migración antes de aplicarla.
 
 Requisitos:
 
 - **RLS activado en todas las tablas**, con reglas separadas para leer, crear, modificar y borrar. Cada usuario accede solo a sus filas (`(select auth.uid()) = user_id`), y en crear y modificar usa `with check`. Los archivos subidos siguen la misma regla.
-- Prueba RLS con dos usuarios de prueba: el usuario B no puede leer, cambiar ni borrar nada del usuario A. Prueba también sin sesión iniciada.
+- Prueba RLS con dos usuarios de prueba (`supabase/pruebas/rls.sql`): el usuario B no puede leer, cambiar ni borrar nada del usuario A. Prueba también sin sesión iniciada.
 - En el navegador solo puede estar la clave pública de Supabase. Las claves secretas y las de servicios de IA van en los secretos de las Edge Functions, nunca en el repositorio.
 - Las Edge Functions comprueban la sesión, validan lo que reciben y limitan el uso por usuario.
 - `.gitignore` con `.env` y similares desde el primer commit, y un `.env.example` sin valores.
