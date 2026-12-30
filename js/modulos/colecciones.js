@@ -17,6 +17,9 @@ const opcion = (id, nombre) => ({ id, nombre });
 const nombreDe = (opciones, id) => opciones.find((una) => una.id === id)?.nombre ?? "";
 const unir = (...partes) => partes.filter(Boolean).join(" · ");
 
+const textoDias = (dias) =>
+  dias.length === DIAS.length ? "Todos los días" : dias.map((dia) => DIAS[dia - 1].corto).join(", ");
+
 const PERIODOS = [opcion("mensual", "Mensual"), opcion("semestral", "Semestral"), opcion("anual", "Anual")];
 const PRIORIDADES = [opcion("alta", "Alta"), opcion("media", "Media"), opcion("baja", "Baja")];
 const DEPORTES = [
@@ -33,6 +36,15 @@ const ESTADOS_PROYECTO = [
   opcion("terminado", "Terminado"),
 ];
 const ESTADOS_LIBRO = [opcion("pendiente", "Pendiente"), opcion("leyendo", "Leyendo"), opcion("leido", "Leído")];
+
+/** Momentos del día, en el orden en que se muestran. No son horas: la app no planifica por reloj. */
+export const MOMENTOS = [
+  opcion("manana", "Por la mañana"),
+  opcion("mediodia", "A mediodía"),
+  opcion("tarde", "Por la tarde"),
+  opcion("noche", "Por la noche"),
+  opcion("cualquiera", "En cualquier momento"),
+];
 
 export const COLECCIONES = {
   tareas: {
@@ -80,7 +92,20 @@ export const COLECCIONES = {
     ],
     titulo: (actividad) => unir(nombreDe(DEPORTES, actividad.tipo), actividad.nota),
     detalle: (actividad) =>
-      unir(actividad.dias.map((dia) => DIAS[dia - 1].corto).join(", "), formatearDuracion(actividad.minutos)),
+      unir(textoDias(actividad.dias), formatearDuracion(actividad.minutos)),
+  },
+  suplementos: {
+    singular: "suplemento",
+    nota: "Apunta solo los tuyos: Cauce no recomienda suplementos ni dosis.",
+    campos: [
+      { id: "nombre", etiqueta: "Suplemento", tipo: "texto", obligatorio: true, maximo: 80 },
+      { id: "momento", etiqueta: "Momento del día", tipo: "opcion", opciones: MOMENTOS },
+      { id: "dias", etiqueta: "Días", tipo: "dias", obligatorio: true },
+      { id: "nota", etiqueta: "Nota", tipo: "texto", maximo: 200 },
+    ],
+    titulo: (suplemento) => suplemento.nombre,
+    detalle: (suplemento) =>
+      unir(nombreDe(MOMENTOS, suplemento.momento), textoDias(suplemento.dias), suplemento.nota),
   },
   proyectos: {
     singular: "proyecto",

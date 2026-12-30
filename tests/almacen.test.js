@@ -159,14 +159,16 @@ test("Semana suma por objetivo, y lo demás aparte", async () => {
   assert.deepEqual(semana.sinObjetivo, { minutos: 60, hechos: 0 });
 });
 
+const horas = ({ fecha, minutos, hechos }) => ({ fecha, minutos, hechos });
+
 test("Estadísticas no cuenta los días que faltan", async () => {
   const { almacen } = preparar();
   await almacen.marcarTarea(await almacen.guardar("tareas", TAREA), true);
   await almacen.guardar("tareas", { ...TAREA, fecha: "2027-01-08" });
   const { semana, mes, anio } = await almacen.cargarEstadisticas();
-  assert.deepEqual(semana.at(-1), { fecha: "2027-01-06", minutos: 60, hechos: 60, agua: { hechos: 0, previstos: 0 } });
-  assert.deepEqual(mes.at(-1), { fecha: "2026-12-31", minutos: 60, hechos: 60, agua: { hechos: 0, previstos: 0 } });
-  assert.deepEqual(anio.at(-1), { fecha: "2027-01-01", minutos: 60, hechos: 60, agua: { hechos: 0, previstos: 0 } });
+  assert.deepEqual(horas(semana.at(-1)), { fecha: "2027-01-06", minutos: 60, hechos: 60 });
+  assert.deepEqual(horas(mes.at(-1)), { fecha: "2026-12-31", minutos: 60, hechos: 60 });
+  assert.deepEqual(horas(anio.at(-1)), { fecha: "2027-01-01", minutos: 60, hechos: 60 });
   assert.equal(anio[0].fecha, "2026-02-01");
 });
 

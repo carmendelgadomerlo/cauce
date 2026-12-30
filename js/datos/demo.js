@@ -69,11 +69,28 @@ export function crearDatosDemo(ahora = new Date()) {
     vasosDeAgua[dentroDe(-dias)] = Array.from({ length: 6 }, (_, indice) => indice < llenos);
   }
 
+  // Suplementos con nombres inventados. Los de hoy los prepara el almacén.
+  const suplementos = [
+    { id: "capsula", nombre: "Cápsula de ejemplo", momento: "manana", dias: [1, 2, 3, 4, 5, 6, 7], nota: "Con el desayuno" },
+    { id: "sobre", nombre: "Sobre de ejemplo", momento: "noche", dias: [1, 2, 3, 4, 5, 6, 7], nota: "" },
+  ];
+  const rutinas = {};
+  for (let dias = 1; dias <= 365; dias += 1) {
+    rutinas[dentroDe(-dias)] = suplementos.map(({ id, nombre, momento, nota }, indice) => ({
+      clave: `suplementos:${id}`,
+      modulo: "suplementos",
+      titulo: nombre,
+      detalle: nota,
+      momento,
+      hora: (dias + indice) % 4 === 0 ? null : ["08:30", "22:15"][indice],
+    }));
+  }
+
   return {
     ...crearDatosVacios(),
     preferencias: {
       maximoDiario: 300,
-      modulos: ["plan", "vision", "energia", "agua", "deporte", "proyectos", "libros", "estadisticas"],
+      modulos: ["plan", "vision", "energia", "agua", "suplementos", "deporte", "proyectos", "libros", "estadisticas"],
     },
     aviso: { minutos: 120, asunto: "estudio", fecha: dentroDe(2) },
     tareas,
@@ -91,6 +108,8 @@ export function crearDatosDemo(ahora = new Date()) {
       { id: "faro", titulo: "El faro de papel", estado: "leyendo", paginas: 20, minutos: 30 },
       { id: "tren", titulo: "Trenes de madrugada", estado: "pendiente", paginas: 0, minutos: 0 },
     ],
+    suplementos,
+    rutinas,
     actividades,
     agua: { objetivo: 6, dias: vasosDeAgua },
   };

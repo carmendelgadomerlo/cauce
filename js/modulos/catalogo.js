@@ -9,7 +9,7 @@ export const MODULOS = [
   { id: "energia", nombre: "Energía", descripcion: "Cómo te sientes cada día, del 1 al 5.", disponible: true },
   { id: "deporte", nombre: "Deporte", descripcion: "Tipo, días de la semana y duración.", disponible: true, coleccion: "deporte" },
   { id: "agua", nombre: "Agua", descripcion: "Los vasos que tú elijas.", disponible: true, configurable: true },
-  { id: "suplementos", nombre: "Suplementos", descripcion: "Los que añadas, con su momento del día." },
+  { id: "suplementos", nombre: "Suplementos", descripcion: "Los que añadas, con su momento del día.", disponible: true, coleccion: "suplementos" },
   { id: "skincare", nombre: "Skincare", descripcion: "Rutinas de mañana y de noche." },
   { id: "proyectos", nombre: "Proyectos", descripcion: "Ideas, siguiente paso y horas.", disponible: true, coleccion: "proyectos" },
   { id: "libros", nombre: "Libros", descripcion: "Pendientes, leyendo y leídos.", disponible: true, coleccion: "libros" },

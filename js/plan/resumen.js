@@ -2,6 +2,7 @@
 import { contarVasos } from "../modulos/agua.js";
 import { COLECCIONES } from "../modulos/colecciones.js";
 import { aClave, deClave, diaSemana, limitesSemana, sumarDias } from "./fechas.js";
+import { contarMarcadas, rutinasDe } from "./rutinas.js";
 
 const estaActivo = (datos, modulo) => datos.preferencias.modulos.includes(modulo);
 
@@ -106,7 +107,19 @@ function sumarAgua(datos, desde, hasta) {
   return total;
 }
 
-/** Horas y vasos, previstos y hechos hasta `hoy`, por días, semanas y meses. */
+/** Igual que el agua, pero con las rutinas de un módulo: 1 de 2 es la mitad. */
+function sumarRutinas(datos, modulo, desde, hasta) {
+  const total = { hechos: 0, previstos: 0 };
+  for (const clave of Object.keys(datos.rutinas)) {
+    if (clave < desde || clave > hasta) continue;
+    const rutinas = rutinasDe(datos, clave, modulo);
+    total.hechos += contarMarcadas(rutinas);
+    total.previstos += rutinas.length;
+  }
+  return total;
+}
+
+/** Horas, vasos y suplementos, previstos y hechos hasta `hoy`, por días, semanas y meses. */
 export function resumirEstadisticas(datos, hoy) {
   const porDia = new Map();
   const apuntar = (clave, lista) => porDia.set(clave, [...(porDia.get(clave) ?? []), ...lista]);
@@ -118,7 +131,13 @@ export function resumirEstadisticas(datos, hoy) {
     for (const [clave, elementos] of porDia) {
       if (clave >= desde && clave <= hasta && clave <= hoy) lista.push(...elementos);
     }
-    return { fecha: desde, ...sumar(lista), agua: sumarAgua(datos, desde, hasta < hoy ? hasta : hoy) };
+    const fin = hasta < hoy ? hasta : hoy;
+    return {
+      fecha: desde,
+      ...sumar(lista),
+      agua: sumarAgua(datos, desde, fin),
+      suplementos: sumarRutinas(datos, "suplementos", desde, fin),
+    };
   };
 
   const semana = Array.from({ length: 7 }, (_, i) => sumarDias(hoy, i - 6)).map((dia) => entre(dia, dia));
@@ -130,6 +149,8 @@ export function resumirEstadisticas(datos, hoy) {
     return entre(aClave(primero), aClave(ultimo));
   });
 
-  const hayDatos = [...semana, ...mes, ...anio].some((tramo) => tramo.minutos > 0 || tramo.agua.previstos > 0);
+  const hayDatos = [...semana, ...mes, ...anio].some(
+    (tramo) => tramo.minutos + tramo.agua.previstos + tramo.suplementos.previstos > 0,
+  );
   return hayDatos ? { semana, mes, anio } : null;
 }

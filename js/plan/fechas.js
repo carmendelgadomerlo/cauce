@@ -8,6 +8,9 @@ export function aClave(fecha) {
   return `${fecha.getFullYear()}-${dosCifras(fecha.getMonth() + 1)}-${dosCifras(fecha.getDate())}`;
 }
 
+/** Date → «09:05», según la hora del dispositivo. */
+export const aHora = (fecha) => `${dosCifras(fecha.getHours())}:${dosCifras(fecha.getMinutes())}`;
+
 /** «2026-12-30» → Date a medianoche de ese día. */
 export function deClave(clave) {
   const [anio, mes, dia] = clave.split("-").map(Number);

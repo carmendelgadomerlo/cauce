@@ -2,7 +2,7 @@
 // se comprueba entero y solo se aceptan los campos conocidos.
 import { buscarModulo } from "../modulos/catalogo.js";
 import { esObjetivoAgua } from "../modulos/agua.js";
-import { COLECCIONES, limpiar } from "../modulos/colecciones.js";
+import { COLECCIONES, limpiar, MOMENTOS } from "../modulos/colecciones.js";
 import { esClave } from "../plan/fechas.js";
 
 const exigir = (condicion) => {
@@ -44,6 +44,16 @@ function leerActividad(actividad) {
   return { clave, modulo, titulo, minutos, hecha };
 }
 
+function leerRutina(rutina) {
+  exigir(esObjeto(rutina));
+  const { clave, modulo, titulo, detalle, momento, hora } = rutina;
+  exigir(typeof clave === "string" && clave.length <= 100 && buscarModulo(modulo)?.disponible);
+  exigir([titulo, detalle].every((texto) => typeof texto === "string" && texto.length <= 300));
+  exigir(MOMENTOS.some((uno) => uno.id === momento));
+  exigir(hora === null || (typeof hora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora)));
+  return { clave, modulo, titulo, detalle, momento, hora };
+}
+
 /** Convierte el texto de una copia en datos listos para guardar, o lanza un error. */
 export function leerCopia(texto, vacios) {
   const copia = JSON.parse(texto);
@@ -77,6 +87,10 @@ export function leerCopia(texto, vacios) {
     actividades: leerDias(datos.actividades, (lista) => {
       exigir(Array.isArray(lista));
       return lista.map(leerActividad);
+    }),
+    rutinas: leerDias(datos.rutinas, (lista) => {
+      exigir(Array.isArray(lista));
+      return lista.map(leerRutina);
     }),
     agua: {
       objetivo: datos.agua.objetivo,

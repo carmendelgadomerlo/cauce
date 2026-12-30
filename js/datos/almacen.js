@@ -4,8 +4,9 @@
 import { buscarModulo } from "../modulos/catalogo.js";
 import { esObjetivoAgua, ponerAguaAlDia } from "../modulos/agua.js";
 import { COLECCIONES, limpiar } from "../modulos/colecciones.js";
-import { aClave } from "../plan/fechas.js";
+import { aClave, aHora } from "../plan/fechas.js";
 import { actividadesDe, minutosHechos, ponerAlDia, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
+import { ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
 import { leerCopia } from "./copia.js";
 
 export const VERSION = 1;
@@ -17,10 +18,12 @@ export function crearDatosVacios() {
     tareas: [],
     objetivos: [],
     deporte: [],
+    suplementos: [],
     proyectos: [],
     libros: [],
     energia: {}, // { "2026-12-30": 3 }
     actividades: {}, // { "2026-12-30": [lo que ponen los módulos ese día] }
+    rutinas: {}, // { "2026-12-30": [suplementos de ese día, con su hora] }
     agua: { objetivo: null, dias: {} }, // dias: { "2026-12-30": [true, true, false] }
     aviso: null,
   };
@@ -42,7 +45,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
   /** Datos con lo de hoy ya preparado. Lo usan todas las pantallas que suman, para que coincidan. */
   function leerAlDia() {
     const datos = leer();
-    const cambios = [ponerAlDia(datos, hoy()), ponerAguaAlDia(datos, hoy())];
+    const cambios = [ponerAlDia(datos, hoy()), ponerAguaAlDia(datos, hoy()), ponerRutinasAlDia(datos, hoy())];
     if (cambios.includes(true)) persistencia.escribir(datos);
     return datos;
   }
@@ -93,6 +96,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         tareas: datos.tareas.filter((tarea) => tarea.fecha === fecha),
         pendientes: datos.tareas.filter((tarea) => tarea.fecha < fecha && !tarea.hecha),
         actividades: actividadesDe(datos, fecha),
+        suplementos: rutinasDe(datos, fecha, "suplementos"),
         vasos: modulos.includes("agua") ? (datos.agua.dias[fecha] ?? null) : null,
         proyectos: modulos.includes("proyectos")
           ? datos.proyectos.filter((proyecto) => proyecto.estado === "en-marcha" && proyecto.siguiente)
@@ -193,6 +197,19 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         const actividad = datos.actividades[fecha]?.find((una) => una.clave === clave);
         if (!actividad) throw new Error("Esa actividad ya no existe.");
         actividad.hecha = hecha;
+      });
+    },
+
+    /**
+     * Marca o desmarca una rutina y devuelve la hora guardada. Si ya estaba marcada
+     * (por ejemplo, en otra pestaña), conserva la primera hora.
+     */
+    async marcarRutina(fecha, clave, hecha) {
+      return cambiar((datos) => {
+        const rutina = datos.rutinas[fecha]?.find((una) => una.clave === clave);
+        if (!rutina) throw new Error("Eso ya no está en la lista de hoy.");
+        rutina.hora = hecha ? (rutina.hora ?? aHora(ahora())) : null;
+        return rutina.hora;
       });
     },
 
