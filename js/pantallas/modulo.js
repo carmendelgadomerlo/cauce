@@ -42,7 +42,7 @@ function crearApartado(almacen, modulo, { dia, agua, elementos }, pantalla) {
     partes.push(...(HOY[id]?.(almacen, dia, pantalla.recargar) ?? []));
   }
   if (agua) partes.push(crearConfigurarAgua(almacen, agua.objetivo, pantalla.recargar));
-  if (elementos) partes.push(crearLista(almacen, modulo.coleccion, elementos, pantalla));
+  if (elementos) partes.push(...crearLista(almacen, modulo.coleccion, elementos, pantalla));
   if (ruta) partes.push(crear("a", { class: "enlace-suelto", href: rutaDe(modulo) }, `Ir a ${modulo.nombre}`));
   if (partes.length === 0) partes.push(crearVacio("Aquí no hay nada que configurar", "Este módulo funciona solo."));
   return partes;
