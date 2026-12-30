@@ -104,15 +104,18 @@ export function textoHoras(hechos, minutos) {
   return `${formatearDuracion(hechos)} de ${formatearDuracion(minutos)}`;
 }
 
-/** Fila con nombre, horas y barra. Con `id`, enlaza al plan de ese objetivo. */
-export function crearFila({ id, titulo, hechos, minutos, detalle }) {
+/**
+ * Fila con nombre, horas y barra. Con `id`, enlaza al plan de ese objetivo.
+ * `texto` y `unidad` cambian las horas por otra medida, como los vasos.
+ */
+export function crearFila({ id, titulo, hechos, minutos, detalle, texto = textoHoras, unidad = "Horas" }) {
   const nombre = id
     ? crear("a", { class: "fila__enlace", href: `#/vision/${id}` }, titulo)
     : crear("p", { class: "fila__nombre" }, titulo);
   const fila = crear("li", { class: "fila" }, nombre);
   if (detalle) fila.append(crear("p", { class: "texto-suave" }, detalle));
-  fila.append(crear("p", { class: "texto-suave" }, textoHoras(hechos, minutos)));
+  fila.append(crear("p", { class: "texto-suave" }, texto(hechos, minutos)));
   // Sin un total no hay nada que llenar.
-  if (minutos) fila.append(crearBarra(`Horas hechas: ${titulo}`, hechos, minutos));
+  if (minutos) fila.append(crearBarra(`${unidad} de ${titulo}`, hechos, minutos));
   return fila;
 }

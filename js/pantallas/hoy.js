@@ -2,6 +2,7 @@ import { crear, crearBoton, crearBotonIcono, crearIcono } from "../dom.js";
 import { buscarModulo } from "../modulos/catalogo.js";
 import { formatearDuracion, sumarMinutos } from "../plan/duracion.js";
 import { deClave } from "../plan/fechas.js";
+import { crearAgua } from "./agua.js";
 import { actualizarBarra, crearBarra, montarPantalla, textoHoras } from "./comunes.js";
 import { abrirEditor } from "./editor.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
@@ -18,7 +19,7 @@ export function mostrarHoy(contenedor, almacen) {
       crear("p", { class: "cabecera__dato" }, formatoFecha.format(new Date())),
       crear("p", {}, "Este es tu día, a tu ritmo."),
     ],
-    clase: "hoy",
+    clase: "dos-columnas",
     cargando: "Cargando tu día…",
     error: "No he podido cargar tu día",
     pedir: () => almacen.cargarDia(),
@@ -30,6 +31,7 @@ function crearDia(almacen, dia, { titulo, recargar }) {
   const horas = crearHoras([...dia.tareas, ...dia.actividades]);
   const lateral = [];
   if (dia.modulos.has("energia")) lateral.push(crearEnergia(almacen, dia));
+  if (dia.vasos) lateral.push(crearAgua(almacen, dia));
   if (horas.hayMinutos) lateral.push(horas.tarjeta);
   if (dia.proyectos.length) lateral.push(crearProyectos(dia.proyectos));
 

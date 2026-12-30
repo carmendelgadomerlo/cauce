@@ -17,7 +17,7 @@ export function crearListaModulos(almacen, preferencias, { conConfigurar = false
   );
 }
 
-function crearModulo(almacen, preferencias, { id, nombre, descripcion, fijo, coleccion }, conConfigurar) {
+function crearModulo(almacen, preferencias, { id, nombre, descripcion, fijo, coleccion, configurable }, conConfigurar) {
   const control = crear("input", { class: "interruptor__control", type: "checkbox", role: "switch" });
   control.checked = preferencias.modulos.has(id);
   control.disabled = Boolean(fijo);
@@ -25,7 +25,7 @@ function crearModulo(almacen, preferencias, { id, nombre, descripcion, fijo, col
   const extra = crear("div", { class: "modulo__extra", "aria-live": "polite" });
   const actualizarExtra = () => {
     extra.replaceChildren();
-    if (!conConfigurar || !coleccion || !control.checked) return;
+    if (!conConfigurar || !(coleccion || configurable) || !control.checked) return;
     const vacio = preferencias.estaVacio(id) && !fijo;
     if (vacio) extra.append(crear("p", { class: "texto-suave" }, "Está activo, pero vacío. ¿Lo configuramos?"));
     extra.append(

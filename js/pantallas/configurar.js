@@ -1,12 +1,14 @@
 import { crear, crearBoton, crearBotonIcono } from "../dom.js";
 import { buscarModulo } from "../modulos/catalogo.js";
 import { COLECCIONES } from "../modulos/colecciones.js";
+import { mostrarConfigurarAgua } from "./agua.js";
 import { crearVacio, crearVolver, formatearFecha, montarPantalla } from "./comunes.js";
 import { abrirEditor, borrarElemento } from "./editor.js";
 import { intentar } from "./mensajes.js";
 
 /** Pantalla «Configurar» de un módulo: su lista, para añadir, editar, ordenar y borrar. */
 export function mostrarConfigurar(contenedor, almacen, idModulo) {
+  if (idModulo === "agua") return mostrarConfigurarAgua(contenedor, almacen);
   const modulo = buscarModulo(idModulo);
   const coleccion = modulo?.disponible ? modulo.coleccion : undefined;
   return montarPantalla(contenedor, {

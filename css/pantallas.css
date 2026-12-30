@@ -68,20 +68,20 @@
   grid-column: 1 / -1;
 }
 
-/* Hoy -------------------------------------------------------------------- */
-.hoy {
+/* Hoy y Estadísticas: una columna en el móvil y dos en el ordenador ------- */
+.dos-columnas {
   display: grid;
   align-items: start;
   gap: var(--espacio-m);
 }
 
 @media (min-width: 48rem) {
-  .hoy {
+  .dos-columnas {
     grid-template-columns: 1fr 1fr;
   }
 }
 
-/* Energía */
+/* Energía ---------------------------------------------------------------- */
 .energia {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -234,4 +234,104 @@
   display: block;
   height: auto;
   margin: 0 auto;
+}
+
+/* Agua ------------------------------------------------------------------- */
+.agua {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-m);
+}
+
+.agua__vasos {
+  flex: 1;
+  min-width: 0;
+}
+
+.gotas {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--espacio-s);
+}
+
+.gota {
+  position: relative;
+  width: var(--alto-tactil);
+  height: var(--alto-tactil);
+  border-radius: var(--radio-m);
+  cursor: pointer;
+}
+
+.gota__control {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.gota:has(:focus-visible) {
+  outline: 3px solid var(--color-foco);
+  outline-offset: -2px;
+}
+
+.gota__dibujo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: var(--espacio-xs);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gota__forma {
+  stroke: var(--color-accion);
+  stroke-width: 1.5;
+  transition: fill var(--transicion);
+}
+
+.gota__tick {
+  stroke: var(--ciruela);
+  stroke-width: 2;
+  visibility: hidden;
+}
+
+.gota__control:checked + .gota__dibujo .gota__forma {
+  fill: var(--cielo);
+}
+
+.gota__control:checked + .gota__dibujo .gota__tick {
+  visibility: visible;
+}
+
+.planta {
+  flex: none;
+  width: clamp(6rem, 30%, 9rem);
+  overflow: visible;
+}
+
+.planta__tallo,
+.planta__hoja {
+  transition: transform 600ms ease, fill 600ms ease, stroke 600ms ease;
+}
+
+/* Con sed es de un verde más apagado, nunca marrón. */
+.planta__tallo {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-hecho) calc(50% + var(--vida) / 2), var(--cielo));
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.planta__hoja {
+  fill: color-mix(in srgb, var(--color-hecho) calc(50% + var(--vida) / 2), var(--cielo));
+  stroke: var(--papel);
+  stroke-width: 1;
+}
+
+.planta__maceta {
+  fill: var(--amapola);
 }

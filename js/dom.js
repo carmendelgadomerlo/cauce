@@ -11,10 +11,18 @@ export function crear(etiqueta, atributos = {}, ...hijos) {
   return elemento;
 }
 
+/** Como `crear`, pero para elementos de un dibujo SVG. */
+export function crearSvg(etiqueta, atributos = {}, ...hijos) {
+  const elemento = document.createElementNS("http://www.w3.org/2000/svg", etiqueta);
+  for (const [nombre, valor] of Object.entries(atributos)) {
+    elemento.setAttribute(nombre, valor);
+  }
+  elemento.append(...hijos);
+  return elemento;
+}
+
 /** Crea un icono de línea a partir del trazo de un SVG. */
 export function crearIcono(trazo, clase) {
-  const espacio = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(espacio, "svg");
   const atributos = {
     class: clase,
     viewBox: "0 0 24 24",
@@ -25,13 +33,7 @@ export function crearIcono(trazo, clase) {
     "stroke-linejoin": "round",
     "aria-hidden": "true",
   };
-  for (const [nombre, valor] of Object.entries(atributos)) {
-    svg.setAttribute(nombre, valor);
-  }
-  const linea = document.createElementNS(espacio, "path");
-  linea.setAttribute("d", trazo);
-  svg.append(linea);
-  return svg;
+  return crearSvg("svg", atributos, crearSvg("path", { d: trazo }));
 }
 
 export function crearBoton(texto, alPulsar, clase = "boton") {

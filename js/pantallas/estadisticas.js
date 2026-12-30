@@ -1,4 +1,5 @@
 import { crear } from "../dom.js";
+import { textoVasos } from "../modulos/agua.js";
 import { deClave } from "../plan/fechas.js";
 import { crearFila, crearVacio, crearVolver, crearBarra, montarPantalla, textoHoras } from "./comunes.js";
 
@@ -26,9 +27,9 @@ export function mostrarEstadisticas(contenedor, almacen) {
 }
 
 function crearEstadisticas(datos) {
-  if (!datos) return [crearVacio("Aún no hay datos", "Cuando lleves unos días, verás aquí tus horas.")];
+  if (!datos) return [crearVacio("Aún no hay datos", "Cuando lleves unos días, verás aquí lo que has hecho.")];
 
-  const resultado = crear("div", { class: "columnas" });
+  const resultado = crear("div", { class: "dos-columnas" });
   const elegir = (periodo) => resultado.replaceChildren(...crearPeriodo(periodo, datos[periodo.id]));
 
   const opciones = PERIODOS.map((periodo, indice) => {
@@ -46,29 +47,42 @@ function crearEstadisticas(datos) {
 }
 
 function crearPeriodo({ titulo, etiqueta }, tramos) {
-  const minutos = tramos.reduce((suma, tramo) => suma + tramo.minutos, 0);
-  const hechos = tramos.reduce((suma, tramo) => suma + tramo.hechos, 0);
-  if (minutos === 0) return [crearVacio(titulo, "No había horas previstas.")];
+  const horas = tramos.map(({ fecha, hechos, minutos }) => ({ fecha, hechos, total: minutos }));
+  const vasos = tramos.map(({ fecha, agua }) => ({ fecha, hechos: agua.hechos, total: agua.previstos }));
+  const partes = [
+    ...crearMedida(titulo, etiqueta, horas, { nombre: "Horas", texto: textoHoras }),
+    ...crearMedida(titulo, etiqueta, vasos, { nombre: "Vasos de agua", texto: textoVasos }),
+  ];
+  return partes.length ? partes : [crearVacio(titulo, "No había nada previsto.")];
+}
 
-  const porcentaje = Math.round((hechos / minutos) * 100);
-  const conHoras = tramos.filter((tramo) => tramo.minutos > 0);
+/** Resumen y detalle de una medida: horas o vasos. Lo hecho a medias cuenta su parte. */
+function crearMedida(titulo, etiqueta, tramos, { nombre, texto }) {
+  const total = tramos.reduce((suma, tramo) => suma + tramo.total, 0);
+  const hechos = tramos.reduce((suma, tramo) => suma + tramo.hechos, 0);
+  if (total === 0) return [];
   return [
     crear(
       "section",
       { class: "tarjeta" },
-      crear("h2", {}, titulo),
-      crear("p", { class: "texto-grande" }, textoHoras(hechos, minutos)),
-      crearBarra("Horas hechas en total", hechos, minutos),
-      crear("p", { class: "texto-suave" }, `Has hecho el ${porcentaje} % de lo previsto.`),
+      crear("h2", {}, nombre),
+      crear("p", { class: "texto-suave" }, titulo),
+      crear("p", { class: "texto-grande" }, texto(hechos, total)),
+      crearBarra(`${nombre}, en total`, hechos, total),
+      crear("p", { class: "texto-suave" }, `Has hecho el ${Math.round((hechos / total) * 100)} % de lo previsto.`),
     ),
     crear(
       "section",
       { class: "tarjeta" },
-      crear("h2", {}, "Detalle"),
+      crear("h2", {}, `${nombre}, en detalle`),
       crear(
         "ul",
         { class: "lista" },
-        ...conHoras.map((tramo) => crearFila({ ...tramo, titulo: etiqueta(deClave(tramo.fecha)) })),
+        ...tramos
+          .filter((tramo) => tramo.total > 0)
+          .map((tramo) =>
+            crearFila({ titulo: etiqueta(deClave(tramo.fecha)), hechos: tramo.hechos, minutos: tramo.total, texto, unidad: nombre }),
+          ),
       ),
     ),
   ];

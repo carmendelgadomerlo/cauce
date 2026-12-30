@@ -568,3 +568,8 @@
   padding: var(--espacio-s);
   color: inherit;
 }
+
+.campo--corto {
+  display: block;
+  max-width: 8rem;
+}
