@@ -20,7 +20,6 @@ export const MODULOS = [
   { id: "compra", nombre: "Lista de la compra", descripcion: "Lo que hay, se acaba o falta." },
   { id: "articulacion", nombre: "Articulación verbal", descripcion: "Ejercicios para hablar con más claridad." },
   { id: "estadisticas", nombre: "Estadísticas", descripcion: "Tus horas por semana, mes y año.", disponible: true },
-  { id: "astrologia", nombre: "Astrología", descripcion: "Fase de la luna y frase del día, por entretenimiento." },
 ];
 
 export const buscarModulo = (id) => MODULOS.find((modulo) => modulo.id === id);

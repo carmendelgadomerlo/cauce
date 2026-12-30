@@ -181,7 +181,6 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
 - **Lista de la compra:** hay, se acaba o no hay. Una foto de la despensa propone lo que falta y el usuario confirma cada cosa.
 - **Articulación verbal:** ejercicios, grabación y recuento de muletillas. El audio se borra después de transcribirlo.
 - **Estadísticas:** cumplimiento por semana, mes y año. Lo hecho a medias cuenta: 3 de 6 vasos es la mitad, no un cero. Las horas y los hábitos se muestran por separado.
-- **Astrología (extra, apagado de inicio):** fase de la luna y frase del día, como entretenimiento. Nunca cambia el plan ni da consejos de salud o dinero.
 
 ## 8. Datos y seguridad
 
@@ -269,7 +268,6 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 26. Agenda de planes del finde, a partir de fuentes públicas que lo permitan.
 27. Foto de la despensa.
 28. Articulación verbal.
-29. Extra de astrología.
 
 Un módulo cuyo paso no ha llegado aparece en Mis módulos como «Próximamente», sin interruptor.
 
