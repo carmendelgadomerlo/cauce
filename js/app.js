@@ -10,6 +10,7 @@ import { mostrarCompra } from "./pantallas/compra.js";
 import { mostrarCreditos } from "./pantallas/creditos.js";
 import { mostrarEntrada } from "./pantallas/entrada.js";
 import { mostrarEstadisticas } from "./pantallas/estadisticas.js";
+import { mostrarGuardados } from "./pantallas/guardados.js";
 import { mostrarInicio } from "./pantallas/inicio.js";
 import { mostrarLibros } from "./pantallas/libros.js";
 import { mostrarMas } from "./pantallas/mas.js";
@@ -98,6 +99,7 @@ export const RUTAS = {
   creditos: { nombre: "Créditos", mostrar: mostrarCreditos, menu: "mas" },
   libros: { nombre: "Libros", mostrar: mostrarLibros, menu: "inicio" },
   recordatorios: { nombre: "Recordatorios", mostrar: mostrarRenovaciones, menu: "inicio" },
+  guardados: { nombre: "Guardados", mostrar: mostrarGuardados, menu: "inicio" },
   compra: { nombre: "Lista de la compra", mostrar: mostrarCompra, menu: "inicio" },
   estadisticas: { nombre: "Estadísticas", mostrar: mostrarEstadisticas, menu: "mas" },
   ajustes: { nombre: "Ajustes", mostrar: mostrarAjustes, menu: "mas" },

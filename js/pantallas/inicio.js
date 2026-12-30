@@ -5,6 +5,7 @@ import { saludar } from "../plan/saludo.js";
 import { crearCabecera, crearTituloSeccion, montarPantalla } from "./comunes.js";
 import { crearTusDias } from "./dias.js";
 import { crearTuEstanteria } from "./libros.js";
+import { crearTusGuardados } from "./guardados.js";
 import { intentar } from "./mensajes.js";
 import { crearTuMontana } from "./montana.js";
 import { crearParaNoPensarlo } from "./renovaciones.js";
@@ -31,6 +32,7 @@ export function mostrarInicio(contenedor, almacen) {
       const parejas = [
         dia.tablero ? crearTuTablero(almacen, dia) : null,
         dia.montana ? crearTuMontana(dia) : null,
+        dia.guardados ? crearTusGuardados(almacen, dia, pantalla.recargar) : null,
         dia.modulos.has("dias") ? crearTusDias(almacen, dia) : null,
         dia.modulos.has("libros") ? crearTuEstanteria(almacen, dia, pantalla.recargar) : null,
       ].filter(Boolean);
