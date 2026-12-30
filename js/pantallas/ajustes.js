@@ -4,7 +4,7 @@ import { crearVolver, montarPantalla } from "./comunes.js";
 import { confirmar } from "./editor.js";
 import { descargar } from "./exportar.js";
 import { mostrarError, mostrarMensaje } from "./mensajes.js";
-import { crearFrases, crearHorasMaximas, crearNombre } from "./preferencias.js";
+import { crearCuandoNoDaTiempo, crearFrases, crearHorasMaximas, crearNombre } from "./preferencias.js";
 
 export function mostrarAjustes(contenedor, almacen) {
   return montarPantalla(contenedor, {
@@ -13,12 +13,13 @@ export function mostrarAjustes(contenedor, almacen) {
     clase: "columnas",
     cargando: "Cargando tus ajustes…",
     error: "No he podido cargar tus ajustes",
-    pedir: () => almacen.cargarPreferencias(),
+    pedir: async () => ({ ...(await almacen.cargarPreferencias()), cuantasFotos: await almacen.contarFotos() }),
     pintar: (preferencias, { recargar }) => [
       crearNombre(almacen, preferencias),
       crearHorasMaximas(almacen, preferencias),
+      crearCuandoNoDaTiempo(almacen, preferencias),
       crearFrases(almacen, preferencias, recargar),
-      crearCopia(almacen, recargar),
+      crearCopia(almacen, preferencias.cuantasFotos, recargar),
       crearPendiente("Calendario", "Podrás ver aquí tus citas de Google Calendar.", "Conectar calendario"),
       crearPendiente("Borrar mi cuenta", "Podrás borrar tu cuenta con todo su contenido. Antes te pediré confirmación.", "Borrar cuenta"),
       crear(
@@ -36,12 +37,14 @@ export function mostrarAjustes(contenedor, almacen) {
   });
 }
 
-const TAMANO_MAXIMO = 5 * 1024 * 1024; // Más no cabe en el almacenamiento del navegador.
+const TAMANO_MAXIMO = 80 * 1024 * 1024; // Con fotos, una copia puede ocupar bastante.
 
-function crearCopia(almacen, recargar) {
+function crearCopia(almacen, cuantasFotos, recargar) {
+  const conFotos = crear("input", { class: "tarea__casilla", type: "checkbox" });
+  conFotos.checked = true;
   const boton = crearBoton("Descargar copia", async () => {
     try {
-      descargar(await almacen.exportar(), `cauce-copia-${aClave(new Date())}.json`, "application/json");
+      descargar(await almacen.exportar({ conFotos: cuantasFotos > 0 && conFotos.checked }), `cauce-copia-${aClave(new Date())}.json`, "application/json");
       mostrarMensaje("Copia descargada. Guárdala en un sitio seguro: no va cifrada.");
     } catch {
       mostrarError("No he podido preparar la copia. Vuelve a intentarlo.");
@@ -66,6 +69,7 @@ function crearCopia(almacen, recargar) {
     crear("h2", {}, "Copia de mis datos"),
     crear("p", {}, "Tus datos están solo en este navegador. Descarga una copia de vez en cuando."),
     almacen.esDemo ? crear("p", { class: "texto-suave" }, "En la demo no hay datos tuyos que copiar.") : "",
+    cuantasFotos && !almacen.esDemo ? crear("label", { class: "casilla" }, conFotos, `Incluir mis fotos (${cuantasFotos})`) : "",
     crear("div", { class: "botones" }, boton, botonRestaurar),
     archivo,
   );
@@ -84,20 +88,22 @@ async function restaurar(almacen, archivo, recargar) {
     mostrarError("Este archivo no es una copia válida de Cauce. Tus datos siguen como estaban.");
     return;
   }
+  const fotos = resumen.fotos ? ` y ${contar(resumen.fotos, "foto")}` : ". No lleva fotos";
   const seguro = await confirmar(
     "¿Restaurar esta copia?",
-    `Tiene ${contar(resumen.tareas, "tarea")} y ${contar(resumen.objetivos, "objetivo")}. Sustituye todo lo que hay ahora en Cauce y no se puede deshacer.`,
+    `Tiene ${contar(resumen.tareas, "tarea")}, ${contar(resumen.objetivos, "objetivo")}${fotos}. Sustituye todo lo que hay ahora en Cauce y no se puede deshacer.`,
     "Restaurar",
   );
   if (!seguro) return;
+  let fallidas;
   try {
-    await almacen.restaurar(texto);
+    fallidas = await almacen.restaurar(texto);
   } catch {
     mostrarError("No he podido restaurar la copia. Tus datos siguen como estaban.");
     return;
   }
   window.dispatchEvent(new Event("cauce:modulos"));
-  mostrarMensaje("Copia restaurada.");
+  mostrarMensaje(fallidas ? `Copia restaurada, pero no he podido guardar ${contar(fallidas, "foto")}. Puede que falte espacio.` : "Copia restaurada.");
   recargar(["restaurar"]);
 }
 

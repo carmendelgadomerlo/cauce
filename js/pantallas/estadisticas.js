@@ -67,6 +67,8 @@ function crearPeriodo({ titulo, etiqueta }, tramos) {
   const rutina = (id) => tramos.map((tramo) => ({ fecha: tramo.fecha, hechos: tramo[id].hechos, total: tramo[id].previstos }));
   const partes = [
     ...crearMedida(titulo, etiqueta, horas, { nombre: "Horas", texto: textoHoras }),
+    ...crearMedida(titulo, etiqueta, rutina("sinTiempo"), { nombre: "Tareas sin tiempo", texto: textoMarcados }),
+    ...crearMedida(titulo, etiqueta, rutina("paginas"), { nombre: "Páginas", texto: (hechas, total) => `${hechas} de ${total} páginas` }),
     ...crearMedida(titulo, etiqueta, rutina("agua"), { nombre: "Vasos de agua", texto: textoVasos }),
     ...crearMedida(titulo, etiqueta, rutina("suplementos"), { nombre: "Suplementos", texto: textoMarcados }),
     ...crearMedida(titulo, etiqueta, rutina("skincare"), { nombre: "Skincare", texto: textoPasos }),

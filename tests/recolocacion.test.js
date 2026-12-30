@@ -186,3 +186,52 @@ test("la copia recuerda que hoy ya se ha recolocado, sin el aviso", async () => 
   assert.deepEqual(leerCopia(texto, crearDatosVacios()).recolocacion, { dia: HOY, deshecho: false, cambios: [] });
   assert.throws(() => leerCopia(texto.replace(`"dia": "${HOY}"`, '"dia": "ayer"'), crearDatosVacios()));
 });
+
+test("«Solo tareas completas»: pasa entera al primer día donde cabe, sin partirse", () => {
+  const datos = crearDatos({ tareas: [{ minutos: 90 }, { fecha: HOY, minutos: 60 }] });
+  datos.preferencias.cuandoNoDaTiempo = "completa";
+  recolocarAlDia(datos, HOY, () => "nueva");
+  assert.deepEqual(sitios(datos)[0], ["t1", 7, 90]);
+  // Una tarea concreta puede ir al revés que la regla general.
+  const mixta = crearDatos({ tareas: [{ minutos: 150, modo: "partir" }, { fecha: HOY, minutos: 60 }] });
+  mixta.preferencias.cuandoNoDaTiempo = "completa";
+  recolocarAlDia(mixta, HOY, () => "nueva");
+  assert.deepEqual(sitios(mixta), [["t1", 6, 60], ["nueva", 7, 90], ["t2", 6, 60]]);
+});
+
+test("una tarea completa más larga que el máximo no se mueve y ofrece salidas", async () => {
+  const opciones = { tareas: [{ minutos: 200, modo: "completa" }, { fecha: HOY, minutos: 30 }] };
+  const { almacen } = abrir(opciones);
+  const pendientes = async () => (await almacen.cargarDia()).pendientes;
+  assert.deepEqual((await pendientes()).map(({ id, larga }) => [id, larga]), [["t1", true]]);
+  await almacen.partirTarea("t1");
+  assert.deepEqual(await pendientes(), []);
+
+  const { almacen: otro, reloj } = abrir(opciones);
+  await otro.cargarDia();
+  assert.equal(await otro.ampliarHoy("t1"), 230);
+  assert.deepEqual((await otro.cargarDia()).tareas.map(({ id }) => id).sort(), ["t1", "t2"]);
+  assert.equal((await otro.cargarPreferencias()).maximoDiario, 120); // Solo cambia hoy.
+  reloj.ahora = new Date(2027, 0, 7, 10);
+  assert.equal((await otro.cargarDia()).pendientes.find(({ id }) => id === "t1").larga, true);
+});
+
+test("dejar a medias guarda lo hecho, pasa el resto a otro día y se deshace", async () => {
+  const { almacen } = abrir({ tareas: [{ fecha: HOY, minutos: 60 }] });
+  const { partes, deshacer } = await almacen.dejarAMedias("t1", 20);
+  assert.deepEqual(partes.map(({ fecha, minutos }) => [fecha, minutos]), [[dia(7), 40]]);
+  const [hecha, resto] = JSON.parse(await almacen.exportar()).tareas;
+  assert.deepEqual([hecha.hecha, hecha.minutos, resto.hecha, resto.minutos, resto.fecha], [true, 20, false, 40, dia(7)]);
+  await assert.rejects(almacen.dejarAMedias(resto.id, 40));
+  await deshacer();
+  assert.deepEqual(JSON.parse(await almacen.exportar()).tareas.map(({ id, minutos, hecha: si }) => [id, minutos, si]), [["t1", 60, false]]);
+});
+
+test("una tarea sin tiempo no suma horas, pasa a hoy si se queda atrás y se cuenta aparte", async () => {
+  const { almacen } = abrir({ maximo: 60, tareas: [{ minutos: 0 }, { fecha: HOY, minutos: 60 }] });
+  const { tareas } = await almacen.cargarDia();
+  assert.deepEqual(tareas.map(({ id, minutos }) => [id, minutos]).sort(), [["t1", 0], ["t2", 60]]);
+  await almacen.marcarTarea("t1", true);
+  const { semana } = await almacen.cargarEstadisticas();
+  assert.deepEqual([semana.at(-1).sinTiempo, semana.at(-1).minutos], [{ hechos: 1, previstos: 1 }, 60]);
+});
