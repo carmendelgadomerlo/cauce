@@ -6,6 +6,7 @@ const ENLACES = [
   { href: "#/renovaciones", nombre: "Renovaciones", detalle: "Lo que caduca o se repite, con sus fechas.", modulo: "renovaciones" },
   { href: "#/estadisticas", nombre: "Estadísticas", detalle: "Tus horas por semana, mes y año.", modulo: "estadisticas" },
   { href: "#/ajustes", nombre: "Ajustes", detalle: "Tu nombre, las frases, las horas máximas y tus datos." },
+  { href: "#/creditos", nombre: "Créditos", detalle: "Los cuadros, las tipografías y sus licencias." },
 ];
 
 export async function mostrarMas(contenedor, almacen) {

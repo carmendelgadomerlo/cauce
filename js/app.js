@@ -5,6 +5,7 @@ import { simularEstado } from "./datos/pruebas.js";
 import { buscarModulo } from "./modulos/catalogo.js";
 import { mostrarAjustes } from "./pantallas/ajustes.js";
 import { mostrarCalendario } from "./pantallas/calendario.js";
+import { mostrarCreditos } from "./pantallas/creditos.js";
 import { mostrarEntrada } from "./pantallas/entrada.js";
 import { mostrarEstadisticas } from "./pantallas/estadisticas.js";
 import { mostrarInicio } from "./pantallas/inicio.js";
@@ -90,6 +91,7 @@ const RUTAS = {
   mas: { nombre: "Más", mostrar: mostrarMas },
   modulos: { nombre: "Mis módulos", mostrar: mostrarModulos, menu: "mas" },
   modulo: { nombre: (id) => buscarModulo(id)?.nombre ?? "Módulo", mostrar: mostrarModulo, menu: "inicio" },
+  creditos: { nombre: "Créditos", mostrar: mostrarCreditos, menu: "mas" },
   libros: { nombre: "Libros", mostrar: mostrarLibros, menu: "inicio" },
   renovaciones: { nombre: "Renovaciones", mostrar: mostrarRenovaciones, menu: "inicio" },
   estadisticas: { nombre: "Estadísticas", mostrar: mostrarEstadisticas, menu: "mas" },

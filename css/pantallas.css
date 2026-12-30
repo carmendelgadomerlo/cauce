@@ -37,27 +37,45 @@
   object-fit: cover;
 }
 
-/* Velo ciruela, solo donde va el texto. Asegura 4,5:1 sobre cualquier cuadro. */
-.cabecera::before {
+/* Velo ciruela, solo donde va el texto. Bajo las letras nunca baja de 0,72: así hay
+   más de 4,5:1 hasta sobre un cuadro blanco. En el móvil se difumina por encima. */
+.cabecera__texto {
+  position: relative;
+}
+
+.cabecera__texto::before {
+  --difuminado: 5rem;
+
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0;
-  background: linear-gradient(0deg, rgb(42 33 52 / 0.86), rgb(42 33 52 / 0.74) 75%, rgb(42 33 52 / 0.5));
+  inset: calc(-1 * var(--difuminado)) 0 0;
+  background: linear-gradient(0deg, rgb(42 33 52 / 0.86), rgb(42 33 52 / 0.74) calc(100% - var(--difuminado)), rgb(42 33 52 / 0));
 }
 
+/* En el ordenador, se difumina a la derecha de la columna de texto. */
 @media (min-width: 48rem) {
-  .cabecera::before {
-    background: linear-gradient(90deg, rgb(42 33 52 / 0.82), rgb(42 33 52 / 0.72) 55%, rgb(42 33 52 / 0) 88%);
+  .cabecera__texto::before {
+    display: none;
   }
+
+  .cabecera::before {
+    --fin: calc(max(0px, (100% - var(--ancho-contenido)) / 2) + var(--espacio-l) + 36rem);
+
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(42 33 52 / 0.82), rgb(42 33 52 / 0.74) var(--fin), rgb(42 33 52 / 0) calc(var(--fin) + 22rem));
+  }
+}
+
+.cabecera__texto > * {
+  max-width: 36rem;
 }
 
 .cabecera__texto > * + * {
   margin-top: var(--espacio-xs);
-}
-
-.cabecera__texto > p {
-  max-width: 34rem;
 }
 
 .cabecera a {
