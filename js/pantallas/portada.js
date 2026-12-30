@@ -3,26 +3,17 @@
 import { crear, crearSvg } from "../dom.js";
 import { crearCuadroEntrada } from "./cuadros.js";
 
-const CLAVE = "cauce:portada";
-const DURACION = 1300; // Luego funde en 450 ms: en total, menos de 1,8 s.
-const FUNDIDO = 450;
+// Desde que el logo está listo: el río se dibuja en 1,8 s, el logo se queda quieto medio segundo y funde.
+// El dibujo y el fundido están en css/pantallas.css.
+const DURACION = 2300;
+const FUNDIDO = 500;
+const DURACION_QUIETA = 1000; // Con menos movimiento: el logo ya dibujado, sin animar nada.
+const ESPERA_MAXIMA = 4000; // Si el logo no llega.
 const LOGO = "assets/logo/cauce-logo-claro.svg";
 // Eje del río del logo, sacado de sus propias formas. No se ve: solo sirve para ir destapándolo.
 const EJE_RIO =
   "M66 44 64 46 51 47.2 37.1 49.6 25.8 53.5 18.9 59.3 17.3 66.3 23.3 73.6 33.3 80 45.6 85.8 55.2 92.1 62 100.7 66 114";
 const COLORES_RIO = ["#a9bccb", "#7b9ab3", "#4d6f8c"];
-
-/** Una vez por sesión, y nunca si el sistema pide menos movimiento. */
-function tocaPortada() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  try {
-    if (sessionStorage.getItem(CLAVE)) return false;
-    sessionStorage.setItem(CLAVE, "vista");
-    return true;
-  } catch {
-    return false; // Sin almacenamiento saldría en cada recarga.
-  }
-}
 
 /** El logo de siempre, con una máscara sobre las tres formas del río. */
 async function crearLogo() {
@@ -47,17 +38,19 @@ async function crearLogo() {
   return svg;
 }
 
+/** Sale cada vez que se abre o se recarga la página, no al cambiar de pantalla. */
 export function mostrarPortada() {
-  if (!tocaPortada()) return;
+  const quieta = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const portada = crear("div", { class: "portada", "aria-hidden": "true" }, crearCuadroEntrada("portada__cuadro"));
   let cerrada = false;
 
   const cerrar = () => {
     if (cerrada) return;
     cerrada = true;
+    clearTimeout(espera);
     removeEventListener("keydown", alPulsarTecla, true);
     portada.classList.add("portada--fuera");
-    setTimeout(() => portada.remove(), FUNDIDO);
+    setTimeout(() => portada.remove(), quieta ? 0 : FUNDIDO);
   };
   // La tecla solo salta la portada: no debe activar algo que aún no se ve.
   const alPulsarTecla = (evento) => {
@@ -70,8 +63,12 @@ export function mostrarPortada() {
 
   portada.addEventListener("pointerdown", cerrar);
   addEventListener("keydown", alPulsarTecla, true);
-  setTimeout(cerrar, DURACION);
+  const espera = setTimeout(cerrar, ESPERA_MAXIMA);
   document.body.append(portada);
-  // Si el logo tarda o falla, la portada se quita igual.
-  crearLogo().then((logo) => portada.append(logo), () => {});
+  crearLogo().then((logo) => {
+    if (cerrada) return;
+    clearTimeout(espera);
+    portada.append(logo);
+    setTimeout(cerrar, quieta ? DURACION_QUIETA : DURACION);
+  }, cerrar);
 }
