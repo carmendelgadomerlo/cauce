@@ -41,7 +41,11 @@ export function confirmar(titulo, texto, accion) {
 /** Pide confirmación y borra. Devuelve si se ha borrado. */
 export async function borrarElemento(almacen, coleccion, elemento) {
   const definicion = COLECCIONES[coleccion];
-  const nota = coleccion === "objetivos" ? " Sus tareas se quedan, sin objetivo." : "";
+  const notas = {
+    objetivos: " Sus tareas se quedan, sin objetivo.",
+    proyectos: elemento.objetivoId ? " Su objetivo se queda en Visión." : "",
+  };
+  const nota = notas[coleccion] ?? "";
   const seguro = await confirmar(
     `¿Borrar «${definicion.titulo(elemento)}»?`,
     `No se puede deshacer.${nota}`,
@@ -60,10 +64,14 @@ export async function borrarElemento(almacen, coleccion, elemento) {
 
 /**
  * Abre el formulario de una lista. Con `elemento.id`, edita; sin él, añade.
+ * `titulo` y `guardar` permiten usar el mismo formulario para otra acción.
  * Devuelve "guardado", "borrado" o null si se cancela.
  */
-export async function abrirEditor(almacen, coleccion, elemento = {}) {
-  const { campos, singular } = COLECCIONES[coleccion];
+export async function abrirEditor(almacen, coleccion, elemento = {}, { titulo, guardar } = {}) {
+  const { campos: todos, singular } = COLECCIONES[coleccion];
+  const ocultos = todos.filter((campo) => campo.oculto?.(elemento));
+  const campos = todos.filter((campo) => !ocultos.includes(campo));
+  const guardarElemento = guardar ?? ((valores) => almacen.guardar(coleccion, valores));
   let objetivos = [];
   if (campos.some((campo) => campo.tipo === "objetivo")) {
     try {
@@ -74,7 +82,7 @@ export async function abrirEditor(almacen, coleccion, elemento = {}) {
     }
   }
 
-  return abrirVentana(`${elemento.id ? "Editar" : "Añadir"} ${singular}`, (cerrar) => {
+  return abrirVentana(titulo ?? `${elemento.id ? "Editar" : "Añadir"} ${singular}`, (cerrar) => {
     const controles = campos.map((campo) => [campo.id, crearControl(campo, elemento[campo.id], objetivos)]);
     const error = crear("p", { class: "formulario__error", role: "alert" });
     const formulario = crear("form", { class: "pila" }, ...controles.map(([, control]) => control.nodo), error);
@@ -100,9 +108,12 @@ export async function abrirEditor(almacen, coleccion, elemento = {}) {
 
     formulario.addEventListener("submit", async (evento) => {
       evento.preventDefault();
-      const valores = Object.fromEntries(controles.map(([id, control]) => [id, control.leer()]));
+      const valores = Object.fromEntries([
+        ...ocultos.map(({ id }) => [id, elemento[id]]),
+        ...controles.map(([id, control]) => [id, control.leer()]),
+      ]);
       try {
-        await almacen.guardar(coleccion, { id: elemento.id, ...valores });
+        await guardarElemento({ id: elemento.id, ...valores });
       } catch (fallo) {
         error.textContent = `No he podido guardar. ${fallo.message}`;
         return;

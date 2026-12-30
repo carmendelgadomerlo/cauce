@@ -114,6 +114,7 @@ function crearObjetivo(almacen, objetivo, recargar) {
       : []),
     ["Periodo", periodo],
     ["Prioridad", prioridad],
+    ...(objetivo.proyecto ? [["Proyecto", objetivo.proyecto.nombre]] : []),
     ...(objetivo.exigente ? [["Requiere concentración", "Sí"]] : []),
   ];
   const tareas = proximas.map((tarea) =>
@@ -181,11 +182,16 @@ function crearReparto(objetivo, opciones) {
   );
 }
 
-function explicarReparto({ minutos, semana, hechos, dias, falta, vencido, proximas }) {
+function explicarReparto({ minutos, semana, hechos, dias, falta, vencido, proximas, parado, proyecto }) {
   if (!minutos && !semana) {
     return ["Este objetivo no tiene horas totales ni por semana. Ponlas en «Editar objetivo» y Cauce las repartirá."];
   }
   if (minutos && hechos >= minutos) return ["Ya has hecho todas las horas de este objetivo."];
+  if (parado) {
+    return proyecto.estado === "terminado"
+      ? ["Su proyecto está terminado, así que no reparto más horas."]
+      : ["Su proyecto está en pausa, así que no reparto sus horas. Volveré a hacerlo cuando lo pongas en marcha."];
+  }
   if (vencido) return ["Su fecha límite ya ha pasado."];
   if (falta) {
     const plazo = semana ? "esta semana" : "antes de la fecha límite";

@@ -184,6 +184,10 @@
   margin-top: var(--espacio-s);
 }
 
+.elemento__texto .boton {
+  margin-top: var(--espacio-xs);
+}
+
 .opciones__opcion {
   padding: var(--espacio-s) 0;
 }

@@ -4,7 +4,7 @@ import { COLECCIONES } from "../modulos/colecciones.js";
 import { mostrarConfigurarAgua } from "./agua.js";
 import { crearVacio, crearVolver, formatearFecha, montarPantalla } from "./comunes.js";
 import { abrirEditor, borrarElemento } from "./editor.js";
-import { intentar } from "./mensajes.js";
+import { intentar, mostrarMensaje } from "./mensajes.js";
 
 /** Pantalla «Configurar» de un módulo: su lista, para añadir, editar, ordenar y borrar. */
 export function mostrarConfigurar(contenedor, almacen, idModulo) {
@@ -55,6 +55,32 @@ function crearLista(almacen, coleccion, elementos, { recargar }) {
     return boton;
   };
 
+  /** Un proyecto se puede convertir en objetivo, para que la app reparta sus horas. */
+  const convertir = async (proyecto) => {
+    const resultado = await abrirEditor(
+      almacen,
+      "objetivos",
+      { titulo: proyecto.nombre, minutos: proyecto.minutos },
+      { titulo: "Convertir en objetivo", guardar: (objetivo) => almacen.convertirProyecto(proyecto.id, objetivo) },
+    );
+    if (!resultado) return;
+    window.dispatchEvent(new Event("cauce:modulos")); // Puede haberse activado Visión.
+    mostrarMensaje(`«${proyecto.nombre}» ya es un objetivo. Lo verás en Visión.`);
+    recargar([`plan-${proyecto.id}`]);
+  };
+  const crearPlan = (proyecto) => {
+    if (proyecto.objetivoId) {
+      const atributos = { class: "enlace-suelto", href: `#/vision/${proyecto.objetivoId}`, "aria-label": `Ver el plan de «${proyecto.nombre}»` };
+      const enlace = crear("a", atributos, "Ver su plan");
+      enlace.dataset.foco = `plan-${proyecto.id}`;
+      return enlace;
+    }
+    if (proyecto.estado === "terminado") return "";
+    const boton = crearBoton("Convertir en objetivo", () => convertir(proyecto), "boton boton--secundario");
+    boton.setAttribute("aria-label", `Convertir en objetivo «${proyecto.nombre}»`);
+    return boton;
+  };
+
   const crearElemento = (elemento) =>
     crear(
       "li",
@@ -64,6 +90,7 @@ function crearLista(almacen, coleccion, elementos, { recargar }) {
         { class: "elemento__texto" },
         crear("p", {}, titulo(elemento)),
         crear("p", { class: "texto-suave" }, detalle(elemento, formatearFecha)),
+        coleccion === "proyectos" ? crearPlan(elemento) : "",
       ),
       crear(
         "div",
