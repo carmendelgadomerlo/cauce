@@ -6,7 +6,7 @@ export const ANIMOS = [
   { id: "bien", nombre: "Bien" },
   { id: "regular", nombre: "Regular" },
 ];
-export const DIAS_EDITABLES = 7; // Hacia atrás, además de hoy.
+const DIAS_EDITABLES = 7; // Hacia atrás, además de hoy.
 const HORA_PREGUNTA = 18;
 
 export const esAnimo = (valor) => ANIMOS.some(({ id }) => id === valor);

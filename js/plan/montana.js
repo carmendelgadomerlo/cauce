@@ -15,7 +15,7 @@ function inicioDe(periodo, hoy) {
 export const estaConseguido = ({ conseguido, minutos, hechos }) => Boolean(conseguido) || (minutos > 0 && hechos >= minutos);
 
 /** De 0 a 1. Sin horas totales solo cuenta si está conseguido o no. */
-export function avanceDe(objetivo) {
+function avanceDe(objetivo) {
   if (estaConseguido(objetivo)) return 1;
   return objetivo.minutos ? objetivo.hechos / objetivo.minutos : 0;
 }

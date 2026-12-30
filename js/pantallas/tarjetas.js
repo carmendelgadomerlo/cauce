@@ -1,10 +1,10 @@
 // Tarjetas de «De un vistazo». El nombre lleva a su apartado y el botón + hace la acción rápida.
-import { crear, crearBoton, crearBotonIcono, crearSvg } from "../dom.js";
+import { crear, crearBotonIcono, crearSvg } from "../dom.js";
 import { contarVasos, textoVasos } from "../modulos/agua.js";
 import { buscarModulo, rutaDe } from "../modulos/catalogo.js";
 import { formatearDuracion } from "../plan/duracion.js";
 import { contarMarcadas } from "../plan/rutinas.js";
-import { crearInsignia, textoRenovacion } from "./plazos.js";
+import { crearInsignia } from "./plazos.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 import { NIVELES_ENERGIA } from "./energia.js";
 import { abrirApunte, abrirEnergia, abrirRutinas } from "./paneles.js";

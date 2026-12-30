@@ -16,11 +16,11 @@ export const ESTADOS = {
 };
 
 /** «12 de enero» o, si es de otro año, «12 de enero de 2028». */
-export const fechaCorta = (clave, hoy) =>
+const fechaCorta = (clave, hoy) =>
   (clave.slice(0, 4) === hoy.slice(0, 4) || Math.abs(diasHasta(clave, hoy)) < 180 ? formatoCorto : formatoLargo).format(deClave(clave));
 
 /** «Hoy», «Mañana», «13 días», «2 meses» o «Hace 3 días». */
-export function textoFalta(clave, hoy) {
+function textoFalta(clave, hoy) {
   const dias = diasHasta(clave, hoy);
   if (dias === 0) return "Hoy";
   if (dias === 1) return "Mañana";

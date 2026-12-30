@@ -128,7 +128,7 @@
   grid-column: 1 / -1;
 }
 
-/* Hoy y Estadísticas: una columna en el móvil y dos en el ordenador ------- */
+/* Calendario, Estadísticas y Créditos: una columna en el móvil y dos en el ordenador ------- */
 .dos-columnas {
   display: grid;
   align-items: start;
