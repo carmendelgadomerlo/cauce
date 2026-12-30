@@ -1,0 +1,89 @@
+// Lee una copia descargada antes. El archivo puede venir de cualquier sitio, así que
+// se comprueba entero y solo se aceptan los campos conocidos.
+import { buscarModulo } from "../modulos/catalogo.js";
+import { esObjetivoAgua } from "../modulos/agua.js";
+import { COLECCIONES, limpiar } from "../modulos/colecciones.js";
+import { esClave } from "../plan/fechas.js";
+
+const exigir = (condicion) => {
+  if (!condicion) throw new Error("La copia no es válida.");
+};
+const esObjeto = (valor) => typeof valor === "object" && valor !== null && !Array.isArray(valor);
+const esId = (valor) => typeof valor === "string" && /^[\w-]{1,64}$/.test(valor);
+const esMinutos = (valor) => Number.isInteger(valor) && valor >= 0 && valor <= 24 * 60;
+
+function leerLista(coleccion, elementos) {
+  exigir(Array.isArray(elementos));
+  const ids = new Set();
+  return elementos.map((elemento) => {
+    exigir(esObjeto(elemento) && esId(elemento.id) && !ids.has(elemento.id));
+    ids.add(elemento.id);
+    const limpio = { id: elemento.id, ...limpiar(coleccion, elemento) };
+    if (coleccion !== "tareas") return limpio;
+    exigir(typeof elemento.hecha === "boolean");
+    return { ...limpio, hecha: elemento.hecha };
+  });
+}
+
+/** Objeto con un valor por día: { "2026-12-30": valor }. */
+function leerDias(dias, leerValor) {
+  exigir(esObjeto(dias));
+  return Object.fromEntries(
+    Object.entries(dias).map(([clave, valor]) => {
+      exigir(esClave(clave));
+      return [clave, leerValor(valor)];
+    }),
+  );
+}
+
+function leerActividad(actividad) {
+  exigir(esObjeto(actividad));
+  const { clave, modulo, titulo, minutos, hecha } = actividad;
+  exigir(typeof clave === "string" && clave.length <= 100 && buscarModulo(modulo)?.disponible);
+  exigir(typeof titulo === "string" && titulo.length <= 300 && esMinutos(minutos) && typeof hecha === "boolean");
+  return { clave, modulo, titulo, minutos, hecha };
+}
+
+/** Convierte el texto de una copia en datos listos para guardar, o lanza un error. */
+export function leerCopia(texto, vacios) {
+  const copia = JSON.parse(texto);
+  exigir(esObjeto(copia) && copia.version === vacios.version);
+  // Una copia antigua puede no tener los módulos que llegaron después.
+  const datos = { ...vacios, ...copia };
+
+  exigir(esObjeto(datos.preferencias) && Array.isArray(datos.preferencias.modulos));
+  const { maximoDiario, modulos } = datos.preferencias;
+  exigir(Number.isInteger(maximoDiario) && maximoDiario >= 30 && maximoDiario <= 1440);
+
+  const listas = Object.fromEntries(
+    Object.keys(COLECCIONES).map((coleccion) => [coleccion, leerLista(coleccion, datos[coleccion])]),
+  );
+  const objetivos = new Set(listas.objetivos.map((objetivo) => objetivo.id));
+  for (const tarea of listas.tareas) if (!objetivos.has(tarea.objetivoId)) tarea.objetivoId = null;
+
+  exigir(esObjeto(datos.agua) && (datos.agua.objetivo === null || esObjetivoAgua(datos.agua.objetivo)));
+
+  return {
+    ...vacios,
+    ...listas,
+    preferencias: {
+      maximoDiario,
+      modulos: ["plan", ...new Set(modulos.filter((id) => id !== "plan" && buscarModulo(id)?.disponible))],
+    },
+    energia: leerDias(datos.energia, (nivel) => {
+      exigir([1, 2, 3, 4, 5].includes(nivel));
+      return nivel;
+    }),
+    actividades: leerDias(datos.actividades, (lista) => {
+      exigir(Array.isArray(lista));
+      return lista.map(leerActividad);
+    }),
+    agua: {
+      objetivo: datos.agua.objetivo,
+      dias: leerDias(datos.agua.dias, (vasos) => {
+        exigir(Array.isArray(vasos) && esObjetivoAgua(vasos.length) && vasos.every((vaso) => typeof vaso === "boolean"));
+        return vasos;
+      }),
+    },
+  };
+}

@@ -2,9 +2,11 @@
 // `persistencia` decide dónde viven los datos: el navegador, la memoria (demo)
 // y, más adelante, Supabase. Las pantallas no notan la diferencia.
 import { buscarModulo } from "../modulos/catalogo.js";
+import { esObjetivoAgua, ponerAguaAlDia } from "../modulos/agua.js";
 import { COLECCIONES, limpiar } from "../modulos/colecciones.js";
 import { aClave } from "../plan/fechas.js";
 import { actividadesDe, minutosHechos, ponerAlDia, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
+import { leerCopia } from "./copia.js";
 
 export const VERSION = 1;
 
@@ -19,6 +21,7 @@ export function crearDatosVacios() {
     libros: [],
     energia: {}, // { "2026-12-30": 3 }
     actividades: {}, // { "2026-12-30": [lo que ponen los módulos ese día] }
+    agua: { objetivo: null, dias: {} }, // dias: { "2026-12-30": [true, true, false] }
     aviso: null,
   };
 }
@@ -35,6 +38,14 @@ function crearId() {
 export function crearAlmacen(persistencia, ahora = () => new Date()) {
   const leer = () => persistencia.leer();
   const hoy = () => aClave(ahora());
+
+  /** Datos con lo de hoy ya preparado. Lo usan todas las pantallas que suman, para que coincidan. */
+  function leerAlDia() {
+    const datos = leer();
+    const cambios = [ponerAlDia(datos, hoy()), ponerAguaAlDia(datos, hoy())];
+    if (cambios.includes(true)) persistencia.escribir(datos);
+    return datos;
+  }
 
   // Siempre se parte de lo último guardado, por si hay otra pestaña abierta.
   function cambiar(accion) {
@@ -58,6 +69,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
   const conAvance = (datos, objetivo) => ({ ...objetivo, hechos: minutosHechos(datos, objetivo) });
 
   const estaVacio = (datos, id) => {
+    if (id === "agua") return !datos.agua.objetivo;
     const coleccion = buscarModulo(id)?.coleccion;
     return Boolean(coleccion) && datos[coleccion].length === 0;
   };
@@ -69,9 +81,8 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     },
 
     async cargarDia() {
-      const datos = leer();
+      const datos = leerAlDia();
       const fecha = hoy();
-      if (ponerAlDia(datos, fecha)) persistencia.escribir(datos);
       const { modulos } = datos.preferencias;
       return {
         fecha,
@@ -82,6 +93,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
         tareas: datos.tareas.filter((tarea) => tarea.fecha === fecha),
         pendientes: datos.tareas.filter((tarea) => tarea.fecha < fecha && !tarea.hecha),
         actividades: actividadesDe(datos, fecha),
+        vasos: modulos.includes("agua") ? (datos.agua.dias[fecha] ?? null) : null,
         proyectos: modulos.includes("proyectos")
           ? datos.proyectos.filter((proyecto) => proyecto.estado === "en-marcha" && proyecto.siguiente)
           : [],
@@ -89,11 +101,11 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     },
 
     async cargarSemana() {
-      return resumirSemana(leer(), hoy());
+      return resumirSemana(leerAlDia(), hoy());
     },
 
     async cargarEstadisticas() {
-      return resumirEstadisticas(leer(), hoy());
+      return resumirEstadisticas(leerAlDia(), hoy());
     },
 
     async cargarObjetivos() {
@@ -115,6 +127,10 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       const datos = leer();
       const { maximoDiario, modulos } = datos.preferencias;
       return { maximoDiario, modulos: new Set(modulos), estaVacio: (id) => estaVacio(datos, id) };
+    },
+
+    async cargarAgua() {
+      return { objetivo: leer().agua.objetivo };
     },
 
     // --- Listas: tareas, objetivos, deporte, proyectos y libros
@@ -187,6 +203,23 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       });
     },
 
+    /** Llena o vacía un vaso. `indice` empieza en 0. */
+    async marcarVaso(fecha, indice, lleno) {
+      cambiar((datos) => {
+        const vasos = datos.agua.dias[fecha];
+        if (vasos?.[indice] === undefined) throw new Error("Ese vaso ya no existe.");
+        vasos[indice] = lleno;
+      });
+    },
+
+    async guardarObjetivoAgua(vasos) {
+      if (!esObjetivoAgua(vasos)) throw new Error("Objetivo de vasos no válido.");
+      cambiar((datos) => {
+        datos.agua.objetivo = vasos;
+        ponerAguaAlDia(datos, hoy());
+      });
+    },
+
     async cerrarAviso() {
       cambiar((datos) => {
         datos.aviso = null;
@@ -213,6 +246,17 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     /** Copia de todos los datos, en texto JSON. */
     async exportar() {
       return JSON.stringify(leer(), null, 2);
+    },
+
+    /** Comprueba una copia sin guardar nada y dice qué contiene. */
+    async revisarCopia(texto) {
+      const { tareas, objetivos } = leerCopia(texto, crearDatosVacios());
+      return { tareas: tareas.length, objetivos: objetivos.length };
+    },
+
+    /** Sustituye todos los datos por los de la copia. */
+    async restaurar(texto) {
+      persistencia.escribir(leerCopia(texto, crearDatosVacios()));
     },
   };
 }

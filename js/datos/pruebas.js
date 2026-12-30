@@ -6,6 +6,7 @@ const CONSULTAS = [
   "cargarObjetivos",
   "cargarObjetivo",
   "cargarPreferencias",
+  "cargarAgua",
   "listar",
 ];
 

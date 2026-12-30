@@ -1,4 +1,5 @@
 // Cálculos a partir de los datos guardados. Sin DOM ni red.
+import { contarVasos } from "../modulos/agua.js";
 import { COLECCIONES } from "../modulos/colecciones.js";
 import { aClave, deClave, diaSemana, limitesSemana, sumarDias } from "./fechas.js";
 
@@ -90,7 +91,22 @@ export function resumirSemana(datos, hoy) {
   };
 }
 
-/** Horas previstas y hechas hasta `hoy`, por días, semanas y meses. */
+/**
+ * Vasos hechos y previstos entre dos días. Suma vaso a vaso: 3 de 6 es la mitad, no un cero.
+ * Un día en que no se abrió la app no cuenta, porque no se sabe qué pasó.
+ */
+function sumarAgua(datos, desde, hasta) {
+  const total = { hechos: 0, previstos: 0 };
+  if (!estaActivo(datos, "agua")) return total;
+  for (const [clave, vasos] of Object.entries(datos.agua.dias)) {
+    if (clave < desde || clave > hasta) continue;
+    total.hechos += contarVasos(vasos);
+    total.previstos += vasos.length;
+  }
+  return total;
+}
+
+/** Horas y vasos, previstos y hechos hasta `hoy`, por días, semanas y meses. */
 export function resumirEstadisticas(datos, hoy) {
   const porDia = new Map();
   const apuntar = (clave, lista) => porDia.set(clave, [...(porDia.get(clave) ?? []), ...lista]);
@@ -102,7 +118,7 @@ export function resumirEstadisticas(datos, hoy) {
     for (const [clave, elementos] of porDia) {
       if (clave >= desde && clave <= hasta && clave <= hoy) lista.push(...elementos);
     }
-    return { fecha: desde, ...sumar(lista) };
+    return { fecha: desde, ...sumar(lista), agua: sumarAgua(datos, desde, hasta < hoy ? hasta : hoy) };
   };
 
   const semana = Array.from({ length: 7 }, (_, i) => sumarDias(hoy, i - 6)).map((dia) => entre(dia, dia));
@@ -114,6 +130,6 @@ export function resumirEstadisticas(datos, hoy) {
     return entre(aClave(primero), aClave(ultimo));
   });
 
-  const hayDatos = [...semana, ...mes, ...anio].some((tramo) => tramo.minutos > 0);
+  const hayDatos = [...semana, ...mes, ...anio].some((tramo) => tramo.minutos > 0 || tramo.agua.previstos > 0);
   return hayDatos ? { semana, mes, anio } : null;
 }

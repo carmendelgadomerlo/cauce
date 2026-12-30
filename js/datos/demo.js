@@ -62,11 +62,18 @@ export function crearDatosDemo(ahora = new Date()) {
     ];
   }
 
+  // Vasos de agua: hoy va por la mitad.
+  const vasosDeAgua = { [hoy]: [true, true, true, false, false, false] };
+  for (let dias = 1; dias <= 365; dias += 1) {
+    const llenos = 3 + ((dias * 5) % 4);
+    vasosDeAgua[dentroDe(-dias)] = Array.from({ length: 6 }, (_, indice) => indice < llenos);
+  }
+
   return {
     ...crearDatosVacios(),
     preferencias: {
       maximoDiario: 300,
-      modulos: ["plan", "vision", "energia", "deporte", "proyectos", "libros", "estadisticas"],
+      modulos: ["plan", "vision", "energia", "agua", "deporte", "proyectos", "libros", "estadisticas"],
     },
     aviso: { minutos: 120, asunto: "estudio", fecha: dentroDe(2) },
     tareas,
@@ -85,5 +92,6 @@ export function crearDatosDemo(ahora = new Date()) {
       { id: "tren", titulo: "Trenes de madrugada", estado: "pendiente", paginas: 0, minutos: 0 },
     ],
     actividades,
+    agua: { objetivo: 6, dias: vasosDeAgua },
   };
 }

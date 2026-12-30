@@ -164,9 +164,9 @@ test("Estadísticas no cuenta los días que faltan", async () => {
   await almacen.marcarTarea(await almacen.guardar("tareas", TAREA), true);
   await almacen.guardar("tareas", { ...TAREA, fecha: "2027-01-08" });
   const { semana, mes, anio } = await almacen.cargarEstadisticas();
-  assert.deepEqual(semana.at(-1), { fecha: "2027-01-06", minutos: 60, hechos: 60 });
-  assert.deepEqual(mes.at(-1), { fecha: "2026-12-31", minutos: 60, hechos: 60 });
-  assert.deepEqual(anio.at(-1), { fecha: "2027-01-01", minutos: 60, hechos: 60 });
+  assert.deepEqual(semana.at(-1), { fecha: "2027-01-06", minutos: 60, hechos: 60, agua: { hechos: 0, previstos: 0 } });
+  assert.deepEqual(mes.at(-1), { fecha: "2026-12-31", minutos: 60, hechos: 60, agua: { hechos: 0, previstos: 0 } });
+  assert.deepEqual(anio.at(-1), { fecha: "2027-01-01", minutos: 60, hechos: 60, agua: { hechos: 0, previstos: 0 } });
   assert.equal(anio[0].fecha, "2026-02-01");
 });
 
@@ -176,4 +176,14 @@ test("la copia contiene todos los datos", async () => {
   const copia = JSON.parse(await almacen.exportar());
   assert.equal(copia.version, 1);
   assert.equal(copia.tareas[0].titulo, "Estudiar");
+});
+
+test("Semana y Estadísticas dan lo mismo sin haber abierto antes Hoy", async () => {
+  const { almacen } = preparar();
+  await almacen.activarModulo("deporte", true);
+  await almacen.guardar("deporte", { tipo: "yoga", nota: "", dias: [3], minutos: 40 });
+  assert.equal((await almacen.cargarEstadisticas()).semana.at(-1).minutos, 40);
+  assert.equal((await almacen.cargarSemana()).sinObjetivo.minutos, 40);
+  await almacen.cargarDia();
+  assert.equal((await almacen.cargarEstadisticas()).semana.at(-1).minutos, 40);
 });

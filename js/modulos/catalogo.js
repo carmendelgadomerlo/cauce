@@ -2,12 +2,13 @@
 // - `fijo`: siempre activo, no se puede apagar.
 // - `disponible`: ya está construido. El resto sale como «Próximamente».
 // - `coleccion`: la lista que se edita en su pantalla «Configurar».
+// - `configurable`: tiene pantalla «Configurar», pero no es una lista.
 export const MODULOS = [
   { id: "plan", nombre: "Plan diario", descripcion: "Tareas con tick y horas totales.", fijo: true, disponible: true, coleccion: "tareas" },
   { id: "vision", nombre: "Tablero de visión", descripcion: "Tus objetivos del mes, del semestre y del año.", disponible: true, coleccion: "objetivos" },
   { id: "energia", nombre: "Energía", descripcion: "Cómo te sientes cada día, del 1 al 5.", disponible: true },
   { id: "deporte", nombre: "Deporte", descripcion: "Tipo, días de la semana y duración.", disponible: true, coleccion: "deporte" },
-  { id: "agua", nombre: "Agua", descripcion: "Los vasos que tú elijas." },
+  { id: "agua", nombre: "Agua", descripcion: "Los vasos que tú elijas.", disponible: true, configurable: true },
   { id: "suplementos", nombre: "Suplementos", descripcion: "Los que añadas, con su momento del día." },
   { id: "skincare", nombre: "Skincare", descripcion: "Rutinas de mañana y de noche." },
   { id: "proyectos", nombre: "Proyectos", descripcion: "Ideas, siguiente paso y horas.", disponible: true, coleccion: "proyectos" },

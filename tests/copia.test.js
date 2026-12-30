@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { crearAlmacen, crearDatosVacios } from "../js/datos/almacen.js";
+import { crearDatosDemo, crearPersistenciaMemoria } from "../js/datos/demo.js";
+
+const crear = (datos = crearDatosVacios()) => crearAlmacen(crearPersistenciaMemoria(datos));
+
+test("restaurar una copia deja los datos como estaban", async () => {
+  const datos = { ...crearDatosDemo(), aviso: null };
+  const texto = await crear(datos).exportar();
+  const nuevo = crear();
+  assert.deepEqual(await nuevo.revisarCopia(texto), { tareas: datos.tareas.length, objetivos: 3 });
+  assert.equal((await nuevo.listar("objetivos")).length, 0, "revisar no guarda nada");
+  await nuevo.restaurar(texto);
+  assert.deepEqual(JSON.parse(await nuevo.exportar()), datos);
+});
+
+test("acepta copias anteriores al módulo de agua", async () => {
+  const { agua, ...antigua } = crearDatosDemo();
+  const nuevo = crear();
+  await nuevo.restaurar(JSON.stringify(antigua));
+  assert.equal((await nuevo.cargarAgua()).objetivo, null);
+  assert.equal((await nuevo.listar("objetivos")).length, 3);
+});
+
+test("rechaza una copia no válida y conserva lo que había", async () => {
+  const almacen = crear(crearDatosDemo());
+  const antes = await almacen.exportar();
+  const romper = (cambio) => {
+    const datos = crearDatosDemo();
+    cambio(datos);
+    return JSON.stringify(datos);
+  };
+  const malas = [
+    "", "{roto", "null", "[]", "{}",
+    romper((datos) => (datos.version = 99)),
+    romper((datos) => (datos.tareas = {})),
+    romper((datos) => (datos.tareas[0].minutos = -5)),
+    romper((datos) => (datos.tareas[1].id = datos.tareas[0].id)),
+    romper((datos) => (datos.objetivos[0].id = "../<b>")),
+    romper((datos) => (datos.energia = { ayer: 3 })),
+    romper((datos) => (datos.agua.objetivo = 500)),
+    romper((datos) => (datos.agua.dias["2027-01-01"] = ["sí"])),
+    romper((datos) => (datos.actividades["2027-01-01"] = [null])),
+    romper((datos) => (datos.preferencias = null)),
+  ];
+  for (const mala of malas) await assert.rejects(almacen.restaurar(mala), undefined, mala.slice(0, 40));
+  assert.equal(await almacen.exportar(), antes);
+});
+
+test("descarta campos desconocidos y módulos que aún no existen", async () => {
+  const datos = crearDatosVacios();
+  datos.extra = "x";
+  datos.preferencias.modulos = ["agua", "patrimonio", "inventado"];
+  const almacen = crear();
+  await almacen.restaurar(JSON.stringify(datos));
+  const resultado = JSON.parse(await almacen.exportar());
+  assert.equal(resultado.extra, undefined);
+  assert.deepEqual(resultado.preferencias.modulos, ["plan", "agua"]);
+});
