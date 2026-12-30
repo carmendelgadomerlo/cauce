@@ -80,7 +80,9 @@ export const MODOS_TAREA = [
   opcion("partir", "Seguir otro día"),
   opcion("completa", "Solo tareas completas"),
 ];
-const AVISOS = [7, 15, 30, 60, 90].map((dias) => ({ id: dias, nombre: `${dias} días antes`, corto: `${dias} días` }));
+/** Desde cuándo sale un recordatorio en Inicio. Sus identificadores son días. */
+export const DESDE_CUANDO = [opcion("0", "El mismo día"), ...[3, 7, 15, 30, 60, 90].map((dias) => opcion(String(dias), `${dias} días antes`))];
+export const ANTELACION_INICIAL = "7";
 
 /** Momentos del día, en el orden en que se muestran. No son horas: la app no planifica por reloj. */
 export const MOMENTOS = [
@@ -209,7 +211,7 @@ export const COLECCIONES = {
       { id: "nota", etiqueta: "Nota", tipo: "texto", maximo: 200 },
       {
         id: "reponer",
-        etiqueta: "Avisarme para comprar más",
+        etiqueta: "Recordarme comprar más",
         tipo: "casilla",
         ayuda: "Cada tick resta una toma del bote. Cuando queden pocas, Cauce crea un recordatorio.",
       },
@@ -320,7 +322,7 @@ export const COLECCIONES = {
       },
       { id: "repeticion", etiqueta: "Repetición", tipo: "opcion", opciones: REPETICIONES },
       { id: "anios", etiqueta: "Cada cuántos años", tipo: "entero", maximo: 50, depende: { campo: "repeticion", valor: "anios" } },
-      { id: "avisos", etiqueta: "Con cuánta antelación avisar", tipo: "varios", opciones: AVISOS, inicial: [30] },
+      { id: "antelacion", etiqueta: "Que me salga en Inicio", tipo: "opcion", opciones: DESDE_CUANDO, inicial: ANTELACION_INICIAL },
       { id: "importe", etiqueta: "Importe en euros", tipo: "importe", maximo: 1_000_000 },
       {
         id: "nota",

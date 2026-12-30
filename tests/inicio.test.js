@@ -106,7 +106,7 @@ test("la agenda pone los huecos entre citas y las que no tienen hora, arriba", (
 test("Inicio funciona con todos los módulos, con ninguno y sin datos", async () => {
   const { almacen: demo } = preparar(crearDatosDemo(new Date(2027, 0, 6, 10)));
   const dia = await demo.cargarDia();
-  assert.deepEqual([dia.nombre, dia.tarjetas.length, dia.renovaciones.length, dia.sinConfigurar.length], ["Lucía", 9, 3, 0]);
+  assert.deepEqual([dia.nombre, dia.tarjetas.length, dia.recordatorios.hoy.length, dia.recordatorios.proximos.length, dia.sinConfigurar.length], ["Lucía", 8, 1, 4, 0]);
   const vacio = await preparar().almacen.cargarDia();
   assert.deepEqual([vacio.tarjetas.length, vacio.montana, vacio.animo, vacio.libros.length], [0, null, null, 0]);
 });

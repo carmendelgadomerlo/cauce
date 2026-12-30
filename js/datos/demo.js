@@ -97,16 +97,16 @@ export function crearDatosDemo(ahora = new Date()) {
   }
 
   const renovacion = (datos) =>
-    conDias({ fin: null, repeticion: "no", anios: 0, avisos: [30], importe: 0, nota: "", hecha: false, historial: [], ...datos });
+    conDias({ fin: null, repeticion: "no", anios: 0, antelacion: "7", importe: 0, nota: "", hecha: false, historial: [], ...datos });
   const cuota = dentroDe(4);
   const renovaciones = [
-    { ...renovacion({ id: "taller", nombre: "Pedir cita en el taller de bicis", categoria: "cita", fecha: null, avisos: [] }) },
-    renovacion({ id: "seguro", nombre: "Seguro del coche", categoria: "seguros", fecha: dentroDe(13), repeticion: "12", avisos: [15, 30] }),
-    renovacion({ id: "natacion", nombre: "Matrícula de natación", categoria: "ninos", fecha: dentroDe(19), fin: dentroDe(33), avisos: [7, 30] }),
-    renovacion({ id: "documento", nombre: "Renovar el DNI", categoria: "documentos", fecha: dentroDe(63), repeticion: "anios", anios: 10, avisos: [90] }),
-    renovacion({ id: "luz", nombre: "Recibo de la luz", categoria: "facturas", fecha: dentroDe(21), repeticion: "1", avisos: [7], importe: 4800 }),
+    renovacion({ id: "taller", nombre: "Pedir cita en el taller de bicis", categoria: "cita", fecha: null }),
+    renovacion({ id: "seguro", nombre: "Seguro del coche", categoria: "seguros", fecha: dentroDe(13), repeticion: "12", antelacion: "30" }),
+    renovacion({ id: "natacion", nombre: "Matrícula de natación", categoria: "ninos", fecha: dentroDe(19), fin: dentroDe(33), antelacion: "7" }),
+    renovacion({ id: "documento", nombre: "Renovar el DNI", categoria: "documentos", fecha: dentroDe(63), repeticion: "anios", anios: 10, antelacion: "60" }),
+    renovacion({ id: "luz", nombre: "Recibo de la luz", categoria: "facturas", fecha: dentroDe(21), repeticion: "1", importe: 4800 }),
     {
-      ...renovacion({ id: "musica", nombre: "Música sin anuncios", categoria: "suscripciones", fecha: sumarMeses(cuota, 1), repeticion: "1", avisos: [7], importe: 999 }),
+      ...renovacion({ id: "musica", nombre: "Música sin anuncios", categoria: "suscripciones", fecha: sumarMeses(cuota, 1), repeticion: "1", importe: 999 }),
       historial: [{ ...conDias({ fecha: cuota, fin: null }), hecha: dentroDe(-1) }],
     },
   ];
@@ -139,7 +139,7 @@ export function crearDatosDemo(ahora = new Date()) {
       nombre: "Lucía",
       maximoDiario: 300,
       modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "renovaciones", "dias", "guardados", "calendario", "compra", "estadisticas"],
-      orden: ["energia", "agua", "deporte", "suplementos", "skincare", "libros", "proyectos", "compra", "renovaciones"],
+      orden: ["energia", "agua", "deporte", "suplementos", "skincare", "libros", "proyectos", "compra"],
     },
     tareas,
     objetivos: [

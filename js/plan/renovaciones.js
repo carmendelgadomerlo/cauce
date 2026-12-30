@@ -1,5 +1,6 @@
 // Recordatorios (en los datos, `renovaciones`): lo que caduca, se repite, tiene un plazo o no se quiere
-// olvidar. Sin DOM ni red. Sin fecha todavía, `fecha` es null. `pospuesto`: hasta qué día no sale en Inicio.
+// olvidar. Sin DOM ni red. Sin fecha todavía, `fecha` es null. `antelacion`: cuántos días antes sale en
+// «Cuando puedas», donde sigue hasta marcarlo. `pospuesto`: hasta qué día no sale en Inicio.
 // Cada una guarda `fecha` (y `fin`, si es un periodo) y el día del mes que le toca (`dia`, `diaFin`):
 // así una del día 31 pasa por el 28 de febrero y vuelve al 31 en marzo.
 import { deClave, sumarDias } from "./fechas.js";
@@ -67,13 +68,13 @@ export function proximaSinPasar(renovacion, hoy) {
 }
 
 /** "adelante", "cerca", "hoy", "abierto", "pasada", "sin-fecha" o "hecha". */
-export function estadoDe({ fecha, fin, avisos, hecha }, hoy) {
+export function estadoDe({ fecha, fin, antelacion, hecha }, hoy) {
   if (hecha) return "hecha";
   if (!fecha) return "sin-fecha";
   if ((fin ?? fecha) < hoy) return "pasada";
   if (fin && fecha <= hoy) return "abierto";
   if (fecha === hoy) return "hoy";
-  return diasHasta(fecha, hoy) <= Math.max(0, ...avisos) ? "cerca" : "adelante";
+  return diasHasta(fecha, hoy) <= Number(antelacion) ? "cerca" : "adelante";
 }
 
 /** El día que importa: el fin de un plazo ya abierto o, si no, la fecha. */
@@ -86,9 +87,17 @@ export const ordenarRenovaciones = (renovaciones, hoy) =>
 
 export const estaPospuesta = ({ pospuesto }, hoy) => Boolean(pospuesto) && pospuesto > hoy;
 
-/** Las próximas sin hacer. Las de fecha pasada van primero: siguen pendientes. */
-export const proximasRenovaciones = (renovaciones, hoy, cuantas) =>
-  ordenarRenovaciones(renovaciones.filter((una) => !una.hecha && una.fecha && !estaPospuesta(una, hoy)), hoy).slice(0, cuantas);
+/**
+ * Lo que enseña Inicio. `hoy`: los que ya tocan, por fecha y con los pasados delante. `proximos`: los
+ * `cuantos` siguientes. `faltan`: los demás que tienen fecha, también los dejados para más tarde.
+ */
+export function recordatoriosDeInicio(renovaciones, hoy, cuantos) {
+  const pendientes = ordenarRenovaciones(renovaciones.filter((una) => !una.hecha && una.fecha), hoy);
+  const visibles = pendientes.filter((una) => !estaPospuesta(una, hoy));
+  const deHoy = visibles.filter((una) => estadoDe(una, hoy) !== "adelante");
+  const proximos = visibles.filter((una) => !deHoy.includes(una)).slice(0, cuantos);
+  return { hoy: deHoy, proximos, faltan: pendientes.length - deHoy.length - proximos.length };
+}
 
 /** Marca una como hecha. `proxima`, { fecha, fin }, es la siguiente que se ha confirmado, o null. */
 export function marcarHecha(renovacion, hoy, proxima) {

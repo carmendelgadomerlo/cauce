@@ -3,12 +3,12 @@ import { test } from "node:test";
 import { crearAlmacen, crearDatosVacios } from "../js/datos/almacen.js";
 import { crearPersistenciaMemoria } from "../js/datos/demo.js";
 import {
-  conDias, deshacerHecha, estadoDe, marcarHecha, ocurrencias, proximasRenovaciones, proximaSinPasar, siguienteDe, sumarMeses, totalMensual,
+  conDias, deshacerHecha, estadoDe, marcarHecha, ocurrencias, proximaSinPasar, recordatoriosDeInicio, siguienteDe, sumarMeses, totalMensual,
 } from "../js/plan/renovaciones.js";
 
 const HOY = "2027-01-06";
 const crear = (datos) =>
-  conDias({ fin: null, categoria: "otros", repeticion: "no", anios: 0, avisos: [30], importe: 0, hecha: false, historial: [], ...datos });
+  conDias({ fin: null, categoria: "otros", repeticion: "no", anios: 0, antelacion: "30", importe: 0, hecha: false, historial: [], ...datos });
 
 /** Fechas al marcarla como hecha varias veces, aceptando siempre la propuesta. */
 function repetir(renovacion, veces) {
@@ -45,12 +45,12 @@ test("un periodo se mueve entero y cada extremo recuerda su día", () => {
   assert.deepEqual([una.fecha, una.fin], ["2027-03-15", "2027-03-31"]);
 });
 
-test("los estados dependen de la fecha y del aviso más temprano", () => {
+test("los estados dependen de la fecha y de la antelación", () => {
   const estado = (datos) => estadoDe(crear(datos), HOY);
   assert.equal(estado({ fecha: "2027-02-06" }), "adelante");
   assert.equal(estado({ fecha: "2027-02-05" }), "cerca");
-  assert.equal(estado({ fecha: "2027-03-01", avisos: [7, 60] }), "cerca");
-  assert.equal(estado({ fecha: "2027-01-07", avisos: [] }), "adelante");
+  assert.equal(estado({ fecha: "2027-03-01", antelacion: "60" }), "cerca");
+  assert.equal(estado({ fecha: "2027-01-07", antelacion: "0" }), "adelante");
   assert.equal(estado({ fecha: HOY }), "hoy");
   assert.equal(estado({ fecha: "2027-01-05" }), "pasada");
   assert.equal(estado({ fecha: "2027-01-01", fin: HOY }), "abierto");
@@ -76,19 +76,29 @@ test("deshacer devuelve la fecha, el día recordado y el estado", () => {
 
   const unica = crear({ fecha: HOY });
   marcarHecha(unica, HOY, null);
-  assert.deepEqual([unica.hecha, proximasRenovaciones([unica], HOY, 3).length], [true, 0]);
+  assert.deepEqual([unica.hecha, recordatoriosDeInicio([unica], HOY, 5).hoy.length], [true, 0]);
   deshacerHecha(unica);
   assert.equal(unica.hecha, false);
 });
 
-test("las próximas van por fecha, con las pasadas delante y los plazos abiertos por su fin", () => {
+test("lo que ya toca va por fecha, con lo pasado delante, y el resto espera", () => {
   const lista = [
     crear({ id: "lejos", fecha: "2027-05-01" }),
+    crear({ id: "luego", fecha: "2027-01-08", pospuesto: "2027-01-07" }),
+    crear({ id: "hecho", fecha: "2027-01-08", hecha: true }),
+    crear({ id: "sin-fecha", fecha: null }),
+    ...["2027-06-01", "2027-07-01"].map((fecha) => crear({ id: fecha, fecha })),
     crear({ id: "plazo", fecha: "2026-12-01", fin: "2027-01-20" }),
     crear({ id: "cerca", fecha: "2027-01-10" }),
     crear({ id: "pasada", fecha: "2027-01-02" }),
   ];
-  assert.deepEqual(proximasRenovaciones(lista, HOY, 3).map(({ id }) => id), ["pasada", "cerca", "plazo"]);
+  const { hoy, proximos, faltan } = recordatoriosDeInicio(lista, HOY, 2);
+  assert.deepEqual(hoy.map(({ id }) => id), ["pasada", "cerca", "plazo"]);
+  assert.deepEqual([proximos.map(({ id }) => id), faltan], [["lejos", "2027-06-01"], 2], "el pospuesto cuenta entre los que faltan");
+  // Con siete días de antelación, sale justo siete días antes y ya no se va solo.
+  const siete = crear({ fecha: "2027-01-13", antelacion: "7" });
+  const toca = (dia) => recordatoriosDeInicio([siete], dia, 5).hoy.length;
+  assert.deepEqual(["2027-01-05", "2027-01-06", "2027-01-13", "2027-02-01"].map(toca), [0, 1, 1, 1]);
 });
 
 test("el calendario enseña cada repetición, y el inicio y el fin de un plazo", () => {
@@ -109,7 +119,7 @@ test("el total mensual solo suma facturas y suscripciones que se repiten", () =>
 
 test("guardar, marcar y restaurar desde el almacén", async () => {
   const almacen = crearAlmacen(crearPersistenciaMemoria(crearDatosVacios()), () => new Date(2027, 0, 6, 10));
-  const datos = { nombre: "Recibo", categoria: "facturas", fecha: "2027-01-31", fin: "", repeticion: "1", avisos: [7, 30], importe: 1250, nota: "" };
+  const datos = { nombre: "Recibo", categoria: "facturas", fecha: "2027-01-31", fin: "", repeticion: "1", antelacion: "15", importe: 1250, nota: "" };
   const id = await almacen.guardar("renovaciones", datos);
   const leer = async () => (await almacen.listar("renovaciones"))[0];
   await almacen.renovar(id, { fecha: "2027-02-28", fin: null });
@@ -124,7 +134,7 @@ test("guardar, marcar y restaurar desde el almacén", async () => {
   await almacen.restaurar(copia);
   assert.deepEqual([(await leer()).fecha, (await leer()).historial[0].fecha], ["2027-02-28", "2027-01-31"]);
 
-  const malas = [{ fin: "2027-01-01" }, { repeticion: "anios" }, { fecha: "ayer" }, { fecha: "", fin: "2027-02-01" }, { importe: -1 }, { avisos: "7" }, { categoria: "x" }];
+  const malas = [{ fin: "2027-01-01" }, { repeticion: "anios" }, { fecha: "ayer" }, { fecha: "", fin: "2027-02-01" }, { importe: -1 }, { antelacion: "8" }, { categoria: "x" }];
   for (const mala of malas) await assert.rejects(almacen.guardar("renovaciones", { ...datos, ...mala }), undefined, JSON.stringify(mala));
   await assert.rejects(almacen.renovar(id, { fecha: "ayer", fin: null }));
 });

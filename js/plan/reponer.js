@@ -50,7 +50,7 @@ const crearAviso = ({ id, nombre, antelacion }, fecha, idNuevo) => ({
     fin: null,
     repeticion: "no",
     anios: 0,
-    avisos: [Number(antelacion)].filter((dias) => dias >= 7),
+    antelacion,
     importe: 0,
     nota: "",
   }),

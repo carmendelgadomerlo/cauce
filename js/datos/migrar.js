@@ -2,7 +2,9 @@
 // Versión 1: hasta diciembre de 2026.
 // Versión 2: nombre, frases, renovaciones, «Tus días», montaña, y autor y páginas de los libros.
 // Versión 3: tomas de los suplementos, tareas sin tiempo, tablero, guardados y lista de la compra.
-// Versión 4: modo y frecuencia de los pasos de skincare.
+// Versión 4: modo y frecuencia de los pasos de skincare, y una sola antelación en los recordatorios.
+import { ANTELACION_INICIAL } from "../modulos/colecciones.js";
+
 export const VERSION = 4;
 
 /** Módulos que nacieron apagados para quien ya tenía datos. Al actualizar se encienden una sola vez. */
@@ -36,6 +38,8 @@ function aVersion4(datos) {
     ...datos,
     // Cada paso sigue siendo uno, con su rutina y sus días.
     skincare: datos.skincare.map((paso) => ({ modo: "", frecuencia: paso.dias.length === 7 ? "diaria" : "dias", veces: 0, ...paso })),
+    // De varias antelaciones queda la mayor.
+    renovaciones: datos.renovaciones.map(({ avisos = [], ...una }) => ({ antelacion: avisos.length ? String(Math.max(...avisos)) : ANTELACION_INICIAL, ...una })),
     // La clave de cada registro dice ahora también de qué rutina es. Lo demás no cambia.
     rutinas: cambiarRutinas(datos, "skincare", ({ clave, momento }) => `${clave}:${momento}`),
   };

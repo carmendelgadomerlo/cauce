@@ -16,6 +16,14 @@ async function pulsar(nombre, donde = pantalla()) {
   boton.click();
   await asentar();
 }
+/** Marca o desmarca la casilla de la fila que empieza por ese texto. */
+async function marcar(texto, donde = pantalla()) {
+  const casilla = donde.querySelectorAll('input[type="checkbox"]').find((una) => una.parentElement.textContent.trim().startsWith(texto));
+  assert.ok(casilla, `no encuentro la casilla «${texto}»`);
+  casilla.click();
+  await asentar();
+}
+const seVe = (texto) => pantalla().textContent.split(texto).length - 1;
 const deshacer = () => pulsar("Deshacer", document.querySelector("#mensajes"));
 async function empezar(ruta, cambio = {}) {
   ponerDatos({ ...conModulos(crearDatosDemo(), TODOS), ...cambio });
@@ -48,21 +56,22 @@ test("un recordatorio rápido sin fecha queda pendiente de ponerla", async () =>
   assert.deepEqual(leer().renovaciones, []);
 });
 
-const crearRecordatorio = (mas) => ({ id: "r1", nombre: "Pedir cita dentista", categoria: "cita", fecha: HOY, fin: null, repeticion: "no", anios: 0, avisos: [], importe: 0, nota: "", historial: [], hecha: null, ...mas });
+const crearRecordatorio = (mas) => ({ id: "r1", nombre: "Pedir cita dentista", categoria: "cita", fecha: HOY, fin: null, repeticion: "no", anios: 0, antelacion: "0", importe: 0, nota: "", historial: [], hecha: null, ...mas });
 
 test("«Más tarde» lo quita de Inicio sin tocar su fecha", async () => {
   await empezar("inicio", { renovaciones: [crearRecordatorio()] });
   await pulsar("Recuérdamelo más tarde");
   await pulsar("Mañana", ventana());
   assert.deepEqual([leer().renovaciones[0].fecha, leer().renovaciones[0].pospuesto], [HOY, sumarDias(HOY, 1)]);
-  assert.ok(!pantalla().querySelectorAll("button").some((uno) => nombreDe(uno).startsWith("Hecho: «Pedir cita")));
+  assert.equal(seVe("Pedir cita dentista"), 0);
+  assert.equal(seVe("Ver el que falta"), 1);
   await deshacer();
-  assert.ok(pantalla().querySelectorAll("button").some((uno) => nombreDe(uno).startsWith("Hecho: «Pedir cita")));
+  assert.equal(seVe("Pedir cita dentista · vence hoy"), 1);
 });
 
 test("al hacer «Pedir cita» ofrece crearla en el calendario", async () => {
   await empezar("inicio", { renovaciones: [crearRecordatorio()], citas: [] });
-  await pulsar("Hecho: «Pedir cita");
+  await marcar("Pedir cita");
   assert.ok(leer().renovaciones[0].hecha);
   await pulsar("Crear la cita", ventana());
   assert.equal(ventana().querySelector("#campo-titulo").value, "Dentista");
@@ -76,7 +85,7 @@ test("al comprar un suplemento pregunta las tomas, y deshacer lo deja como estab
     suplementos: [{ ...suplemento, id: "s1", reponer: false, quedan: 3 }],
     renovaciones: [crearRecordatorio({ nombre: "Comprar", categoria: "comprar", suplementoId: "s1" })],
   });
-  await pulsar("Hecho: «Comprar»");
+  await marcar("Comprar ·");
   ventana().querySelector("input").value = "60";
   await enviar();
   assert.equal(leer().suplementos[0].quedan, 63);
@@ -144,4 +153,40 @@ test("«Marcar todo» no marca lo que va por semana, y un paso se puede duplicar
   ventana().querySelector("#campo-nombre").value = "Luz de noche";
   await enviar();
   assert.deepEqual(leer().skincare.map(({ nombre, veces }) => [nombre, veces]), [["Limpieza", 0], ["Luz", 2], ["Luz de noche", 2]]);
+});
+
+test("en Inicio nada sale dos veces: ni el deporte, ni los libros, ni los recordatorios", async () => {
+  const recordatorio = (id, dias, antelacion) => crearRecordatorio({ id, nombre: `Aviso ${id}`, categoria: "otros", fecha: sumarDias(HOY, dias), antelacion });
+  await empezar("inicio", {
+    tareas: [{ id: "t1", titulo: "Ordenar", fecha: HOY, minutos: 90, objetivoId: null, modo: "", exigente: false, hecha: false }],
+    objetivos: [],
+    proyectos: [],
+    recolocacion: { dia: null, deshecho: false, cambios: [] },
+    deporte: [{ id: "d1", tipo: "yoga", nota: "", dias: [1, 2, 3, 4, 5, 6, 7], minutos: 60 }],
+    actividades: {},
+    renovaciones: [recordatorio("a", 12, "15"), recordatorio("b", 0, "0"), ...[20, 21, 22, 23, 24, 25, 26].map((dias) => recordatorio(`c${dias}`, dias, "3"))],
+  });
+  const titulo = () => pantalla().querySelector("#titulo-cuando-puedas").textContent;
+  assert.equal(titulo(), "Cuando puedas · quedan 2 h 30 min, con 1 h de deporte");
+  assert.deepEqual([seVe("Yoga"), seVe("Leer 20 páginas"), seVe("Aviso a"), seVe("Aviso c20")], [1, 0, 1, 1]);
+  assert.equal(seVe("Aviso a · vence en 12 días"), 1);
+  assert.equal(seVe("Aviso b · vence hoy"), 1);
+  assert.equal(seVe("Aviso c25"), 0);
+  assert.equal(seVe("Ver los 2 que faltan"), 1);
+  // Al marcar el deporte, su hora se resta una sola vez.
+  await marcar("Yoga");
+  assert.equal(titulo(), "Cuando puedas · quedan 1 h 30 min");
+  await marcar("Ordenar");
+  assert.equal(titulo(), "Cuando puedas", "quedan recordatorios");
+  await marcar("Aviso a");
+  await marcar("Aviso b");
+  assert.equal(titulo(), "Cuando puedas · todo hecho");
+});
+
+test("cancelar la siguiente fecha deja el recordatorio sin marcar", async () => {
+  await empezar("inicio", { renovaciones: [crearRecordatorio({ repeticion: "1" })] });
+  await marcar("Pedir cita");
+  await pulsar("Cancelar", ventana());
+  assert.ok(!leer().renovaciones[0].hecha);
+  assert.equal(seVe("Pedir cita dentista · vence hoy"), 1);
 });

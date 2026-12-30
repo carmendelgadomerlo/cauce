@@ -242,13 +242,6 @@
   margin-right: -0.5rem;
 }
 
-.vistazo__visual {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  padding: var(--espacio-s) 3.25rem 0 0;
-}
-
 .vistazo__mas {
   position: absolute;
   right: 0.75rem;

@@ -1,14 +1,14 @@
 // Recordatorios: lo que caduca, se repite, tiene un plazo o no se quiere olvidar. En los datos se
 // llaman `renovaciones`, como al principio.
 import { crear, crearBoton, crearBotonIcono } from "../dom.js";
-import { CATEGORIAS_RENOVACION, COLECCIONES, formatearImporte } from "../modulos/colecciones.js";
+import { ANTELACION_INICIAL, CATEGORIAS_RENOVACION, COLECCIONES, DESDE_CUANDO, formatearImporte } from "../modulos/colecciones.js";
 import { aClave, sumarDias } from "../plan/fechas.js";
 import { estadoDe, estaPospuesta, ordenarRenovaciones, proximaSinPasar, siguienteDe, totalMensual } from "../plan/renovaciones.js";
 import { crearApagado, crearTituloSeccion, crearVolver, formatearFecha, montarPantalla } from "./comunes.js";
 import { abrirEditor, abrirVentana, borrarElemento, confirmar, crearControl } from "./editor.js";
 import { abrirExportar, eventoDeRenovacion } from "./exportar.js";
 import { intentar, mostrarError, mostrarMensaje } from "./mensajes.js";
-import { crearInsignia, ESTADOS, textoRenovacion } from "./plazos.js";
+import { crearInsignia, ESTADOS, textoCuanto, textoRenovacion } from "./plazos.js";
 import { crearRenovacion } from "./renovar.js";
 
 // Solo ponen nombre y categoría: los plazos los sabe cada persona, la app no los inventa.
@@ -74,24 +74,27 @@ async function anadirConFormulario(almacen, inicial, recargar) {
   });
 }
 
-/** Una línea: qué y, si se sabe, cuándo. Lo demás está en «Más opciones». */
+/** Una línea: qué y, si se sabe, cuándo y desde cuándo sale en Inicio. Lo demás está en «Más opciones». */
 function crearAnadirRapido(almacen, recargar) {
   const que = crear("input", { class: "campo", type: "text", id: "recordatorio-que", maxlength: 120, autocomplete: "off", required: "", "data-foco": FOCO_ANADIR[0] });
   const cuando = crear("input", { class: "campo", type: "date", id: "recordatorio-cuando" });
+  const desde = crear("select", { class: "campo", id: "recordatorio-desde" }, ...DESDE_CUANDO.map(({ id, nombre }) => crear("option", { value: id }, nombre)));
+  desde.value = ANTELACION_INICIAL;
   const formulario = crear(
     "form",
     { class: "rapido" },
     crear("div", { class: "rapido__que" }, crear("label", { class: "etiqueta", for: "recordatorio-que" }, "Qué"), que),
     crear("div", {}, crear("label", { class: "etiqueta", for: "recordatorio-cuando" }, "Cuándo (opcional)"), cuando),
+    crear("div", {}, crear("label", { class: "etiqueta", for: "recordatorio-desde" }, "Que me salga en Inicio"), desde),
     crear("button", { class: "boton", type: "submit" }, "Añadir"),
-    crearBoton("Más opciones", () => anadirConFormulario(almacen, { nombre: que.value, fecha: cuando.value }, recargar), "boton-texto"),
+    crearBoton("Más opciones", () => anadirConFormulario(almacen, { nombre: que.value, fecha: cuando.value, antelacion: desde.value }, recargar), "boton-texto"),
   );
   formulario.addEventListener("submit", async (evento) => {
     evento.preventDefault();
     if (!que.value.trim()) return;
     let id;
     try {
-      id = await almacen.guardar("renovaciones", { nombre: que.value, categoria: "otros", fecha: cuando.value, fin: "", repeticion: "no", anios: 0, avisos: [], importe: 0, nota: "" });
+      id = await almacen.guardar("renovaciones", { nombre: que.value, categoria: "otros", fecha: cuando.value, fin: "", repeticion: "no", anios: 0, antelacion: desde.value, importe: 0, nota: "" });
     } catch (fallo) {
       mostrarError(`No he podido añadirlo. ${fallo.message}`);
       return;
@@ -177,28 +180,54 @@ function crearElemento(almacen, renovacion, hoy, recargar) {
   );
 }
 
-/** «Hecho». Si se repite, pregunta la siguiente fecha. */
-function crearHecho(almacen, renovacion, hoy, recargar) {
+/** Lo da por hecho. Si se repite, pregunta la siguiente fecha. Devuelve si se ha hecho o se ha cancelado. */
+async function marcarHecho(almacen, renovacion, hoy, recargar) {
   const { id, nombre, categoria, suplementoId } = renovacion;
   const foco = [`hecho-${id}`, ...FOCO_ANADIR];
-  const marcar = async () => {
-    const elegida = siguienteDe(renovacion) ? await pedirSiguiente(renovacion, hoy) : { proxima: null };
-    if (!elegida || !(await intentar(() => almacen.renovar(id, elegida.proxima)))) return;
-    await recargar(foco);
-    const tomas = suplementoId ? await pedirTomas(almacen, suplementoId) : 0;
-    if (tomas) recargar(foco);
-    mostrarMensaje(elegida.proxima ? `Hecho. El siguiente, el ${formatearFecha(elegida.proxima.fecha)}.` : `«${nombre}», hecho.`, async () => {
-      // En este orden: así no se crea otro recordatorio del mismo bote.
-      await almacen.deshacerRenovacion(id);
-      if (tomas) await almacen.reponerSuplemento(suplementoId, -tomas);
-      recargar(foco);
-    });
-    if (categoria === "cita") ofrecerCita(almacen, renovacion, recargar);
-  };
-  const boton = crearBoton("Hecho", marcar, "boton boton--secundario");
-  boton.setAttribute("aria-label", `Hecho: «${nombre}»`);
-  boton.dataset.foco = foco[0];
+  const elegida = siguienteDe(renovacion) ? await pedirSiguiente(renovacion, hoy) : { proxima: null };
+  if (!elegida || !(await intentar(() => almacen.renovar(id, elegida.proxima)))) return false;
+  await recargar(foco);
+  const tomas = suplementoId ? await pedirTomas(almacen, suplementoId) : 0;
+  if (tomas) recargar(foco);
+  mostrarMensaje(elegida.proxima ? `Hecho. El siguiente, el ${formatearFecha(elegida.proxima.fecha)}.` : `«${nombre}», hecho.`, async () => {
+    // En este orden: así no se crea otro recordatorio del mismo bote.
+    await almacen.deshacerRenovacion(id);
+    if (tomas) await almacen.reponerSuplemento(suplementoId, -tomas);
+    recargar(foco);
+  });
+  if (categoria === "cita") ofrecerCita(almacen, renovacion, recargar);
+  return true;
+}
+
+function crearHecho(almacen, renovacion, hoy, recargar) {
+  const boton = crearBoton("Hecho", () => marcarHecho(almacen, renovacion, hoy, recargar), "boton boton--secundario");
+  boton.setAttribute("aria-label", `Hecho: «${renovacion.nombre}»`);
+  boton.dataset.foco = `hecho-${renovacion.id}`;
   return boton;
+}
+
+/** Fila de «Cuando puedas» para uno que ya toca, con su tick y «Más tarde». */
+export function crearRecordatorioDeHoy(almacen, renovacion, hoy, recargar) {
+  const { id, nombre } = renovacion;
+  const casilla = crear("input", { class: "tarea__casilla", type: "checkbox", "data-foco": `hecho-${id}` });
+  casilla.addEventListener("change", async () => {
+    casilla.disabled = true; // Mientras pregunta la siguiente fecha.
+    if (await marcarHecho(almacen, renovacion, hoy, recargar)) return;
+    casilla.disabled = false;
+    casilla.checked = false;
+    casilla.focus();
+  });
+  return crear(
+    "li",
+    { class: "tarea-fila" },
+    crear(
+      "label",
+      { class: "tarea" },
+      casilla,
+      crear("span", { class: "tarea__texto" }, `${nombre} · ${textoCuanto(renovacion, hoy)} `, crear("span", { class: "tarea__detalle" }, `Recordatorio · ${textoRenovacion(renovacion, hoy)}`)),
+    ),
+    crearMasTarde(almacen, renovacion, hoy, recargar),
+  );
 }
 
 /** Después de pedir una cita, ofrece apuntarla en el calendario. */
@@ -257,7 +286,7 @@ function crearMasTarde(almacen, { id, nombre, pospuesto = null }, hoy, recargar)
       await almacen.posponer(id, pospuesto > hoy ? pospuesto : null);
       recargar([`tarde-${id}`]);
     });
-  }, "boton boton--secundario");
+  }, "boton-texto");
   boton.setAttribute("aria-label", `Recuérdamelo más tarde: «${nombre}»`);
   boton.dataset.foco = `tarde-${id}`;
   return boton;
@@ -356,12 +385,14 @@ const crearNotas = () =>
     "section",
     { class: "tarjeta" },
     crear("h2", {}, "Ten en cuenta"),
-    crear("p", {}, "Cauce solo puede avisarte mientras está abierta. Para que te avise el móvil, descarga el recordatorio y ábrelo con tu calendario."),
+    crear("p", {}, "Cauce no manda mensajes ni avisos: cuando se acerca la fecha, el recordatorio sale en «Cuando puedas», en Inicio, y sigue ahí hasta que lo marcas. Si quieres que te avise el móvil, descárgalo y ábrelo con tu calendario."),
     crear("p", {}, "No guardes aquí números de DNI, tarjetas, pólizas ni contraseñas. Con el nombre y la fecha basta."),
   );
 
-/** Sección de Inicio: apuntar algo rápido y los tres próximos. */
-export function crearParaNoPensarlo(almacen, { renovaciones, sinFecha, fecha }, recargar) {
+/** Sección de Inicio: apuntar algo rápido y los próximos. Los que ya tocan están en «Cuando puedas». */
+export function crearParaNoPensarlo(almacen, { recordatorios: { hoy, proximos, faltan }, sinFecha, fecha }, recargar) {
+  const nada = hoy.length ? "Lo que ya toca está en «Cuando puedas»." : "Nada pendiente. Apunta aquí lo que no quieras olvidar y deja de pensar en ello.";
+  const crearEnlace = (texto) => crear("p", {}, crear("a", { class: "enlace-suelto", href: "#/recordatorios" }, texto));
   return crear(
     "section",
     { "aria-labelledby": "titulo-cabeza" },
@@ -369,10 +400,9 @@ export function crearParaNoPensarlo(almacen, { renovaciones, sinFecha, fecha }, 
     crear(
       "div",
       { class: "tarjeta" },
-      renovaciones.length
-        ? crear("ul", { class: "lista" }, ...renovaciones.map((una) => crearProxima(almacen, una, fecha, recargar)))
-        : crear("p", {}, "Nada pendiente. Apunta aquí lo que no quieras olvidar y deja de pensar en ello."),
-      sinFecha ? crear("a", { class: "enlace-suelto", href: "#/recordatorios" }, `${sinFecha} ${sinFecha === 1 ? "pendiente" : "pendientes"} de poner fecha`) : "",
+      proximos.length ? crear("ul", { class: "lista" }, ...proximos.map((una) => crearProxima(almacen, una, fecha, recargar))) : crear("p", {}, nada),
+      faltan ? crearEnlace(faltan === 1 ? "Ver el que falta" : `Ver los ${faltan} que faltan`) : "",
+      sinFecha ? crearEnlace(`${sinFecha} ${sinFecha === 1 ? "pendiente" : "pendientes"} de poner fecha`) : "",
       crearAnadirRapido(almacen, recargar),
       crear("details", { class: "historial" }, crear("summary", {}, "Accesos rápidos"), crearAccesos(almacen, recargar)),
     ),
@@ -389,6 +419,6 @@ function crearProxima(almacen, renovacion, hoy, recargar) {
       crear("p", {}, crear("strong", {}, renovacion.nombre), " ", crearInsignia(renovacion, hoy)),
       crear("p", { class: "texto-suave" }, textoRenovacion(renovacion, hoy)),
     ),
-    crear("div", { class: "botones" }, crearHecho(almacen, renovacion, hoy, recargar), crearMasTarde(almacen, renovacion, hoy, recargar)),
+    crearHecho(almacen, renovacion, hoy, recargar),
   );
 }

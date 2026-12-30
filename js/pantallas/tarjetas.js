@@ -11,9 +11,7 @@ import { crearEscala, NIVELES_ENERGIA } from "./energia.js";
 import { crearLectura } from "./lectura.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 import { abrirApunte } from "./paneles.js";
-import { crearInsignia } from "./plazos.js";
 import { crearSiguientePaso } from "./proyectos.js";
-import { crearRenovacion } from "./renovar.js";
 import { crearFilaRutina, crearMarcarTodo, textoRecuento } from "./rutinas.js";
 import { crearMarcable } from "./tu-dia.js";
 
@@ -231,17 +229,6 @@ const TARJETAS = {
           }),
         ),
         aparte ? crearEnlace(aparte, "#/modulo/proyectos") : "",
-      ],
-    };
-  },
-
-  renovaciones(almacen, { fecha, renovaciones }, { recargar }) {
-    const [proxima] = renovaciones;
-    return {
-      partes: [
-        crearTexto(proxima ? proxima.nombre : "Nada pendiente"),
-        crear("div", { class: "vistazo__visual" }, proxima ? crearInsignia(proxima, fecha) : ""),
-        crearSumar("Añadir un recordatorio", ["sumar-renovaciones"], () => crearRenovacion(almacen), recargar),
       ],
     };
   },

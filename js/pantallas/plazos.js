@@ -33,13 +33,24 @@ function textoFalta(clave, hoy) {
   return dias < 0 ? `Hace ${texto}` : texto;
 }
 
+function verboDe({ fin }, dia, hoy) {
+  const pasada = dia < hoy;
+  return !fin ? (pasada ? "Venció" : "Vence") : dia === fin ? (pasada ? "Cerró" : "Cierra") : "Abre";
+}
+
+/** «vence en 12 días», «vence mañana» o «venció hace 3 días». */
+export function textoCuanto(renovacion, hoy) {
+  const dia = diaClave(renovacion, hoy);
+  const falta = textoFalta(dia, hoy);
+  return `${verboDe(renovacion, dia, hoy)} ${diasHasta(dia, hoy) > 1 ? "en " : ""}${falta}`.toLowerCase();
+}
+
 /** «Vence el 12 de enero», «Abre el 18 de enero» o «Cierra el 1 de febrero». */
 export function textoRenovacion(renovacion, hoy) {
   const { fecha, fin } = renovacion;
   if (!fecha) return "pendiente de poner fecha";
   const dia = diaClave(renovacion, hoy);
-  const pasada = dia < hoy;
-  const verbo = !fin ? (pasada ? "Venció" : "Vence") : dia === fin ? (pasada ? "Cerró" : "Cierra") : "Abre";
+  const verbo = verboDe(renovacion, dia, hoy);
   return `${verbo} ${dia === hoy ? "hoy" : `el ${fechaCorta(dia, hoy)}`}${fin && dia === fecha && fecha !== fin ? ` y cierra el ${fechaCorta(fin, hoy)}` : ""}`;
 }
 

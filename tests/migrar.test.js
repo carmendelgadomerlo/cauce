@@ -26,8 +26,8 @@ function contiene(actual, antiguo, ruta = "") {
 
 /** Lo antiguo, salvo lo que cambia de forma a propósito, que se comprueba aparte. */
 function sinCambios(texto) {
-  const { version, suplementos, skincare, rutinas, preferencias, recolocacion, aligerado, ...resto } = JSON.parse(texto);
-  const { modulos, ...otras } = preferencias;
+  const { version, suplementos, skincare, renovaciones, rutinas, preferencias, recolocacion, aligerado, ...resto } = JSON.parse(texto);
+  const { modulos, orden, ...otras } = preferencias;
   return { ...resto, preferencias: otras };
 }
 function comprobar(datos, texto) {
@@ -36,6 +36,9 @@ function comprobar(datos, texto) {
   // Cada suplemento conserva su momento, ahora como su única toma.
   assert.deepEqual(datos.suplementos.map(({ nombre, dias, nota, tomas }) => [nombre, dias, nota, tomas]),
     antes.suplementos.map(({ nombre, dias, nota, momento, tomas }) => [nombre, dias, nota, tomas ?? [{ id: "1", momento, hora: null }]]));
+  // De los recordatorios solo cambia la antelación: queda la mayor o, si no había, siete días.
+  contiene(datos.renovaciones, (antes.renovaciones ?? []).map(({ avisos, ...una }) => ({ ...una, antelacion: String(avisos.length ? Math.max(...avisos) : 7) })));
+  assert.ok(datos.renovaciones.every(({ avisos }) => avisos === undefined));
   // Los pasos de skincare no se juntan ni cambian de rutina o de días.
   assert.deepEqual(datos.skincare.map(({ id, nombre, producto, aparato, momento, dias, modo }) => [id, nombre, producto, aparato, momento, dias, modo]),
     antes.skincare.map(({ id, nombre, producto, aparato, momento, dias }) => [id, nombre, producto, aparato, momento, dias, ""]));

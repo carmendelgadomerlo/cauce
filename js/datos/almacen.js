@@ -30,7 +30,7 @@ import {
 import { avanceSemanal, bloquesDe, crearAligerado, estaParado, minutosOcupados, ponerAlDia, repartir } from "../plan/reparto.js";
 import { apuntarSubida, calcularMontana, compararSubida, crearSubidas } from "../plan/montana.js";
 import { crearFrase, fraseDeHoy, ponerFraseAlDia } from "../plan/frases.js";
-import { conDias, deshacerHecha, marcarHecha, proximasRenovaciones } from "../plan/renovaciones.js";
+import { conDias, deshacerHecha, marcarHecha, recordatoriosDeInicio } from "../plan/renovaciones.js";
 import { ponerReposicionAlDia } from "../plan/reponer.js";
 import { minutosHechos, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
 import { diasHechos, ponerHora, ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
@@ -39,7 +39,7 @@ import { leerCopia } from "./copia.js";
 import { VERSION } from "./migrar.js";
 
 const CITAS_EN_SEMANA = 5;
-const RENOVACIONES_EN_INICIO = 3;
+const RECORDATORIOS_PROXIMOS = 5;
 const ORIGENES_FRASES = ["todas", "cauce", "mias", "ninguna"];
 
 export function crearDatosVacios() {
@@ -270,7 +270,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
         apuntes: apuntesDe(datos),
         proyectosAparte: { ideas: contarProyectos(datos, "idea"), enPausa: contarProyectos(datos, "en-pausa") },
         proximoDeporte: proximoDeporte(datos, fecha),
-        renovaciones: modulos.includes("renovaciones") ? proximasRenovaciones(datos.renovaciones, fecha, RENOVACIONES_EN_INICIO) : [],
+        recordatorios: recordatoriosDeInicio(modulos.includes("renovaciones") ? datos.renovaciones : [], fecha, RECORDATORIOS_PROXIMOS),
         sinFecha: modulos.includes("renovaciones") ? datos.renovaciones.filter((una) => !una.hecha && !una.fecha).length : 0,
         guardados: modulos.includes("guardados") ? { ...sugerirGuardados(datos.guardados, fecha), total: datos.guardados.length } : null,
         compra: modulos.includes("compra") ? datos.compra : [],

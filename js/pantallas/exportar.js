@@ -18,7 +18,7 @@ export function abrirExportar(evento) {
   const aviso = hora
     ? "Te avisará una hora antes."
     : avisos.length
-      ? `Te avisará ${new Intl.ListFormat("es-ES").format(avisos.map((dias) => (dias === 1 ? "el día antes" : `${dias} días antes`)))}.`
+      ? `Te avisará ${new Intl.ListFormat("es-ES").format(avisos.map((dias) => (dias === 0 ? "ese día" : dias === 1 ? "el día antes" : `${dias} días antes`)))}.`
       : "Va sin aviso. Puedes ponerlo en tu calendario.";
   return abrirVentana("Añadir al calendario del móvil", (cerrar) => {
     const conNota = crear("input", { class: "tarea__casilla", type: "checkbox" });
@@ -26,7 +26,7 @@ export function abrirExportar(evento) {
       "div",
       { class: "pila" },
       crear("p", {}, `Descargo «${titulo}» en un archivo. Ábrelo y tu calendario la añadirá. ${aviso}`),
-      crear("p", { class: "texto-suave" }, "Cauce solo puede avisar mientras está abierta; el calendario del móvil, siempre."),
+      crear("p", { class: "texto-suave" }, "Cauce no manda avisos; el calendario del móvil, sí."),
       nota ? crear("label", { class: "casilla" }, conNota, "Incluir también la nota") : "",
       crear(
         "div",
@@ -46,4 +46,4 @@ export function abrirExportar(evento) {
 /** Una cita como evento. Si no tiene hora, avisa el día antes. */
 export const eventoDeCita = ({ id, titulo, fecha, hora, nota }) => ({ id, titulo, fecha, hora, nota, avisos: hora ? [] : [1] });
 
-export const eventoDeRenovacion = ({ id, nombre, fecha, fin, avisos, nota }) => ({ id, titulo: nombre, fecha, fin, avisos, nota });
+export const eventoDeRenovacion = ({ id, nombre, fecha, fin, antelacion, nota }) => ({ id, titulo: nombre, fecha, fin, avisos: [Number(antelacion)], nota });

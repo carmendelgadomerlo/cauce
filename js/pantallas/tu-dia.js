@@ -10,6 +10,7 @@ import { abrirEditor, abrirVentana, crearControl } from "./editor.js";
 import { crearOferta, esEnergiaBaja } from "./energia.js";
 import { preguntarSiTerminado } from "./lectura.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
+import { crearRecordatorioDeHoy } from "./renovaciones.js";
 
 const formatoFecha = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" });
 const formatoLista = new Intl.ListFormat("es-ES");
@@ -81,9 +82,21 @@ function crearConHora(almacen, { citas, fecha }, recargar) {
 // --- Cuando puedas
 
 function crearCuandoPuedas(almacen, dia, recargar) {
-  const { fecha, tareas, actividades, pendientes, sinSitio } = dia;
-  const { previstos, hechos } = sumarMinutos([...tareas, ...actividades]);
-  const estado = textoQuedan(previstos - hechos, tareas.filter(({ minutos, hecha }) => !minutos && !hecha).length, tareas.length + actividades.length > 0);
+  const { fecha, tareas, actividades, tarjetas, pendientes, sinSitio } = dia;
+  const recordatorios = dia.recordatorios.hoy;
+  // Lo que ya tiene su tarjeta arriba no se repite aquí, pero sus horas cuentan en el día.
+  const deTarjeta = actividades.filter(({ modulo }) => tarjetas.includes(modulo));
+  const quedan = (elementos) => {
+    const { previstos, hechos } = sumarMinutos(elementos);
+    return Math.max(0, previstos - hechos);
+  };
+  const estado = textoQuedan({
+    minutos: quedan([...tareas, ...actividades]),
+    deporte: quedan(deTarjeta.filter(({ modulo }) => modulo === "deporte")),
+    sinTiempo: tareas.filter(({ minutos, hecha }) => !minutos && !hecha).length,
+    recordatorios: recordatorios.length,
+    hayAlgo: tareas.length + actividades.length > 0,
+  });
   const editar = async (tarea, foco) => {
     if (await abrirEditor(almacen, "tareas", tarea)) recargar([foco, "anadir-tarea"]);
   };
@@ -97,7 +110,8 @@ function crearCuandoPuedas(almacen, dia, recargar) {
     ...tareas.map((tarea) =>
       crearMarcable(tarea, tarea.id, tarea.objetivo ?? "", (hecha) => almacen.marcarTarea(tarea.id, hecha), recargar, crearBotonEditar(tarea), tarea.aMedias ? crearAMedias(almacen, tarea, fecha, recargar) : ""),
     ),
-    ...actividades.map((actividad) =>
+    ...recordatorios.map((una) => crearRecordatorioDeHoy(almacen, una, fecha, recargar)),
+    ...actividades.filter((actividad) => !deTarjeta.includes(actividad)).map((actividad) =>
       crearMarcable(
         actividad,
         actividad.clave,
@@ -119,17 +133,20 @@ function crearCuandoPuedas(almacen, dia, recargar) {
     crear("h3", { id: "titulo-cuando-puedas" }, `Cuando puedas${estado}`),
     marcables.length
       ? crear("ul", { class: "lista" }, ...marcables)
-      : crear("p", {}, pendientes.length ? "Hoy no hay nada previsto." : "Tu día está libre. Cuando añadas tareas, aparecerán aquí."),
+      : crear("p", {}, pendientes.length || deTarjeta.length ? "Hoy no hay ninguna tarea." : "Tu día está libre. Cuando añadas tareas, aparecerán aquí."),
     anadir,
     ...crearPendientes(almacen, { pendientes, sinSitio }, recargar, crearBotonEditar),
   );
 }
 
-/** « · quedan 2 h 30 min y 3 tareas sin tiempo». Lo que no tiene duración se cuenta aparte. */
-function textoQuedan(minutos, sinTiempo, hayAlgo) {
-  const partes = [minutos > 0 ? formatearDuracion(minutos) : "", sinTiempo ? `${sinTiempo} ${sinTiempo === 1 ? "tarea" : "tareas"} sin tiempo` : ""].filter(Boolean);
-  if (!partes.length) return hayAlgo ? " · todo hecho" : "";
-  return ` · ${minutos <= 0 && sinTiempo === 1 ? "queda" : "quedan"} ${partes.join(" y ")}`;
+/** « · quedan 2 h 30 min, con 1 h de deporte, y 3 tareas sin tiempo». Lo que no tiene duración se cuenta aparte. */
+function textoQuedan({ minutos, deporte, sinTiempo, recordatorios, hayAlgo }) {
+  const horas = !deporte ? "" : deporte === minutos ? " de deporte" : `, con ${formatearDuracion(deporte)} de deporte`;
+  const sueltas = sinTiempo ? `${sinTiempo} ${sinTiempo === 1 ? "tarea" : "tareas"} sin tiempo` : "";
+  if (minutos) return ` · quedan ${formatearDuracion(minutos)}${horas}${sueltas ? `${horas.startsWith(",") ? "," : ""} y ${sueltas}` : ""}`;
+  if (sueltas) return ` · ${sinTiempo === 1 ? "queda" : "quedan"} ${sueltas}`;
+  // Los recordatorios no suman horas, pero con uno pendiente no está todo hecho.
+  return hayAlgo && !recordatorios ? " · todo hecho" : "";
 }
 
 /** Guarda lo que se ha hecho de una tarea y pasa el resto a otro día. */
