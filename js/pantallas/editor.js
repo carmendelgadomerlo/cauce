@@ -153,7 +153,7 @@ function crearEntrada(campo, valor) {
     }
   } else if (campo.tipo === "fecha") {
     entrada.type = "date";
-    entrada.value = valor ?? aClave(new Date());
+    entrada.value = valor ?? (campo.sinInicial ? "" : aClave(new Date()));
   } else {
     entrada.type = "number";
     entrada.min = 0;
@@ -198,11 +198,13 @@ function crearDuracion(campo, valor = 0) {
     minutos.entrada.addEventListener("input", revisar);
     revisar();
   }
+  const atributos = campo.ayuda ? { "aria-describedby": `ayuda-${campo.id}` } : {};
   return {
     nodo: crear(
       "fieldset",
-      { class: "grupo" },
+      { class: "grupo", ...atributos },
       crear("legend", { class: "etiqueta" }, crearEtiqueta(campo)),
+      campo.ayuda ? crear("p", { class: "texto-suave grupo__ayuda", id: `ayuda-${campo.id}` }, campo.ayuda) : "",
       crear("div", { class: "grupo__duracion" }, horas.nodo, minutos.nodo),
     ),
     leer,

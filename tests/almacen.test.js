@@ -17,7 +17,7 @@ function crearLocalStorageFalso() {
 }
 
 const TAREA = { titulo: "Estudiar", minutos: 60, fecha: "2027-01-06", objetivoId: null };
-const OBJETIVO = { titulo: "Curso", periodo: "anual", fechaLimite: "2027-06-01", minutos: 600, minutosPrevios: 120, prioridad: "alta" };
+const OBJETIVO = { titulo: "Curso", periodo: "anual", fechaLimite: "2027-06-01", minutos: 600, prioridad: "alta" };
 
 test("los datos propios empiezan vacíos y solo con el plan diario", async () => {
   const { almacen } = preparar();
@@ -90,10 +90,22 @@ test("borrar un objetivo conserva sus tareas, sin objetivo", async () => {
   const objetivoId = await almacen.guardar("objetivos", OBJETIVO);
   const tareaId = await almacen.guardar("tareas", { ...TAREA, objetivoId });
   await almacen.marcarTarea(tareaId, true);
-  assert.equal((await almacen.cargarObjetivo(objetivoId)).hechos, 180);
+  assert.equal((await almacen.cargarObjetivo(objetivoId)).hechos, 60);
   await almacen.borrar("objetivos", objetivoId);
   assert.equal(await almacen.cargarObjetivo(objetivoId), null);
   assert.equal((await almacen.listar("tareas"))[0].objetivoId, null);
+});
+
+test("un objetivo no necesita horas totales: se cuentan las tareas marcadas", async () => {
+  const { almacen } = preparar();
+  const objetivoId = await almacen.guardar("objetivos", { ...OBJETIVO, minutos: 0 });
+  const a = await almacen.guardar("tareas", { ...TAREA, objetivoId });
+  await almacen.guardar("tareas", { ...TAREA, objetivoId, minutos: 30 });
+  assert.equal((await almacen.cargarObjetivo(objetivoId)).hechos, 0);
+  await almacen.marcarTarea(a, true);
+  assert.equal((await almacen.cargarObjetivo(objetivoId)).hechos, 60);
+  await almacen.marcarTarea(a, false);
+  assert.equal((await almacen.cargarObjetivo(objetivoId)).hechos, 0);
 });
 
 test("Hoy muestra lo configurado solo si el módulo está activo y toca ese día", async () => {

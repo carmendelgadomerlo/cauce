@@ -485,6 +485,10 @@
   border: 0;
 }
 
+.grupo__ayuda {
+  margin-bottom: var(--espacio-s);
+}
+
 .grupo__duracion {
   display: flex;
   gap: var(--espacio-m);

@@ -88,8 +88,12 @@ function crearObjetivo(almacen, objetivo, recargar) {
   const { titulo, periodo, fechaLimite, minutos, hechos, prioridad, proximas } = objetivo;
   const datos = [
     ["Fecha límite", formatearFecha(fechaLimite)],
-    ["Horas totales", formatearDuracion(minutos)],
-    ["Faltan", formatearDuracion(Math.max(0, minutos - hechos))],
+    ...(minutos
+      ? [
+          ["Horas totales", formatearDuracion(minutos)],
+          ["Faltan", formatearDuracion(Math.max(0, minutos - hechos))],
+        ]
+      : []),
     ["Periodo", periodo],
     ["Prioridad", prioridad],
   ];
@@ -113,7 +117,7 @@ function crearObjetivo(almacen, objetivo, recargar) {
       { class: "tarjeta" },
       crear("h2", {}, titulo),
       crear("p", { class: "texto-grande" }, textoHoras(hechos, minutos)),
-      crearBarra("Horas hechas", hechos, minutos),
+      minutos ? crearBarra("Horas hechas", hechos, minutos) : "",
       crear(
         "dl",
         { class: "datos" },

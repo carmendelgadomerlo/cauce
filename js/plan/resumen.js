@@ -58,11 +58,11 @@ export function actividadesDe(datos, clave) {
   return (datos.actividades[clave] ?? []).filter((actividad) => estaActivo(datos, actividad.modulo));
 }
 
-/** Minutos ya hechos de un objetivo. */
+/** Minutos hechos de un objetivo: la suma de sus tareas marcadas. */
 export function minutosHechos(datos, objetivo) {
   return datos.tareas
     .filter((tarea) => tarea.hecha && tarea.objetivoId === objetivo.id)
-    .reduce((suma, tarea) => suma + tarea.minutos, objetivo.minutosPrevios);
+    .reduce((suma, tarea) => suma + tarea.minutos, 0);
 }
 
 const sumar = (lista) => ({

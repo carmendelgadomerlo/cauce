@@ -96,7 +96,9 @@ export function actualizarBarra(barra, hechos, minutos) {
   barra.value = hechos;
 }
 
+/** «3 h de 10 h» o, si no hay un total, «3 h hechas». */
 export function textoHoras(hechos, minutos) {
+  if (!minutos) return hechos ? `${formatearDuracion(hechos)} hechas` : "Aún sin horas hechas";
   return `${formatearDuracion(hechos)} de ${formatearDuracion(minutos)}`;
 }
 
@@ -107,9 +109,8 @@ export function crearFila({ id, titulo, hechos, minutos, detalle }) {
     : crear("p", { class: "fila__nombre" }, titulo);
   const fila = crear("li", { class: "fila" }, nombre);
   if (detalle) fila.append(crear("p", { class: "texto-suave" }, detalle));
-  fila.append(
-    crear("p", { class: "texto-suave" }, textoHoras(hechos, minutos)),
-    crearBarra(`Horas hechas: ${titulo}`, hechos, minutos),
-  );
+  fila.append(crear("p", { class: "texto-suave" }, textoHoras(hechos, minutos)));
+  // Sin un total no hay nada que llenar.
+  if (minutos) fila.append(crearBarra(`Horas hechas: ${titulo}`, hechos, minutos));
   return fila;
 }

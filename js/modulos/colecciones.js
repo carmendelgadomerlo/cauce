@@ -52,14 +52,22 @@ export const COLECCIONES = {
     campos: [
       { id: "titulo", etiqueta: "Objetivo", tipo: "texto", obligatorio: true, maximo: 120 },
       { id: "periodo", etiqueta: "Periodo", tipo: "opcion", opciones: PERIODOS },
-      { id: "fechaLimite", etiqueta: "Fecha límite", tipo: "fecha", obligatorio: true },
-      { id: "minutos", etiqueta: "Horas totales", tipo: "duracion", obligatorio: true, maximo: 5000 },
-      { id: "minutosPrevios", etiqueta: "Horas que ya llevas hechas", tipo: "duracion", maximo: 5000 },
+      { id: "fechaLimite", etiqueta: "Fecha límite", tipo: "fecha", obligatorio: true, sinInicial: true },
+      {
+        id: "minutos",
+        etiqueta: "Horas totales",
+        tipo: "duracion",
+        maximo: 5000,
+        ayuda: "Si no lo sabes, déjalo vacío. Cauce cuenta las horas de las tareas que vas marcando.",
+      },
       { id: "prioridad", etiqueta: "Prioridad", tipo: "opcion", opciones: PRIORIDADES, inicial: "media" },
     ],
     titulo: (objetivo) => objetivo.titulo,
     detalle: (objetivo, formatearFecha) =>
-      unir(`Hasta el ${formatearFecha(objetivo.fechaLimite)}`, formatearDuracion(objetivo.minutos)),
+      unir(
+        `Hasta el ${formatearFecha(objetivo.fechaLimite)}`,
+        objetivo.minutos ? formatearDuracion(objetivo.minutos) : "",
+      ),
   },
   deporte: {
     singular: "actividad",

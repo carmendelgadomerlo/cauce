@@ -44,6 +44,13 @@ export function crearDatosDemo(ahora = new Date()) {
     tareas.push(tarea("Hacer ejercicios de gramática", 60, dia, "ingles", true));
   }
 
+  // Lo ya hecho de cada objetivo en semanas anteriores.
+  for (let semana = 1; semana <= 10; semana += 1) {
+    tareas.push(tarea("Clase de inglés", 120, dentroDe(-7 * semana), "ingles", true));
+    if (semana <= 6) tareas.push(tarea("Revelar y ordenar fotos", 90, dentroDe(-7 * semana - 1), "fotos", true));
+    if (semana <= 3) tareas.push(tarea("Leer en el parque", 180, dentroDe(-7 * semana - 2), "novelas", true));
+  }
+
   // Un año de deporte y lectura para las estadísticas, con días mejores y peores.
   const actividades = {};
   for (let dias = 1; dias <= 365; dias += 1) {
@@ -64,9 +71,9 @@ export function crearDatosDemo(ahora = new Date()) {
     aviso: { minutos: 120, asunto: "estudio", fecha: dentroDe(2) },
     tareas,
     objetivos: [
-      { id: "novelas", titulo: "Leer tres novelas", periodo: "mensual", fechaLimite: dentroDe(21), minutos: 1080, minutosPrevios: 630, prioridad: "baja" },
-      { id: "ingles", titulo: "Aprobar el examen de inglés", periodo: "semestral", fechaLimite: dentroDe(70), minutos: 3600, minutosPrevios: 1200, prioridad: "alta" },
-      { id: "fotos", titulo: "Preparar una exposición de fotos del barrio", periodo: "anual", fechaLimite: dentroDe(200), minutos: 2400, minutosPrevios: 540, prioridad: "media" },
+      { id: "novelas", titulo: "Leer tres novelas", periodo: "mensual", fechaLimite: dentroDe(21), minutos: 1080, prioridad: "baja" },
+      { id: "ingles", titulo: "Aprobar el examen de inglés", periodo: "semestral", fechaLimite: dentroDe(70), minutos: 3600, prioridad: "alta" },
+      { id: "fotos", titulo: "Preparar una exposición de fotos del barrio", periodo: "anual", fechaLimite: dentroDe(200), minutos: 0, prioridad: "media" },
     ],
     deporte: [{ id: "caminar", tipo: "otros", nota: "Caminar por el parque", dias: [1, 2, 3, 4, 5, 6, 7], minutos: 45 }],
     proyectos: [
