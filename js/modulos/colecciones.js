@@ -55,6 +55,14 @@ export const MOMENTOS = [
 /** Rutinas de skincare. Sus identificadores son también momentos del día. */
 export const RUTINAS_SKINCARE = [opcion("manana", "Rutina de mañana"), opcion("noche", "Rutina de noche")];
 
+const EXIGENTE = {
+  id: "exigente",
+  etiqueta: "Requiere concentración",
+  tipo: "casilla",
+  ayuda: "Sirve para aligerar los días de poca energía.",
+};
+const textoExigente = ({ exigente }) => (exigente ? EXIGENTE.etiqueta : "");
+
 // `revisar`: comprobación entre varios campos. Devuelve el fallo, o nada si está bien.
 // `grupos`: campo por el que se separa la lista en su pantalla «Configurar».
 export const COLECCIONES = {
@@ -66,9 +74,10 @@ export const COLECCIONES = {
       { id: "minutos", etiqueta: "Duración", tipo: "duracion", obligatorio: true, maximo: 24 },
       { id: "fecha", etiqueta: "Día", tipo: "fecha", obligatorio: true },
       { id: "objetivoId", etiqueta: "Objetivo", tipo: "objetivo" },
+      EXIGENTE,
     ],
     titulo: (tarea) => tarea.titulo,
-    detalle: (tarea, formatearFecha) => unir(formatearFecha(tarea.fecha), formatearDuracion(tarea.minutos)),
+    detalle: (tarea, formatearFecha) => unir(formatearFecha(tarea.fecha), formatearDuracion(tarea.minutos), textoExigente(tarea)),
   },
   objetivos: {
     singular: "objetivo",
@@ -91,6 +100,7 @@ export const COLECCIONES = {
         ayuda: "Solo si no hay horas totales. Cauce reparte estas horas cada semana.",
       },
       { id: "prioridad", etiqueta: "Prioridad", tipo: "opcion", opciones: PRIORIDADES, inicial: "media" },
+      EXIGENTE,
     ],
     titulo: (objetivo) => objetivo.titulo,
     detalle: (objetivo, formatearFecha) =>
@@ -221,6 +231,9 @@ function limpiarCampo(campo, valor) {
     }
     case "objetivo":
       return valor || null;
+    case "casilla":
+      if (typeof (valor ?? false) !== "boolean") throw fallo();
+      return valor ?? false;
     default:
       throw new Error(`Tipo de campo desconocido: ${campo.tipo}`);
   }

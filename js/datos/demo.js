@@ -1,5 +1,5 @@
 // Datos de la demo. Todo es inventado y vive en memoria: nunca se guarda.
-import { aClave, limitesSemana, sumarDias } from "../plan/fechas.js";
+import { aClave, diaSemana, limitesSemana, sumarDias } from "../plan/fechas.js";
 import { rutinasPrevistas } from "../plan/rutinas.js";
 import { crearDatosVacios } from "./almacen.js";
 
@@ -26,6 +26,7 @@ export function crearDatosDemo(ahora = new Date()) {
     minutos,
     fecha,
     objetivoId,
+    exigente: objetivoId === "ingles",
     hecha,
   });
 
@@ -72,6 +73,14 @@ export function crearDatosDemo(ahora = new Date()) {
     vasosDeAgua[dentroDe(-dias)] = Array.from({ length: 6 }, (_, indice) => indice < llenos);
   }
 
+  // Ocho semanas de energía, con los martes más altos y los viernes más bajos. Hoy, sin marcar.
+  const energia = {};
+  for (let dias = 1; dias <= 56; dias += 1) {
+    const clave = dentroDe(-dias);
+    energia[clave] = { 2: 4, 5: 2 }[diaSemana(clave)] ?? 3;
+    if (dias % 4 === 0) energia[clave] += 1;
+  }
+
   // Suplementos con nombres inventados. Los de hoy los prepara el almacén.
   const suplementos = [
     { id: "capsula", nombre: "Cápsula de ejemplo", momento: "manana", dias: [1, 2, 3, 4, 5, 6, 7], nota: "Con el desayuno" },
@@ -92,9 +101,9 @@ export function crearDatosDemo(ahora = new Date()) {
     },
     tareas,
     objetivos: [
-      { id: "novelas", titulo: "Leer tres novelas", periodo: "mensual", fechaLimite: dentroDe(21), minutos: 1080, minutosSemana: 0, prioridad: "baja" },
-      { id: "ingles", titulo: "Aprobar el examen de inglés", periodo: "semestral", fechaLimite: dentroDe(70), minutos: 3600, minutosSemana: 0, prioridad: "alta" },
-      { id: "fotos", titulo: "Preparar una exposición de fotos del barrio", periodo: "anual", fechaLimite: dentroDe(200), minutos: 0, minutosSemana: 180, semanalDesde: dentroDe(-60), prioridad: "media" },
+      { id: "novelas", titulo: "Leer tres novelas", periodo: "mensual", fechaLimite: dentroDe(21), minutos: 1080, minutosSemana: 0, prioridad: "baja", exigente: false },
+      { id: "ingles", titulo: "Aprobar el examen de inglés", periodo: "semestral", fechaLimite: dentroDe(70), minutos: 3600, minutosSemana: 0, prioridad: "alta", exigente: true },
+      { id: "fotos", titulo: "Preparar una exposición de fotos del barrio", periodo: "anual", fechaLimite: dentroDe(200), minutos: 0, minutosSemana: 180, semanalDesde: dentroDe(-60), prioridad: "media", exigente: false },
     ],
     deporte: [{ id: "caminar", tipo: "otros", nota: "Caminar por el parque", dias: [1, 2, 3, 4, 5, 6, 7], minutos: 45 }],
     proyectos: [
@@ -115,6 +124,7 @@ export function crearDatosDemo(ahora = new Date()) {
     suplementos,
     skincare,
     actividades,
+    energia,
     agua: { objetivo: 6, dias: vasosDeAgua },
   };
 

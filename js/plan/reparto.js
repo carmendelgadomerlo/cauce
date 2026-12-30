@@ -2,11 +2,15 @@
 // El plan no se guarda: se calcula siempre a partir de lo hecho, así que lo que no se
 // hizo ayer vuelve a repartirse solo y no puede duplicarse. Solo se guarda la lista de hoy.
 import { actividadesPrevistas, conservarHechas } from "./actividades.js";
-import { limitesSemana, sumarDias } from "./fechas.js";
+import { patronEnergia } from "./energia.js";
+import { diaSemana, limitesSemana, sumarDias } from "./fechas.js";
 
 export const BLOQUE = 30; // minutos
 const DIAS_MAXIMOS = 3650; // Límite para fechas muy lejanas.
 export const ORDEN_PRIORIDAD = { alta: 0, media: 1, baja: 2 };
+
+/** Sin nada aligerado. Ver js/plan/aligerar.js. */
+export const crearAligerado = () => ({ dia: null, minutos: 0, objetivos: [], visto: false });
 
 const sumarMinutos = (lista) => lista.reduce((suma, uno) => suma + uno.minutos, 0);
 const esBloque = (actividad) => Boolean(actividad.objetivoId);
@@ -60,9 +64,10 @@ export function avanceSemanal(datos, objetivo, hoy) {
 
 /**
  * Pone `minutos` en `dias`, de bloque en bloque y dando vueltas para que quede parejo.
- * Los primeros días reciben antes. Devuelve los minutos que no han cabido.
+ * Los primeros días reciben antes. `turnos` son listas de días: hasta que una no se llena, no se
+ * pasa a la siguiente, y un día repetido recibe más. Devuelve los minutos que no han cabido.
  */
-function colocar(minutos, dias, libre, poner) {
+function colocar(minutos, dias, libre, poner, turnos = [dias]) {
   let resto = minutos;
   const usados = new Set();
   const asignar = (dia, cantidad) => {
@@ -72,14 +77,16 @@ function colocar(minutos, dias, libre, poner) {
     resto -= cantidad;
   };
 
-  let quedaSitio = true;
-  while (resto >= BLOQUE && quedaSitio) {
-    quedaSitio = false;
-    for (const dia of dias) {
-      if (resto < BLOQUE) break;
-      if (libre.get(dia) < BLOQUE) continue;
-      asignar(dia, BLOQUE);
-      quedaSitio = true;
+  for (const turno of turnos) {
+    let quedaSitio = true;
+    while (resto >= BLOQUE && quedaSitio) {
+      quedaSitio = false;
+      for (const dia of turno) {
+        if (resto < BLOQUE) break;
+        if (libre.get(dia) < BLOQUE) continue;
+        asignar(dia, BLOQUE);
+        quedaSitio = true;
+      }
     }
   }
   // Lo que no llega a un bloque alarga uno que ya existe.
@@ -100,6 +107,7 @@ export function minutosLibres(datos, hoy, ultimo) {
   const ocupar = (dia, minutos) => ocupado.set(dia, (ocupado.get(dia) ?? 0) + minutos);
   for (const tarea of datos.tareas) ocupar(tarea.fecha, tarea.minutos);
   for (const bloque of bloquesHechos(datos)) if (bloque.fecha === hoy) ocupar(hoy, bloque.minutos);
+  if (datos.aligerado.dia === hoy) ocupar(hoy, datos.aligerado.minutos);
   const libre = new Map();
   for (let dia = hoy; dia <= ultimo && libre.size < DIAS_MAXIMOS; dia = sumarDias(dia, 1)) {
     const otras = dia === hoy ? otrasDeHoy(datos, hoy) : actividadesPrevistas(datos, dia);
@@ -108,12 +116,30 @@ export function minutosLibres(datos, hoy, ultimo) {
   return libre;
 }
 
+/** Lo exigente va antes a los días altos y deja los bajos para el final. Lo ligero, al revés. */
+function crearTurnos(dias, exigente, { altos, bajos }) {
+  const [mejores, peores] = exigente ? [altos, bajos] : [bajos, altos];
+  const esMejor = (dia) => mejores.includes(diaSemana(dia));
+  const esPeor = (dia) => peores.includes(diaSemana(dia));
+  return [[...dias.filter((dia) => !esPeor(dia)), ...dias.filter(esMejor)], dias.filter(esPeor)];
+}
+
 /**
  * Reparte las horas desde `hoy`. Nunca supera el máximo diario, contando lo que ya hay cada día.
  * Orden: fecha límite más cercana, después prioridad y después antigüedad.
+ * Si hay un patrón de energía, lo usa solo cuando a ningún objetivo le faltan más horas por ello.
  * Devuelve `porDia` (día → [{ objetivoId, minutos }]) y `falta` (objetivo → minutos que no caben).
  */
 export function repartir(datos, hoy) {
+  const normal = calcularReparto(datos, hoy);
+  const patron = patronEnergia(datos, hoy);
+  if (!patron) return normal;
+  const conEnergia = calcularReparto(datos, hoy, patron);
+  const llegaPeor = [...conEnergia.falta].some(([id, minutos]) => minutos > (normal.falta.get(id) ?? 0));
+  return llegaPeor ? normal : conEnergia;
+}
+
+function calcularReparto(datos, hoy, patron = null) {
   const porDia = new Map();
   const falta = new Map();
   if (!datos.preferencias.modulos.includes("vision")) return { porDia, falta };
@@ -138,14 +164,17 @@ export function repartir(datos, hoy) {
     const suyo = ({ objetivoId }) => objetivoId === objetivo.id;
     const tareas = datos.tareas.filter(suyo);
     const bloques = hechos.filter(suyo);
-    // Si hoy ya ha hecho su bloque, hoy no se le pone otro.
-    const yaHoy = bloques.some((bloque) => bloque.fecha === hoy);
+    // Si hoy ya ha hecho su bloque, o se ha aligerado el día, hoy no se le pone otro.
+    const aligerado = datos.aligerado.dia === hoy && datos.aligerado.objetivos.some((uno) => uno.id === objetivo.id);
+    const yaHoy = aligerado || bloques.some((bloque) => bloque.fecha === hoy);
     const poner = (dia, minutos) => {
       const lista = porDia.get(dia) ?? [];
       const bloque = lista.find(suyo);
       if (bloque) bloque.minutos += minutos;
       else porDia.set(dia, [...lista, { objetivoId: objetivo.id, minutos }]);
     };
+    const colocarSuyo = (minutos, dias) =>
+      colocar(minutos, dias, libre, poner, patron ? crearTurnos(dias, objetivo.exigente, patron) : undefined);
     const disponibles = (desde, hasta) =>
       todos.filter((dia) => dia >= desde && dia <= hasta && !(yaHoy && dia === hoy));
     // Ya cubierto: lo hecho y las tareas suyas que tienen día de hoy en adelante.
@@ -157,13 +186,13 @@ export function repartir(datos, hoy) {
     if (objetivo.minutos) {
       const hechasDespues = sumarMinutos(tareas.filter((tarea) => tarea.hecha && tarea.fecha > objetivo.fechaLimite));
       const pendiente = objetivo.minutos - cubierto("", objetivo.fechaLimite) - hechasDespues;
-      if (pendiente > 0) falta.set(objetivo.id, colocar(pendiente, disponibles(hoy, objetivo.fechaLimite), libre, poner));
+      if (pendiente > 0) falta.set(objetivo.id, colocarSuyo(pendiente, disponibles(hoy, objetivo.fechaLimite)));
       continue;
     }
     for (let { lunes, domingo } = limitesSemana(hoy); lunes <= objetivo.fechaLimite && libre.has(lunes < hoy ? hoy : lunes); ) {
       const hasta = objetivo.fechaLimite < domingo ? objetivo.fechaLimite : domingo;
       const pendiente = metaSemanal(objetivo, lunes, domingo) - cubierto(lunes, domingo);
-      const resto = pendiente > 0 ? colocar(pendiente, disponibles(lunes < hoy ? hoy : lunes, hasta), libre, poner) : 0;
+      const resto = pendiente > 0 ? colocarSuyo(pendiente, disponibles(lunes < hoy ? hoy : lunes, hasta)) : 0;
       // De los que van por semanas solo se avisa de la semana actual.
       if (lunes <= hoy) falta.set(objetivo.id, resto);
       ({ lunes, domingo } = limitesSemana(sumarDias(lunes, 7)));

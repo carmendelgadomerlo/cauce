@@ -7,15 +7,18 @@ import { COLECCIONES, limpiar } from "../modulos/colecciones.js";
 import { ordenarCitas, proximasCitas } from "../plan/calendario.js";
 import { aClave, aHora } from "../plan/fechas.js";
 import { actividadesDe } from "../plan/actividades.js";
+import { aligerar, deshacerAligerar, puedeAligerar, resumirAligerado } from "../plan/aligerar.js";
+import { resumirEnergia } from "../plan/energia.js";
 import { aplicarOpcion, calcularOpciones, maximoParaPendientes } from "../plan/opciones.js";
 import {
   cambiosVigentes,
   crearRecolocacion,
   deshacerRecolocacion,
+  olvidarCambios,
   recolocar,
   recolocarAlDia,
 } from "../plan/recolocacion.js";
-import { avanceSemanal, ponerAlDia, repartir } from "../plan/reparto.js";
+import { avanceSemanal, crearAligerado, ponerAlDia, repartir } from "../plan/reparto.js";
 import { minutosHechos, resumirEstadisticas, resumirSemana } from "../plan/resumen.js";
 import { ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
 import { leerCopia } from "./copia.js";
@@ -40,6 +43,7 @@ export function crearDatosVacios() {
     actividades: {}, // { "2026-12-30": [lo que ponen los módulos ese día] }
     rutinas: {}, // { "2026-12-30": [suplementos y pasos de skincare, con su hora] }
     agua: { objetivo: null, dias: {} }, // dias: { "2026-12-30": [true, true, false] }
+    aligerado: crearAligerado(), // lo que hoy se ha quitado por poca energía
     recolocacion: crearRecolocacion(), // tareas movidas hoy; ver js/plan/recolocacion.js
   };
 }
@@ -124,16 +128,17 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
       const noCaben = datos.objetivos
         .filter((objetivo) => falta.get(objetivo.id) && objetivo.fechaLimite >= fecha)
         .map(({ id, titulo, minutosSemana }) => ({ id, titulo, falta: falta.get(id), porSemana: minutosSemana > 0 }));
-      const movidas = cambiosVigentes(datos).map(({ id, partes }) => ({
-        titulo: datos.tareas.find((tarea) => tarea.id === id).titulo,
-        partes,
-      }));
+      const conTitulo = ({ id, partes }) => ({ titulo: datos.tareas.find((tarea) => tarea.id === id).titulo, partes });
+      const movidas = cambiosVigentes(datos, "atraso").map(conTitulo);
+      const aligerado = resumirAligerado(datos, fecha);
       return {
         fecha,
         modulos: new Set(modulos),
         sinConfigurar: modulos.filter((id) => id !== "plan" && estaVacio(datos, id)),
         movidas,
         noCaben,
+        aligerado: aligerado && { movidas: aligerado.cambios.map(conTitulo), objetivos: aligerado.objetivos },
+        aligerar: modulos.includes("energia") ? puedeAligerar(datos, fecha) : null,
         citas: modulos.includes("calendario") ? ordenarCitas(datos.citas.filter((cita) => cita.fecha === fecha)) : [],
         energia: datos.energia[fecha] ?? null,
         tareas: datos.tareas.filter((tarea) => tarea.fecha === fecha),
@@ -160,7 +165,10 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
     },
 
     async cargarEstadisticas() {
-      return resumirEstadisticas(leerAlDia(), hoy());
+      const datos = leerAlDia();
+      const resumen = resumirEstadisticas(datos, hoy());
+      const energia = resumirEnergia(datos, hoy());
+      return resumen || energia ? { ...resumen, energia } : null;
     },
 
     async cargarObjetivos() {
@@ -319,8 +327,24 @@ export function crearAlmacen(persistencia, ahora = () => new Date()) {
 
     /** Cierra el aviso. Las tareas se quedan donde están. */
     async aceptarMovidas() {
+      cambiar((datos) => olvidarCambios(datos, "atraso"));
+    },
+
+    /** Pasa a otros días lo exigente de hoy que quepa sin retrasar ningún objetivo. */
+    async aligerarDia() {
+      const nuevos = aligerar(leerAlDia(), hoy(), crearId);
+      if (!nuevos) throw new Error("No hay nada que se pueda mover.");
+      persistencia.escribir(nuevos);
+    },
+
+    async deshacerAligerado() {
+      cambiar(deshacerAligerar);
+    },
+
+    async aceptarAligerado() {
       cambiar((datos) => {
-        datos.recolocacion.cambios = [];
+        olvidarCambios(datos, "energia");
+        datos.aligerado.visto = true;
       });
     },
 
