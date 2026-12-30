@@ -48,6 +48,8 @@ const TRAZOS = {
   subir: "M12 19V5M6 11l6-6 6 6",
   anterior: "M15 5l-7 7 7 7",
   siguiente: "M9 5l7 7-7 7",
+  sumar: "M12 5v14M5 12h14",
+  descargar: "M12 4v11M7 11l5 5 5-5M5 20h14",
   bajar: "M12 5v14M6 13l6 6 6-6",
 };
 

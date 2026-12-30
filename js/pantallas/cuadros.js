@@ -13,7 +13,6 @@ function crearCuadro(nombre, clase, sizes) {
   return crear("img", { class: clase, alt: "", sizes, srcset: `${ruta(800)} 800w, ${ruta(1400)} 1400w`, src: ruta(800) });
 }
 
-export const crearCuadroCabecera = () =>
-  crearCuadro(cuadroDelMes(new Date()), "cabecera__cuadro", "(min-width: 64rem) 62rem, 100vw");
+export const crearCuadroCabecera = (fecha = new Date()) => crearCuadro(cuadroDelMes(fecha), "cabecera__cuadro", "100vw");
 
-export const crearCuadroEntrada = () => crearCuadro("entrada", "entrada__cuadro", "100vw");
+export const crearCuadroEntrada = (clase = "entrada__cuadro") => crearCuadro("entrada", clase, "100vw");

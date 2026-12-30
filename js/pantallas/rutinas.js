@@ -102,7 +102,7 @@ function crearRecuento(clase, elementos, texto) {
 }
 
 /** Fila con tick. `alCambiar` recibe la hora que tenía antes. */
-function crearFilaMarcable(almacen, fecha, elemento, { textoHecho, alCambiar }) {
+export function crearFilaMarcable(almacen, fecha, elemento, { textoHecho, alCambiar }) {
   const casilla = crear("input", { class: "tarea__casilla", type: "checkbox" });
   const estado = crear("span", {});
   const actualizar = () => {

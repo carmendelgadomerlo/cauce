@@ -5,7 +5,7 @@ import { aClave } from "../plan/fechas.js";
 import { mostrarError, mostrarMensaje } from "./mensajes.js";
 
 /** Abre una ventana y espera a que se cierre. Devuelve con qué valor se cerró. */
-function abrirVentana(titulo, crearContenido) {
+export function abrirVentana(titulo, crearContenido) {
   return new Promise((resolver) => {
     const ventana = crear("dialog", { class: "ventana", "aria-labelledby": "titulo-ventana" });
     const cerrar = (valor = null) => {
@@ -84,6 +84,16 @@ export async function abrirEditor(almacen, coleccion, elemento = {}, { titulo, g
 
   return abrirVentana(titulo ?? `${elemento.id ? "Editar" : "Añadir"} ${singular}`, (cerrar) => {
     const controles = campos.map((campo) => [campo.id, crearControl(campo, elemento[campo.id], objetivos)]);
+    // Campos que solo tienen sentido con cierto valor en otro.
+    for (const { id, depende } of campos.filter((campo) => campo.depende)) {
+      const buscar = (idCampo) => controles.find(([uno]) => uno === idCampo)[1];
+      const origen = buscar(depende.campo);
+      const actualizar = () => {
+        buscar(id).nodo.hidden = origen.leer() !== depende.valor;
+      };
+      origen.nodo.addEventListener("change", actualizar);
+      actualizar();
+    }
     const error = crear("p", { class: "formulario__error", role: "alert" });
     const formulario = crear("form", { class: "pila" }, ...controles.map(([, control]) => control.nodo), error);
 
@@ -127,14 +137,16 @@ export async function abrirEditor(almacen, coleccion, elemento = {}, { titulo, g
 
 // --- Campos del formulario
 
-function crearControl(campo, valor, objetivos) {
+export function crearControl(campo, valor, objetivos) {
   switch (campo.tipo) {
     case "duracion":
       return crearDuracion(campo, valor);
     case "casilla":
       return crearCasilla(campo, valor);
     case "dias":
-      return crearDias(campo, valor);
+      return crearVarios(campo, DIAS, valor);
+    case "varios":
+      return crearVarios(campo, campo.opciones, valor ?? campo.inicial);
     case "opcion":
       return crearSelector(campo, campo.opciones, valor ?? campo.inicial ?? campo.opciones[0].id);
     case "objetivo":
@@ -148,7 +160,7 @@ function crearControl(campo, valor, objetivos) {
   }
 }
 
-const crearEtiqueta = (campo) => (campo.obligatorio ? campo.etiqueta : `${campo.etiqueta} (opcional)`);
+const crearEtiqueta = (campo) => (campo.obligatorio || campo.sinMarca ? campo.etiqueta : `${campo.etiqueta} (opcional)`);
 
 function crearEntrada(campo, valor) {
   const id = `campo-${campo.id}`;
@@ -167,6 +179,13 @@ function crearEntrada(campo, valor) {
   } else if (campo.tipo === "fecha") {
     entrada.type = "date";
     entrada.value = valor ?? (campo.sinInicial ? "" : aClave(new Date()));
+  } else if (campo.tipo === "importe") {
+    entrada.type = "number";
+    entrada.min = 0;
+    entrada.max = campo.maximo;
+    entrada.step = "0.01";
+    entrada.inputMode = "decimal";
+    entrada.value = valor ? valor / 100 : "";
   } else if (campo.tipo === "hora") {
     entrada.type = "time";
     entrada.value = valor ?? "";
@@ -174,12 +193,23 @@ function crearEntrada(campo, valor) {
     entrada.type = "number";
     entrada.min = 0;
     entrada.max = campo.maximo;
+    entrada.inputMode = "numeric";
     entrada.value = valor || "";
   }
   entrada.required = Boolean(campo.obligatorio);
+  if (campo.ayuda) entrada.setAttribute("aria-describedby", `ayuda-${campo.id}`);
   return {
-    nodo: crear("div", {}, crear("label", { class: "etiqueta", for: id }, crearEtiqueta(campo)), entrada),
-    leer: () => (campo.tipo === "entero" ? Number(entrada.value) : entrada.value),
+    nodo: crear(
+      "div",
+      {},
+      crear("label", { class: "etiqueta", for: id }, crearEtiqueta(campo)),
+      entrada,
+      campo.ayuda ? crear("p", { class: "texto-suave", id: `ayuda-${campo.id}` }, campo.ayuda) : "",
+    ),
+    leer: () => {
+      if (campo.tipo === "importe") return Math.round(Number(entrada.value) * 100);
+      return campo.tipo === "entero" ? Number(entrada.value) : entrada.value;
+    },
   };
 }
 
@@ -242,25 +272,28 @@ function crearCasilla(campo, valor = false) {
   };
 }
 
-function crearDias(campo, valor = []) {
-  const casillas = DIAS.map((dia) => {
-    const casilla = crear("input", { class: "tarea__casilla", type: "checkbox", value: dia.id, "aria-label": dia.nombre });
-    casilla.checked = valor.includes(dia.id);
+/** Varias casillas, como los días de la semana. */
+function crearVarios(campo, opciones, valor = []) {
+  const casillas = opciones.map((opcion) => {
+    const casilla = crear("input", { class: "tarea__casilla", type: "checkbox", value: opcion.id, "aria-label": opcion.nombre });
+    casilla.checked = valor.includes(opcion.id);
     return casilla;
   });
   const leer = () => casillas.filter((casilla) => casilla.checked).map((casilla) => Number(casilla.value));
-  const revisar = () => casillas[0].setCustomValidity(leer().length ? "" : "Elige al menos un día.");
-  for (const casilla of casillas) casilla.addEventListener("change", revisar);
-  revisar();
+  if (campo.obligatorio) {
+    const revisar = () => casillas[0].setCustomValidity(leer().length ? "" : "Elige al menos un día.");
+    for (const casilla of casillas) casilla.addEventListener("change", revisar);
+    revisar();
+  }
   return {
     nodo: crear(
       "fieldset",
       { class: "grupo" },
-      crear("legend", { class: "etiqueta" }, campo.etiqueta),
+      crear("legend", { class: "etiqueta" }, crearEtiqueta(campo)),
       crear(
         "div",
         { class: "grupo__dias" },
-        ...casillas.map((casilla, indice) => crear("label", { class: "dia" }, casilla, DIAS[indice].corto)),
+        ...casillas.map((casilla, indice) => crear("label", { class: "dia" }, casilla, opciones[indice].corto)),
       ),
     ),
     leer,

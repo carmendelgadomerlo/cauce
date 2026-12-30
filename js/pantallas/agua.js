@@ -1,7 +1,6 @@
-// Agua: tarjeta de Hoy, con gotas y planta, y su pantalla «Configurar».
+// Apartado Agua: gotas y planta de hoy, y formulario de vasos al día.
 import { crear, crearSvg } from "../dom.js";
 import { contarVasos, MAXIMO_VASOS, textoVasos } from "../modulos/agua.js";
-import { crearVolver, montarPantalla } from "./comunes.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 
 // --- Planta
@@ -52,7 +51,7 @@ function crearPlanta() {
   return { nodo, actualizar };
 }
 
-// --- Tarjeta de Hoy
+// --- Vasos de hoy
 
 export function crearAgua(almacen, { fecha, vasos }) {
   const texto = crear("p", { class: "texto-grande", "aria-live": "polite" });
@@ -109,19 +108,7 @@ export function crearAgua(almacen, { fecha, vasos }) {
 
 // --- Configurar
 
-export function mostrarConfigurarAgua(contenedor, almacen) {
-  return montarPantalla(contenedor, {
-    titulo: "Configurar agua",
-    lineas: [crearVolver("#/modulos", "Mis módulos")],
-    clase: "pila",
-    cargando: "Cargando tu objetivo…",
-    error: "No he podido cargar tu objetivo",
-    pedir: () => almacen.cargarAgua(),
-    pintar: ({ objetivo }) => [crearFormulario(almacen, objetivo)],
-  });
-}
-
-function crearFormulario(almacen, objetivo) {
+export function crearConfigurarAgua(almacen, objetivo, recargar) {
   const entrada = crear("input", {
     class: "campo campo--corto",
     id: "vasos",
@@ -140,11 +127,13 @@ function crearFormulario(almacen, objetivo) {
     crear("h2", {}, crear("label", { for: "vasos" }, "Vasos al día")),
     crear("p", { id: "ayuda-vasos" }, `La cantidad la eliges tú: Cauce no recomienda ninguna. Caben hasta ${MAXIMO_VASOS} gotas.`),
     entrada,
-    crear("button", { class: "boton", type: "submit" }, "Guardar"),
+    crear("button", { class: "boton", type: "submit", "data-foco": "guardar-vasos" }, "Guardar"),
   );
   formulario.addEventListener("submit", async (evento) => {
     evento.preventDefault();
-    if (await intentar(() => almacen.guardarObjetivoAgua(Number(entrada.value)))) mostrarMensaje("Guardado.");
+    if (!(await intentar(() => almacen.guardarObjetivoAgua(Number(entrada.value))))) return;
+    mostrarMensaje("Guardado.");
+    recargar(["guardar-vasos"]);
   });
   return formulario;
 }

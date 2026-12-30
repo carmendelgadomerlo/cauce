@@ -202,6 +202,7 @@ export const COLECCIONES = {
     ],
     titulo: (cita) => cita.titulo,
     detalle: (cita) => unir(cita.hora ?? "Sin hora", nombreDe(TIPOS_CITA, cita.tipo)),
+    tipo: (cita) => nombreDe(TIPOS_CITA, cita.tipo),
   },
   libros: {
     singular: "libro",

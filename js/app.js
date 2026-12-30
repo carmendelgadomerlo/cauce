@@ -2,16 +2,17 @@ import { crearAlmacen, crearDatosVacios } from "./datos/almacen.js";
 import { crearDatosDemo, crearPersistenciaMemoria } from "./datos/demo.js";
 import { crearPersistenciaLocal } from "./datos/local.js";
 import { simularEstado } from "./datos/pruebas.js";
+import { buscarModulo } from "./modulos/catalogo.js";
 import { mostrarAjustes } from "./pantallas/ajustes.js";
 import { mostrarCalendario } from "./pantallas/calendario.js";
-import { mostrarConfigurar } from "./pantallas/configurar.js";
 import { mostrarEntrada } from "./pantallas/entrada.js";
 import { mostrarEstadisticas } from "./pantallas/estadisticas.js";
-import { mostrarHoy } from "./pantallas/hoy.js";
+import { mostrarInicio } from "./pantallas/inicio.js";
 import { mostrarMas } from "./pantallas/mas.js";
+import { mostrarModulo } from "./pantallas/modulo.js";
 import { mostrarModulos } from "./pantallas/modulos.js";
+import { mostrarPortada } from "./pantallas/portada.js";
 import { mostrarPrimerosPasos } from "./pantallas/primeros-pasos.js";
-import { mostrarSemana } from "./pantallas/semana.js";
 import { mostrarObjetivo, mostrarVision } from "./pantallas/vision.js";
 import { aClave } from "./plan/fechas.js";
 
@@ -62,7 +63,7 @@ function verDemo() {
   } catch {
     // Sin almacenamiento, la demo dura hasta recargar.
   }
-  location.hash = "#/hoy";
+  location.hash = "#/inicio";
 }
 
 function empezar() {
@@ -70,7 +71,7 @@ function empezar() {
   if (esNuevo) crearPersistenciaLocal(localStorage).escribir(crearDatosVacios());
   sessionStorage.removeItem(CLAVE_MODO);
   almacen = crearPropio();
-  location.hash = esNuevo ? "#/primeros-pasos" : "#/hoy";
+  location.hash = esNuevo ? "#/primeros-pasos" : "#/inicio";
 }
 
 // --- Pantallas
@@ -78,16 +79,15 @@ function empezar() {
 // `menu`: enlace de la barra que se resalta, si no es el de la propia pantalla.
 // `sinBarra`: la pantalla se ve antes de entrar en la app.
 const RUTAS = {
-  hoy: { nombre: "Hoy", mostrar: mostrarHoy },
-  semana: { nombre: "Semana", mostrar: mostrarSemana },
+  inicio: { nombre: "Inicio", mostrar: mostrarInicio },
+  calendario: { nombre: "Calendario", mostrar: mostrarCalendario },
   vision: {
     nombre: "Visión",
     mostrar: (destino, datos, id) => (id ? mostrarObjetivo(destino, datos, id) : mostrarVision(destino, datos)),
   },
   mas: { nombre: "Más", mostrar: mostrarMas },
   modulos: { nombre: "Mis módulos", mostrar: mostrarModulos, menu: "mas" },
-  configurar: { nombre: "Configurar", mostrar: mostrarConfigurar, menu: "mas" },
-  calendario: { nombre: "Calendario", mostrar: mostrarCalendario, menu: "mas" },
+  modulo: { nombre: (id) => buscarModulo(id)?.nombre ?? "Módulo", mostrar: mostrarModulo, menu: "inicio" },
   estadisticas: { nombre: "Estadísticas", mostrar: mostrarEstadisticas, menu: "mas" },
   ajustes: { nombre: "Ajustes", mostrar: mostrarAjustes, menu: "mas" },
   entrada: {
@@ -98,15 +98,27 @@ const RUTAS = {
   "primeros-pasos": { nombre: "Primeros pasos", mostrar: mostrarPrimerosPasos, sinBarra: true },
 };
 
+// Direcciones de antes del rediseño, por si están guardadas en favoritos.
+const ANTIGUAS = {
+  hoy: () => "inicio",
+  semana: () => "calendario/semana",
+  configurar: (id) => (id ? `modulo/${id}` : "modulos"),
+};
+
 /** Lee la dirección: «#/vision/ingles» → ruta «vision», id «ingles». */
 function leerDireccion() {
   const [, ruta, id] = location.hash.split("/");
-  return Object.hasOwn(RUTAS, ruta) ? { ruta, id } : { ruta: "hoy" };
+  return Object.hasOwn(RUTAS, ruta) ? { ruta, id } : { ruta: "inicio" };
 }
 
 let diaMostrado;
 
 function navegar() {
+  const [, pedida, resto] = location.hash.split("/");
+  if (Object.hasOwn(ANTIGUAS, pedida)) {
+    location.replace(`#/${ANTIGUAS[pedida](resto)}`);
+    return;
+  }
   const { ruta, id } = leerDireccion();
   if (!almacen && ruta !== "entrada") {
     location.replace("#/entrada");
@@ -117,7 +129,7 @@ function navegar() {
   const { nombre, mostrar, menu, sinBarra = false } = RUTAS[ruta];
   mostrar(contenedor, almacen, id);
   diaMostrado = aClave(new Date());
-  document.title = `${nombre} · Cauce`;
+  document.title = `${typeof nombre === "function" ? nombre(id) : nombre} · Cauce`;
   navegacion.hidden = sinBarra;
   cintaDemo.hidden = sinBarra || !almacen?.esDemo;
 
@@ -136,6 +148,7 @@ async function actualizarMenu() {
 }
 
 window.addEventListener("cauce:modulos", actualizarMenu);
+window.addEventListener("cauce:datos", () => navegar());
 
 window.addEventListener("hashchange", () => {
   navegar();
@@ -149,4 +162,5 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && diaMostrado !== aClave(new Date())) navegar();
 });
 
+if (!new URLSearchParams(location.search).has("estado")) mostrarPortada();
 navegar();

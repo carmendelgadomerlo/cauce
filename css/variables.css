@@ -9,16 +9,23 @@
   --girasol: #e8a94a;
   --amapola: #d9785f;
   --papel: #faf5ec;
+  --bien: #7f9fb8; /* solo en «Tus días» */
 
-  /* Usos. Sobre papel, el texto solo puede ser ciruela, lirio u hoja:
+  /* Neutros: el color lo pone el cuadro del mes */
+  --marfil: #f3eee9;
+  --nata: #fffdf9;
+  --linea: #e2d9e2;
+  --bruma: #eee6f1;
+
+  /* Usos. Sobre los neutros, el texto solo puede ser ciruela, lirio u hoja:
      los demás colores no llegan a un contraste de 4,5:1. */
-  --color-fondo: var(--lavanda);
-  --color-tarjeta: var(--papel);
+  --color-fondo: var(--marfil);
+  --color-tarjeta: var(--nata);
   --color-texto: var(--ciruela);
   --color-texto-suave: var(--lirio);
   --color-accion: var(--lirio);
   --color-hecho: var(--hoja);
-  --color-recolocado: var(--girasol);
+  --color-aviso: #f6e0b8; /* girasol claro: lo que está cerca */
   --color-foco: var(--ciruela);
 
   /* Tipografía */
@@ -28,6 +35,7 @@
   --texto-m: 1rem;
   --texto-l: 1.25rem;
   --texto-xl: 2.25rem;
+  --texto-seccion: 1.75rem;
 
   /* Espacios */
   --espacio-xs: 0.25rem;
@@ -38,13 +46,13 @@
 
   /* Formas */
   --radio-m: 0.75rem;
-  --radio-l: 1.25rem;
+  --radio-l: 1rem;
   --radio-total: 999px;
-  --sombra: 0 0.25rem 1.25rem rgb(59 49 71 / 0.14);
+  --sombra: 0 0.25rem 1.25rem rgb(59 49 71 / 0.14); /* solo en lo que flota */
 
   /* Medidas */
   --alto-tactil: 2.75rem; /* 44 px: mínimo para pulsar con el dedo */
-  --ancho-contenido: 64rem;
+  --ancho-contenido: 70rem;
 
   --transicion: 160ms ease;
 }

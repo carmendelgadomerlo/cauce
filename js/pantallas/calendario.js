@@ -3,7 +3,8 @@ import { crear, crearBoton, crearBotonIcono } from "../dom.js";
 import { COLECCIONES, DIAS } from "../modulos/colecciones.js";
 import { cambiarMes, crearSemanas, ordenarCitas } from "../plan/calendario.js";
 import { aClave, deClave, esClave } from "../plan/fechas.js";
-import { crearVolver, montarPantalla } from "./comunes.js";
+import { montarPantalla } from "./comunes.js";
+import { mostrarSemana } from "./semana.js";
 import { abrirEditor, borrarElemento } from "./editor.js";
 
 const formatoMes = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric" });
@@ -13,11 +14,12 @@ const contarCitas = (cuantas) => `${cuantas} ${cuantas === 1 ? "cita" : "citas"}
 
 /** `fecha` llega en la dirección: #/calendario/2026-12-30. */
 export function mostrarCalendario(contenedor, almacen, fecha) {
+  if (fecha === "semana") return mostrarSemana(contenedor, almacen);
   // Se mantiene al recargar la pantalla después de guardar o borrar.
   const vista = { elegido: esClave(fecha) ? fecha : aClave(new Date()) };
   return montarPantalla(contenedor, {
     titulo: "Calendario",
-    lineas: [crearVolver("#/mas", "Más")],
+    lineas: [],
     clase: "dos-columnas",
     cargando: "Cargando tus citas…",
     error: "No he podido cargar tus citas",

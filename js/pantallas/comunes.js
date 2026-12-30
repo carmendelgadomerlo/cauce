@@ -14,16 +14,25 @@ export const formatearFecha = (clave) => formatoFecha.format(deClave(clave));
  * - `lineas`: elementos que van bajo el título.
  * - `pedir`: función que devuelve los datos.
  * - `pintar`: recibe los datos y `{ titulo, recargar }`, y devuelve los elementos que se muestran.
+ * - `cabecera`: función que la crea, si no es la de siempre.
  */
-export async function montarPantalla(contenedor, { titulo, lineas = [], clase, cargando, error, pedir, pintar }) {
+export async function montarPantalla(
+  contenedor,
+  { titulo, lineas = [], clase = "", cargando, error, pedir, pintar, cabecera = crearCabecera },
+) {
   // tabindex="-1" permite mover el foco al título desde el código.
   const h1 = crear("h1", { tabindex: "-1" }, titulo);
-  const contenido = crear("div", { class: clase });
-  contenedor.replaceChildren(crearCabecera(h1, lineas), contenido);
+  const contenido = crear("div", { class: `contenido ${clase}` });
+  contenedor.replaceChildren(cabecera(h1, lineas), contenido);
 
   /** Vuelve a pedir los datos. `foco`: valores de data-foco, por preferencia, de los botones
    *  que pueden conservar el foco. */
   async function recargar(foco = []) {
+    if (!contenido.isConnected) {
+      // Se ha cambiado de pantalla, por ejemplo antes de pulsar «Deshacer»: se pone al día la actual.
+      window.dispatchEvent(new Event("cauce:datos"));
+      return;
+    }
     let partes;
     try {
       partes = pintar(await pedir(), { titulo: h1, recargar });
@@ -34,7 +43,7 @@ export async function montarPantalla(contenedor, { titulo, lineas = [], clase, c
     contenido.replaceChildren(...partes);
     const botones = [...contenido.querySelectorAll("[data-foco]")].filter((boton) => !boton.disabled);
     const boton = foco.map((valor) => botones.find((uno) => uno.dataset.foco === valor)).find(Boolean);
-    if (boton) boton.focus();
+    if (boton) boton.focus({ preventScroll: true });
     // Si lo que tenía el foco ha desaparecido, pasa al título para no perderse.
     else if (foco.length || teniaFoco) h1.focus({ preventScroll: true });
   }
@@ -49,13 +58,27 @@ export async function montarPantalla(contenedor, { titulo, lineas = [], clase, c
   await cargar();
 }
 
-/** El cuadro del mes, con el título en una tarjeta encima. */
-export function crearCabecera(h1, lineas) {
+/** El cuadro del mes a todo lo ancho, con el título encima. El velo asegura que se lea. */
+export function crearCabecera(h1, lineas, clase = "") {
   return crear(
     "header",
-    { class: "cabecera" },
+    { class: `cabecera ${clase}` },
     crearCuadroCabecera(),
-    crear("div", { class: "tarjeta cabecera__texto" }, h1, ...lineas),
+    crear("div", { class: "cabecera__texto" }, h1, ...lineas),
+  );
+}
+
+/** Cabecera sin cuadro, para las pantallas que ya llevan uno dentro. */
+export const crearCabeceraSimple = (h1, lineas) =>
+  crear("header", { class: "cabecera-simple" }, h1, ...lineas);
+
+/** Título de una sección con un enlace a su apartado. */
+export function crearTituloSeccion(id, titulo, enlace) {
+  return crear(
+    "div",
+    { class: "titulo-seccion" },
+    crear("h2", { id }, titulo),
+    enlace ? crear("a", { class: "enlace-suelto", href: enlace.href }, enlace.texto) : "",
   );
 }
 

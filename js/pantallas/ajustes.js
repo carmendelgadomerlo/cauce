@@ -3,7 +3,7 @@ import { aClave } from "../plan/fechas.js";
 import { crearVolver, montarPantalla } from "./comunes.js";
 import { confirmar } from "./editor.js";
 import { mostrarError, mostrarMensaje } from "./mensajes.js";
-import { crearHorasMaximas } from "./preferencias.js";
+import { crearFrases, crearHorasMaximas, crearNombre } from "./preferencias.js";
 
 export function mostrarAjustes(contenedor, almacen) {
   return montarPantalla(contenedor, {
@@ -14,7 +14,9 @@ export function mostrarAjustes(contenedor, almacen) {
     error: "No he podido cargar tus ajustes",
     pedir: () => almacen.cargarPreferencias(),
     pintar: (preferencias, { recargar }) => [
+      crearNombre(almacen, preferencias),
       crearHorasMaximas(almacen, preferencias),
+      crearFrases(almacen, preferencias, recargar),
       crearCopia(almacen, recargar),
       crearPendiente("Calendario", "Podrás ver aquí tus citas de Google Calendar.", "Conectar calendario"),
       crearPendiente("Borrar mi cuenta", "Podrás borrar tu cuenta con todo su contenido. Antes te pediré confirmación.", "Borrar cuenta"),

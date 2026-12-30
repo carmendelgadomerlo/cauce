@@ -1,54 +1,96 @@
 /* Colocación y piezas propias de cada pantalla. */
-.pantalla {
-  display: grid;
-  gap: var(--espacio-m);
+.contenido,
+.cabecera__texto,
+.cabecera-simple {
+  width: 100%;
   max-width: var(--ancho-contenido);
   margin: 0 auto;
-  padding: var(--espacio-m);
+  padding: var(--espacio-l) var(--espacio-m);
+}
+
+@media (min-width: 48rem) {
+  .contenido,
+  .cabecera__texto,
+  .cabecera-simple {
+    padding-inline: var(--espacio-l);
+  }
 }
 
 /* Cabecera --------------------------------------------------------------- */
 .cabecera {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: flex-end;
-  min-height: clamp(12rem, 24vw, 17rem);
-  padding: var(--espacio-m);
+  min-height: 11rem;
   overflow: hidden;
-  border-radius: var(--radio-l);
-  background: var(--cielo); /* mientras carga el cuadro */
-  box-shadow: var(--sombra);
+  background: var(--ciruela); /* mientras carga el cuadro */
+  color: var(--papel);
 }
 
 .cabecera__cuadro {
   position: absolute;
+  z-index: -2;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.cabecera__texto {
-  position: relative; /* por encima del cuadro */
-  padding: var(--espacio-s) var(--espacio-m);
+/* Velo ciruela, solo donde va el texto. Asegura 4,5:1 sobre cualquier cuadro. */
+.cabecera::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(42 33 52 / 0.86), rgb(42 33 52 / 0.74) 75%, rgb(42 33 52 / 0.5));
+}
+
+@media (min-width: 48rem) {
+  .cabecera::before {
+    background: linear-gradient(90deg, rgb(42 33 52 / 0.82), rgb(42 33 52 / 0.72) 55%, rgb(42 33 52 / 0) 88%);
+  }
 }
 
 .cabecera__texto > * + * {
   margin-top: var(--espacio-xs);
 }
 
-/* Para que el recuadro de foco se ajuste al texto. */
-.cabecera h1 {
-  width: fit-content;
+.cabecera__texto > p {
+  max-width: 34rem;
+}
+
+.cabecera a {
+  color: inherit;
+}
+
+.cabecera :focus-visible {
+  outline-color: var(--papel);
 }
 
 .cabecera__dato {
-  color: var(--color-texto-suave);
   font-weight: 700;
 }
 
 .cabecera__dato::first-letter {
   text-transform: uppercase;
+}
+
+.cabecera-simple {
+  padding-bottom: 0;
+}
+
+.titulo-seccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--espacio-m);
+  margin-bottom: var(--espacio-s);
+}
+
+.titulo-seccion .enlace-suelto {
+  font-weight: 700;
 }
 
 /* Tantas columnas como quepan ------------------------------------------- */
@@ -79,6 +121,262 @@
   .dos-columnas {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* Inicio ----------------------------------------------------------------- */
+.cabecera--inicio {
+  min-height: 21.25rem;
+}
+
+.cabecera--inicio h1 {
+  font-size: clamp(2.5rem, 7vw, 4.25rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.frase {
+  max-width: 34rem;
+  padding-top: var(--espacio-s);
+  font-size: 1.1875rem;
+}
+
+.frase cite {
+  display: block;
+  margin-top: var(--espacio-xs);
+  font-size: var(--texto-s);
+  font-style: normal;
+}
+
+.inicio {
+  display: grid;
+  gap: var(--espacio-xl);
+}
+
+/* De un vistazo: cuatro columnas en el ordenador y dos en el móvil. */
+.vistazo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 60rem) {
+  .vistazo {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.875rem;
+  }
+}
+
+.vistazo__tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 9.75rem;
+  padding: var(--espacio-m);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-l);
+  background: var(--color-tarjeta);
+  transition: border-color var(--transicion);
+}
+
+.vistazo__tarjeta:hover {
+  border-color: var(--color-accion);
+}
+
+.vistazo__tarjeta .texto-suave {
+  overflow-wrap: anywhere;
+}
+
+/* El enlace ocupa toda la tarjeta; el + queda por encima. */
+.vistazo__enlace {
+  color: var(--color-texto);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.vistazo__enlace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.vistazo__enlace:focus-visible {
+  outline: none;
+}
+
+.vistazo__enlace:focus-visible::after {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.vistazo__visual {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding: var(--espacio-s) 3.25rem 0 0;
+}
+
+.vistazo__mas {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  background: var(--color-accion);
+  color: var(--nata);
+  transition: background-color var(--transicion), transform var(--transicion);
+}
+
+.vistazo__mas:hover {
+  background: var(--ciruela);
+  color: var(--nata);
+}
+
+.vistazo__mas:active {
+  transform: scale(0.92);
+}
+
+.vistazo__mas:disabled {
+  background: var(--color-accion);
+}
+
+.vistazo__configurar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--alto-tactil);
+  font-weight: 700;
+}
+
+.puntos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.punto {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 2px solid var(--color-accion);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.punto--hecho {
+  border-color: var(--color-hecho);
+  background: var(--color-hecho);
+  color: var(--nata);
+}
+
+.punto--elegido {
+  background: var(--color-accion);
+  color: var(--nata);
+}
+
+.mini-gota {
+  width: 1.0625rem;
+  height: 1.375rem;
+  fill: none;
+  stroke: var(--color-accion);
+  stroke-width: 2;
+}
+
+.mini-gota--llena {
+  fill: var(--cielo);
+}
+
+.medidor {
+  flex: 1;
+  height: 0.625rem;
+  overflow: hidden;
+  border-radius: var(--radio-total);
+  background: var(--linea);
+}
+
+.medidor span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-hecho);
+}
+
+.insignia {
+  padding: 0.2rem 0.75rem;
+  border-radius: var(--radio-total);
+  background: var(--bruma);
+  font-size: var(--texto-s);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.insignia--cerca {
+  background: var(--color-aviso);
+}
+
+/* Tu día */
+.tu-dia {
+  display: grid;
+  align-items: start;
+  gap: 0.875rem;
+}
+
+@media (min-width: 60rem) {
+  .tu-dia:has(> :nth-child(2)) {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: stretch;
+  }
+}
+
+.aviso {
+  margin-bottom: 0.875rem;
+}
+
+.agenda {
+  padding: 0;
+  list-style: none;
+}
+
+.agenda li {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: var(--espacio-s) 0.75rem;
+  margin-bottom: var(--espacio-s);
+}
+
+.agenda__hora {
+  padding-top: 0.625rem;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-s);
+  font-weight: 700;
+}
+
+.agenda__cita {
+  min-height: var(--alto-tactil);
+  padding: var(--espacio-s) 0.75rem;
+  border: 1px solid var(--cielo);
+  border-radius: 0.625rem;
+  background: #e9eff3;
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.agenda__cita:hover {
+  border-color: var(--color-accion);
+}
+
+.agenda__hueco {
+  grid-column: 2;
+  padding: var(--espacio-xs) 0 var(--espacio-s);
+  border-top: 1px dashed var(--linea);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-s);
 }
 
 /* Energía ---------------------------------------------------------------- */
@@ -163,7 +461,7 @@
   justify-content: space-between;
   gap: 0 var(--espacio-m);
   padding: var(--espacio-s) 0;
-  border-top: 1px solid var(--lavanda);
+  border-top: 1px solid var(--linea);
 }
 
 .datos dt {
@@ -241,6 +539,60 @@
 
 .fila__nombre::first-letter {
   text-transform: uppercase;
+}
+
+/* Portada ---------------------------------------------------------------- */
+.portada {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  background: var(--ciruela);
+  transition: opacity 450ms ease;
+}
+
+.portada--fuera {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.portada__cuadro {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portada::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(circle, rgb(42 33 52 / 0.8), rgb(42 33 52 / 0.45));
+}
+
+.portada__logo {
+  width: min(26rem, 80vw);
+}
+
+.portada__eje {
+  fill: none;
+  stroke: white;
+  stroke-width: 26;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: correr 1100ms ease-in-out forwards;
+}
+
+@keyframes correr {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* Entrada ---------------------------------------------------------------- */

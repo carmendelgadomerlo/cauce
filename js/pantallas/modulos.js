@@ -1,6 +1,6 @@
 import { crear } from "../dom.js";
 import { crearVolver, montarPantalla } from "./comunes.js";
-import { crearListaModulos, crearListaProximos } from "./preferencias.js";
+import { crearListaModulos, crearListaProximos, crearOrdenTarjetas } from "./preferencias.js";
 
 export function mostrarModulos(contenedor, almacen) {
   return montarPantalla(contenedor, {
@@ -13,8 +13,9 @@ export function mostrarModulos(contenedor, almacen) {
     cargando: "Cargando tus módulos…",
     error: "No he podido cargar tus módulos",
     pedir: () => almacen.cargarPreferencias(),
-    pintar: (preferencias) => [
-      crear("section", { class: "tarjeta" }, crear("h2", {}, "Disponibles"), crearListaModulos(almacen, preferencias, { conConfigurar: true })),
+    pintar: (preferencias, { recargar }) => [
+      crear("section", { class: "tarjeta" }, crear("h2", {}, "Disponibles"), crearListaModulos(almacen, preferencias, { conConfigurar: true, alCambiar: (id) => recargar([`modulo-${id}`]) })),
+      crearOrdenTarjetas(almacen, preferencias, recargar),
       crear("section", { class: "tarjeta" }, crear("h2", {}, "Próximamente"), crearListaProximos()),
     ],
   });

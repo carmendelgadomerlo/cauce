@@ -65,6 +65,10 @@ export function crearDatosDemo(ahora = new Date()) {
       { ...caminar, hecha: dias % 3 !== 0 },
       { ...leer, hecha: (dias * 7) % 5 !== 0 },
     ];
+    // Un rato en el huerto cada cuatro días, el último mes.
+    if (dias <= 28 && dias % 4 === 0) {
+      actividades[dentroDe(-dias)].push({ clave: "proyectos:huerto", modulo: "proyectos", titulo: "Huerto en la terraza", minutos: 0, apuntado: 30, hecha: true });
+    }
   }
 
   // Vasos de agua: hoy va por la mitad.
