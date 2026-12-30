@@ -3,6 +3,7 @@ import { formatearDuracion } from "../plan/duracion.js";
 import { deClave } from "../plan/fechas.js";
 import { crearBarra, crearFila, crearVacio, crearVolver, formatearFecha, montarPantalla, textoHoras } from "./comunes.js";
 import { abrirEditor } from "./editor.js";
+import { intentar, mostrarMensaje } from "./mensajes.js";
 
 const PERIODOS = [
   { id: "mensual", nombre: "Este mes", vacio: "Sin objetivos mensuales." },
@@ -142,7 +143,7 @@ function crearObjetivo(almacen, objetivo, recargar) {
       ),
       crearBoton("Editar objetivo", editarObjetivo, "boton boton--secundario"),
     ),
-    crearReparto(objetivo),
+    crearReparto(objetivo, crearOpciones(almacen, objetivo, recargar)),
     crear(
       "section",
       { class: "tarjeta" },
@@ -156,7 +157,7 @@ function crearObjetivo(almacen, objetivo, recargar) {
 }
 
 /** Cómo se reparten las horas que faltan: resumen y próximos días. */
-function crearReparto(objetivo) {
+function crearReparto(objetivo, opciones) {
   const { dias } = objetivo;
   const visibles = dias.slice(0, DIAS_A_LA_VISTA);
   const resto = dias.length - visibles.length;
@@ -165,6 +166,7 @@ function crearReparto(objetivo) {
     { class: "tarjeta" },
     crear("h2", {}, "Reparto de horas"),
     ...explicarReparto(objetivo).map((texto) => crear("p", {}, texto)),
+    opciones,
     visibles.length
       ? crear(
           "ul",
@@ -183,15 +185,56 @@ function explicarReparto({ minutos, semana, hechos, dias, falta, vencido, proxim
     return ["Este objetivo no tiene horas totales ni por semana. Ponlas en «Editar objetivo» y Cauce las repartirá."];
   }
   if (minutos && hechos >= minutos) return ["Ya has hecho todas las horas de este objetivo."];
-  if (vencido) return ["Su fecha límite ya ha pasado. Si quieres seguir, cámbiala en «Editar objetivo»."];
+  if (vencido) return ["Su fecha límite ya ha pasado."];
   if (falta) {
     const plazo = semana ? "esta semana" : "antes de la fecha límite";
     return [
       `No caben ${formatearDuracion(falta)} ${plazo} con tus horas máximas al día.`,
-      "Puedes subir ese máximo en Ajustes, mover la fecha límite o reducir las horas. Cauce no cambia nada por ti.",
     ];
   }
   if (dias.length === 0) return [proximas.length ? "Tus tareas ya cubren las horas que faltan." : "No queda nada por repartir."];
   if (semana) return ["Tus horas de cada semana caben. Si un día no puedes, se reparten en los que quedan de esa semana."];
   return [`Llegas a tiempo: con este reparto terminas el ${formatearFecha(dias.at(-1).fecha)}.`];
+}
+
+/** Opciones, con sus números, para que un objetivo quepa. Solo cambia algo al elegir una. */
+function crearOpciones(almacen, { id, opciones, minutos, semana, falta }, recargar) {
+  if (!falta || (!minutos && !semana)) return "";
+  if (opciones.length === 0) {
+    return crear("p", {}, "No basta con un solo cambio. Prueba a combinar varios desde «Editar objetivo» y Ajustes.");
+  }
+  return crear(
+    "div",
+    { class: "opciones" },
+    crear("h3", {}, "Qué puedes hacer"),
+    crear(
+      "ul",
+      { class: "lista" },
+      ...opciones.map((opcion) => {
+        const { accion, detalle } = explicarOpcion(opcion);
+        const elegir = async () => {
+          if (!(await intentar(() => almacen.elegirOpcion(id, opcion)))) return;
+          mostrarMensaje("Hecho. He vuelto a repartir las horas.");
+          recargar();
+        };
+        return crear("li", { class: "opciones__opcion" }, crearBoton(accion, elegir, "boton boton--secundario"), crear("p", { class: "texto-suave" }, detalle));
+      }),
+    ),
+    crear("p", { class: "texto-suave" }, "Cauce no cambia nada hasta que eliges."),
+  );
+}
+
+function explicarOpcion({ tipo, titulo, campo, antes, despues }) {
+  if (tipo === "fecha") {
+    return { accion: `Mover la fecha al ${formatearFecha(despues)}`, detalle: `Ahora es el ${formatearFecha(antes)}.` };
+  }
+  const cambio = `De ${formatearDuracion(antes)} a ${formatearDuracion(despues)}`;
+  const diferencia = formatearDuracion(Math.abs(despues - antes));
+  if (tipo === "maximo") {
+    return { accion: `Añadir ${diferencia} al día`, detalle: `${cambio} como máximo, todos los días.` };
+  }
+  return {
+    accion: `Quitar ${diferencia} a ${tipo === "aflojar" ? `«${titulo}»` : "este objetivo"}`,
+    detalle: `${cambio}${campo === "minutosSemana" ? " cada semana" : " en total"}.`,
+  };
 }

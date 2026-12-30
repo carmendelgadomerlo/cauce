@@ -212,6 +212,27 @@
   flex: 1 1 10rem;
 }
 
+.aviso__titulo {
+  font-size: var(--texto-m);
+}
+
+.aviso__texto ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aviso__texto li {
+  margin-top: var(--espacio-xs);
+  overflow-wrap: anywhere;
+}
+
+.aviso__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-s);
+}
+
 /* El lirio no contrasta lo suficiente sobre girasol. */
 .aviso .boton {
   border-color: var(--ciruela);

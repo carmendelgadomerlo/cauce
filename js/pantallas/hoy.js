@@ -1,7 +1,7 @@
 import { crear, crearBoton, crearBotonIcono, crearIcono } from "../dom.js";
 import { buscarModulo } from "../modulos/catalogo.js";
 import { formatearDuracion, sumarMinutos } from "../plan/duracion.js";
-import { deClave } from "../plan/fechas.js";
+import { deClave, sumarDias } from "../plan/fechas.js";
 import { crearAgua } from "./agua.js";
 import { crearTarjetaCitas } from "./calendario.js";
 import { actualizarBarra, crearBarra, montarPantalla, textoHoras } from "./comunes.js";
@@ -12,7 +12,7 @@ import { crearSkincare, crearSuplementos } from "./rutinas.js";
 const NIVELES_ENERGIA = ["Muy baja", "Baja", "Media", "Alta", "Muy alta"];
 
 const formatoFecha = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" });
-const formatoDiaSemana = new Intl.DateTimeFormat("es-ES", { weekday: "long" });
+const formatoLista = new Intl.ListFormat("es-ES");
 
 export function mostrarHoy(contenedor, almacen) {
   return montarPantalla(contenedor, {
@@ -29,7 +29,7 @@ export function mostrarHoy(contenedor, almacen) {
   });
 }
 
-function crearDia(almacen, dia, { titulo, recargar }) {
+function crearDia(almacen, dia, { recargar }) {
   const horas = crearHoras([...dia.tareas, ...dia.actividades]);
   const lateral = [];
   if (dia.modulos.has("energia")) lateral.push(crearEnergia(almacen, dia));
@@ -41,7 +41,8 @@ function crearDia(almacen, dia, { titulo, recargar }) {
   if (dia.citas.length) {
     partes.push(crearTarjetaCitas("Citas de hoy", dia.citas, { clase: "tarjeta ancho-completo", fecha: dia.fecha }));
   }
-  if (dia.aviso) partes.push(crearAviso(almacen, dia.aviso, titulo));
+  if (dia.movidas.length) partes.push(crearAviso(almacen, dia, recargar));
+  if (dia.noCaben.length) partes.push(crearNoCaben(dia.noCaben));
   if (lateral.length) partes.push(crear("div", { class: "pila" }, ...lateral));
   const principal = crear("div", { class: "pila" }, crearTareas(almacen, dia, horas.actualizar, recargar));
   if (dia.suplementos.length) principal.append(crearSuplementos(almacen, dia));
@@ -52,22 +53,64 @@ function crearDia(almacen, dia, { titulo, recargar }) {
   return partes;
 }
 
-function crearAviso(almacen, aviso, titulo) {
-  const duracion = formatearDuracion(aviso.minutos);
-  const dia = formatoDiaSemana.format(deClave(aviso.fecha));
-  const elemento = crear(
-    "div",
-    { class: "aviso ancho-completo" },
+/** Qué tareas ha movido la app hoy, con la opción de deshacerlo. */
+function crearAviso(almacen, { movidas, fecha }, recargar) {
+  const frases = movidas.map(({ titulo, partes }) => {
+    const sitios = partes.map((parte) => `${formatearDuracion(parte.minutos)} ${textoDestino(parte.fecha, fecha)}`);
+    return `«${titulo}»: ${formatoLista.format(sitios)}.`;
+  });
+  return crear(
+    "section",
+    { class: "aviso ancho-completo", "aria-labelledby": "titulo-aviso" },
     crearIcono("M4 12h15M13 6l6 6-6 6", "aviso__icono"),
-    crear("p", { class: "aviso__texto" }, `He movido ${duracion} de ${aviso.asunto} al ${dia}.`),
-    // De momento solo cierra el aviso. La recolocación real llega en el paso 13.
-    crearBoton("Deshacer", async () => {
-      if (!(await intentar(() => almacen.cerrarAviso()))) return;
-      elemento.remove();
-      titulo.focus();
-    }),
+    crear(
+      "div",
+      { class: "aviso__texto" },
+      crear("h2", { id: "titulo-aviso", class: "aviso__titulo" }, `He movido ${movidas.length === 1 ? "una tarea" : `${movidas.length} tareas`} sin hacer`),
+      crear("ul", {}, ...frases.map((frase) => crear("li", {}, frase))),
+    ),
+    crear(
+      "div",
+      { class: "aviso__acciones" },
+      crearBoton("Deshacer", async () => {
+        if (!(await intentar(() => almacen.deshacerMovidas()))) return;
+        mostrarMensaje("Deshecho. Tus tareas vuelven a pendientes.");
+        recargar();
+      }),
+      crearBoton("Entendido", async () => {
+        if (await intentar(() => almacen.aceptarMovidas())) recargar();
+      }),
+    ),
   );
-  return elemento;
+}
+
+/** «a hoy», «a mañana» o «al viernes 1 de enero». */
+function textoDestino(dia, hoy) {
+  if (dia === hoy) return "a hoy";
+  if (dia === sumarDias(hoy, 1)) return "a mañana";
+  return `al ${formatoFecha.format(deClave(dia)).replace(",", "")}`;
+}
+
+/** Objetivos cuyas horas no caben. La app no cambia nada: lleva a sus opciones. */
+function crearNoCaben(objetivos) {
+  return crear(
+    "section",
+    { class: "tarjeta ancho-completo" },
+    crear("h2", {}, "Horas que no caben"),
+    crear(
+      "ul",
+      { class: "lista" },
+      ...objetivos.map(({ id, titulo, falta, porSemana }) =>
+        crear(
+          "li",
+          { class: "proxima" },
+          crear("p", {}, titulo),
+          crear("p", { class: "texto-suave" }, `${formatearDuracion(falta)} sin sitio ${porSemana ? "esta semana" : "antes de su fecha límite"}`),
+          crear("a", { class: "enlace-suelto", href: `#/vision/${id}`, "aria-label": `Ver opciones para «${titulo}»` }, "Ver opciones"),
+        ),
+      ),
+    ),
+  );
 }
 
 function crearEnergia(almacen, dia) {
@@ -235,6 +278,18 @@ function crearTareas(almacen, dia, alCambiar, recargar) {
       ),
     ),
   );
+  if (dia.sinSitio) {
+    const { maximo } = dia.sinSitio;
+    tarjeta.append(
+      crear(
+        "p",
+        {},
+        "No he encontrado sitio para todo lo pendiente. ",
+        maximo ? `Cabría con ${formatearDuracion(maximo)} al día como máximo. ` : "Puedes pasarlo a hoy o cambiar su día. ",
+        maximo ? crear("a", { class: "enlace-suelto", href: "#/ajustes" }, "Cambiar en Ajustes") : "",
+      ),
+    );
+  }
   return tarjeta;
 }
 

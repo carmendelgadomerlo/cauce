@@ -180,6 +180,15 @@
   text-transform: uppercase;
 }
 
+.opciones__opcion {
+  padding: var(--espacio-s) 0;
+}
+
+.opciones__opcion .boton {
+  margin-bottom: var(--espacio-xs);
+  overflow-wrap: anywhere;
+}
+
 .reparto__dia {
   display: flex;
   justify-content: space-between;
