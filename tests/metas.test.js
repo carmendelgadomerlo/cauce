@@ -42,8 +42,8 @@ test("si un deseo no encaja con ninguno, no se inventa", () => {
 });
 
 test("no se repite dibujo, y las personas llevan la figura elegida", () => {
-  assert.equal(metaDe("viajar y ahorrar", { usados: new Set(["viaje"]) }), "ahorro");
-  assert.equal(metaDe("viajar a Roma", { usados: new Set(["viaje"]) }), null);
+  assert.equal(metaDe("viajar y ahorrar", { usados: new Set(["meta-viaje"]) }), "ahorro");
+  assert.equal(metaDe("viajar a Roma", { usados: new Set(["meta-viaje"]) }), null);
   assert.deepEqual(["mujer", "hombre", "ninguna", null].map((figura) => dibujoPara("leer más", { figura }).id), ["meta-leer-mujer", "meta-leer-hombre", "meta-leer-mujer", "meta-leer-mujer"]);
 });
 

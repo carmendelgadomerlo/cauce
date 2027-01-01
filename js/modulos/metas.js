@@ -83,15 +83,16 @@ const figuraValida = (figura) => (VARIANTES.some(({ id }) => id === figura) ? fi
 /**
  * El dibujo de un deseo, o null si no encaja con ninguno: no se inventa. Manda lo primero que se dice, así
  * «trabajar desde casa» es un trabajo. Solo si nada encaja se prueba con erratas.
- * `usados`: metas que ya están en el collage, para no repetir dibujo.
+ * `usados`: ids de los dibujos que ya están en el collage, para no repetir.
  */
 export function dibujoPara(texto, { figura = null, usados = new Set() } = {}) {
+  const metasUsadas = new Set([...usados].map((id) => buscarDibujo(id)?.meta));
   const escritas = separar(texto);
   const suya = figuraValida(figura) ?? VARIANTES[0].id;
   const visibles = DIBUJOS.filter((uno) => !uno.figura || uno.figura.id === suya);
   for (const prueba of ["igual", "errata"]) {
     const encajan = visibles.map((dibujo) => ({ dibujo, sitio: sitioDe(dibujo, escritas, prueba) })).filter(({ sitio }) => sitio !== Infinity).sort((uno, otro) => uno.sitio - otro.sitio);
-    if (encajan.length) return encajan.find(({ dibujo }) => !usados.has(dibujo.meta))?.dibujo ?? null;
+    if (encajan.length) return encajan.find(({ dibujo }) => !metasUsadas.has(dibujo.meta))?.dibujo ?? null;
   }
   return null;
 }

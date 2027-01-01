@@ -6,6 +6,7 @@ import { crearFotosMemoria } from "./fotos.js";
 import { buscarModulo, ZONAS } from "../modulos/catalogo.js";
 import { contarVasos, esObjetivoAgua, ponerAguaAlDia } from "../modulos/agua.js";
 import { COLECCIONES, esFigura, ESTADOS_COMPRA, LAS_DOS, limpiar, MODOS_TAREA } from "../modulos/colecciones.js";
+import { dibujarDeLaColeccion } from "../modulos/dibujante.js";
 import { ordenarCitas, proximasCitas } from "../plan/calendario.js";
 import { aClave, aHora, esClave } from "../plan/fechas.js";
 import { actividadesDe, proximoDeporte } from "../plan/actividades.js";
@@ -87,7 +88,7 @@ function crearId() {
   return texto.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
 }
 
-export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = crearFotosMemoria()) {
+export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = crearFotosMemoria(), dibujar = dibujarDeLaColeccion) {
   const leer = () => persistencia.leer();
   const hoy = () => aClave(ahora());
 
@@ -176,7 +177,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
     return { clave, semilla, piezas: piezas.map((pieza) => ({ ...pieza, conseguida: conseguidos.has(pieza.objetivoId) })) };
   }
 
-  const album = crearAlbum({ leer, cambiar, hoy, fotos, crearId, tableroDe });
+  const album = crearAlbum({ leer, cambiar, hoy, fotos, crearId, tableroDe, dibujar });
 
   /** Añade un objetivo y enciende Visión, que es donde se ve. */
   function anadirObjetivo(datos, objetivo) {

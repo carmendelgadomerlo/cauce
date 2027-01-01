@@ -2,12 +2,12 @@
 // Al añadir, primero se guarda la foto y después el dato; al borrar, al revés. Así, si algo
 // falla a medias, como mucho sobra una foto: nunca falta.
 import { esLamina } from "../modulos/laminas.js";
-import { buscarDibujo, dibujoPara, ETIQUETA_MAXIMA } from "../modulos/metas.js";
+import { buscarDibujo, ETIQUETA_MAXIMA } from "../modulos/metas.js";
 import { clavesAnteriores, claveSiguiente, clavesDe, crearTablero, deseosMaximos, esClaveTablero, esDeLaApp, esSemilla, fotosUsadas, repartirDeseos, TEXTO_MAXIMO } from "../plan/tablero.js";
 import { aTexto, deTexto, revisarFoto } from "./fotos.js";
 
-/** `tableroDe`: el de una clave, con sus piezas conseguidas señaladas. */
-export function crearAlbum({ leer, cambiar, hoy, fotos, crearId, tableroDe }) {
+/** `tableroDe`: el de una clave, con sus piezas conseguidas señaladas. `dibujar`: ver js/modulos/dibujante.js. */
+export function crearAlbum({ leer, cambiar, hoy, fotos, crearId, tableroDe, dibujar }) {
   const borrarFoto = async (id) => {
     if (id && !esDeLaApp(id)) await fotos.borrar(id).catch(() => {}); // Una foto suelta no estorba.
   };
@@ -58,17 +58,25 @@ export function crearAlbum({ leer, cambiar, hoy, fotos, crearId, tableroDe }) {
      */
     async crearCollage(clave, deseos) {
       if (!deseos.length || deseos.some((deseo) => deseo.length > TEXTO_MAXIMO)) throw new Error("Escribe deseos cortos.");
+      // Primero los dibujos, que pueden tardar, y después se guarda todo de una vez.
+      const { tablero, preferencias } = leer();
+      const { orden } = repartirDeseos(tablero[clave]?.piezas ?? [], deseos);
+      const usados = new Set(orden.map(({ foto }) => foto).filter(Boolean));
+      const dibujos = new Map();
+      for (const texto of orden.filter((una) => typeof una === "string")) {
+        const dibujo = await dibujar({ texto, figura: preferencias.figura, usados }).catch(() => null);
+        if (dibujo) usados.add(dibujo.foto);
+        dibujos.set(texto, [...(dibujos.get(texto) ?? []), dibujo]);
+      }
       const quitadas = cambiar((datos) => {
         const piezas = piezasDe(datos, clave);
         if (deseos.length > deseosMaximos(piezas)) throw new Error("Son demasiados deseos.");
         const reparto = repartirDeseos(piezas, deseos);
-        const usados = new Set(reparto.orden.map((una) => buscarDibujo(una.foto)?.meta));
         datos.tablero[clave].piezas = reparto.orden.map((una) => {
           if (typeof una !== "string") return una;
-          const dibujo = dibujoPara(una, { figura: datos.preferencias.figura, usados });
-          usados.add(dibujo?.meta);
+          const dibujo = dibujos.get(una)?.shift();
           const objetivoId = datos.objetivos.find(({ titulo }) => titulo === una)?.id ?? null;
-          return { id: crearId(), tipo: dibujo ? "foto" : "texto", texto: una, etiqueta: dibujo?.etiqueta ?? "", foto: dibujo?.id ?? null, objetivoId };
+          return { id: crearId(), tipo: dibujo ? "foto" : "texto", texto: una, etiqueta: dibujo?.etiqueta ?? "", foto: dibujo?.foto ?? null, objetivoId };
         });
         return reparto.quitadas;
       });

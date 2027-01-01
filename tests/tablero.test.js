@@ -43,6 +43,22 @@ test("de lo escrito sale el collage entero: cada deseo con su dibujo o, si no ha
   for (const mala of [-1, 1.5, "2", 1000000]) await assert.rejects(almacen.recomponer("2026", mala));
 });
 
+test("el dibujo lo consigue un dibujante aparte: si falla o no tiene, el deseo sale escrito", async () => {
+  const pedidos = [];
+  const dibujar = async ({ texto, usados }) => {
+    pedidos.push([texto, [...usados]]);
+    if (texto === "falla") throw new Error("sin conexión");
+    return texto === "nada" ? null : { foto: "meta-casa", etiqueta: "otra" };
+  };
+  const almacen = crearAlmacen(crearPersistenciaMemoria(crearDatosVacios()), () => new Date(2026, 10, 6), crearFotosMemoria(), dibujar);
+  await almacen.crearCollage("2026", ["uno", "falla", "nada"]);
+  const { piezas } = await almacen.cargarTablero("anual");
+  assert.deepEqual(piezas.map(({ tipo, texto, etiqueta, foto }) => [tipo, texto, etiqueta, foto]), [["foto", "uno", "otra", "meta-casa"], ["texto", "falla", "", null], ["texto", "nada", "", null]]);
+  assert.deepEqual(pedidos, [["uno", []], ["falla", ["meta-casa"]], ["nada", ["meta-casa"]]]);
+  await almacen.crearCollage("2026", ["uno", "falla"]);
+  assert.equal(pedidos.length, 3, "a lo que ya estaba no se le busca otro dibujo");
+});
+
 test("al cambiar la lista, lo que sigue escrito conserva su dibujo, su etiqueta y su objetivo", async () => {
   const { almacen, fotos } = abrir();
   const leer = async () => (await almacen.cargarTablero("anual")).piezas;
