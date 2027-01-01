@@ -108,7 +108,7 @@ La barra tiene cuatro apartados: **Inicio, Calendario, Visión y Más**. Las dir
 8. **Apartado de un módulo:** lo de hoy y su configuración, para añadir, editar, ordenar y borrar. Libros, Recordatorios, Guardados y la lista de la compra tienen su propia pantalla.
 9. **Estadísticas:** semana, mes y año, y el año entero de «Tus días».
 10. **Ajustes:** nombre, frases, horas máximas, qué hacer cuando no da tiempo, calendario, descargar datos (con o sin imágenes), restaurar una copia y borrar cuenta.
-11. **Créditos:** cuadros, láminas, museos, tipografías y sus licencias.
+11. **Créditos:** cuadros, láminas, museos, dibujos propios, tipografías y sus licencias.
 
 Inicio se construye con lo que el usuario ha configurado y muestra solo los módulos activos. Las tareas y los objetivos se pueden añadir, editar y borrar. Borrar pide siempre confirmación.
 
@@ -170,7 +170,14 @@ Escribe pruebas para: reparto simple, un día fallado que cabe, varios días sin
 Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo oculta sus datos, no los borra. Al activar uno sin configurar, la app ofrece configurarlo.
 
 - **Plan diario:** tareas con tick y horas totales. Siempre activo.
-- **Mi tablero:** un collage por año y otro por semestre, de hasta 12 piezas. **Ilustraciones, no fotos reales.** Hay tres formas de añadir: elegir una lámina de la app (pinturas de dominio público, por temas), crear una con IA, o una frase. Para la IA, Cauce solo prepara una descripción con lo que la persona escribe y un estilo fijo; ella la pega donde quiera y añade la imagen. No hay conexión ni coste. Las fotos de antes se conservan. Las piezas se colocan solas, con tres composiciones, y se ordenan con botones. Cada una puede abrir el plan de un objetivo. Los tableros de periodos anteriores solo se miran.
+- **Mi tablero:** lo que se quiere conseguir, en un tablero por año y otro por semestre, de hasta 12 piezas.
+  - **Metas.** «Añadir una meta» pide qué se quiere conseguir, o un objetivo que ya exista, y uno de los dibujos propios de `assets/metas/`. Salen primero los que encajan con lo escrito, sin elegir ninguno solo. Los que llevan una persona usan la figura elegida en Deporte; si no hay, salen las dos.
+  - El dibujo va entero y la meta, escrita debajo. Al tocarla se abre el plan de su objetivo; si no tiene, ofrece «Convertir en objetivo». Las conseguidas llevan una marca discreta y se quedan.
+  - **Frases**, sobre color liso o sobre una lámina (pinturas de dominio público), con velo ciruela y contraste de 4,5:1 o más.
+  - **Una imagen propia**, como opción secundaria, con el aviso «Mejor sin fotos de personas, y menos de niños». Se ve entera.
+  - Dos composiciones: cuadrícula y «Una grande». Tres piezas por fila en ordenador y dos en móvil. En Inicio salen las seis primeras.
+  - En diciembre se puede empezar el del año o el semestre que viene. Los anteriores solo se miran.
+  - Las láminas sueltas e imágenes de antes se siguen viendo y se pueden cambiar o quitar.
 - **Mi montaña:** una montaña en SVG para el semestre y otra para el año. Una persona sube hacia el sol y cada objetivo es una bandera, por fecha límite; si hay muchas, se agrupan. La altura es la media del avance de los objetivos del periodo: horas hechas entre totales o, sin horas, 0 o 1 según esté conseguido. Si se añade una meta y el avance baja, se explica sin sensación de fracaso. Un objetivo conseguido se puede volver a poner en marcha; si lo está por sus horas, se pregunta cuántas más hacen falta. El dibujo en acuarela con IA queda como extra opcional: desde texto, sin fotos de personas y con dos repeticiones como máximo.
 - **Energía:** ver apartado 6.
 - **Deporte:** tipo (funcional, fuerza, correr, yoga, otros), días por semana y duración. En Inicio sale una figura, la de hoy o la del próximo día. Cada persona elige «Mujer», «Hombre» o «Sin dibujo»: es solo una preferencia de dibujo y no se usa para nada más.
@@ -219,8 +226,8 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
 ### En el navegador
 
 - Hasta que haya login, los datos propios se guardan en el navegador, detrás de la interfaz de `js/datos/`, con un formato que se pueda pasar después a Supabase.
-- Las imágenes propias (portadas de libros y las creadas con IA) se guardan en IndexedDB, reducidas y sin metadatos. Solo JPG, PNG y WebP; nunca SVG. **No salen del dispositivo**, salvo en la copia que descarga el usuario si elige incluirlas.
-- Si cambia el formato de los datos, sube su versión y se guarda una copia intacta de la anterior. Se admiten las versiones 1, 2 y 3.
+- Las imágenes propias (portadas de libros y las del tablero) se guardan en IndexedDB, reducidas y sin metadatos. Solo JPG, PNG y WebP; nunca SVG. **No salen del dispositivo**, salvo en la copia que descarga el usuario si elige incluirlas.
+- Si cambia el formato de los datos, sube su versión y se guarda una copia intacta de la anterior. Se admiten todas las anteriores. La actual es la 5.
 - La demo vive en memoria y no escribe nunca donde están los datos propios.
 - Los datos no salen del dispositivo, pero tampoco van cifrados ni tienen copia: se pierden si se borran los datos del navegador, y puede verlos quien use ese mismo navegador. La app lo explica antes de empezar.
 
@@ -296,6 +303,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 **Detalles de uso** (encargo aparte, también antes del paso 16)
 
 - ✅ Portada en cada apertura, nada repetido en Inicio, vaso y figuras de deporte, skincare por semana, recordatorios en «Cuando puedas», «Tus días» automático y tablero con láminas.
+- ✅ Tablero de metas, con 22 dibujos propios; las láminas pasan a ser el fondo de las frases.
 - ✅ 28 láminas de los museos de Chicago y Cleveland, dos por tema, además de diez cuadros de las cabeceras.
 
 **Datos y login**

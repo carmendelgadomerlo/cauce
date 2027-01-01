@@ -24,7 +24,7 @@ cauce/
   componentes.html   muestra de los componentes, con datos inventados
   manifest.webmanifest
   sw.js
-  assets/logo/  assets/cuadros/  assets/deporte/  assets/laminas/  assets/fuentes/
+  assets/logo/  assets/cuadros/  assets/deporte/  assets/metas/  assets/laminas/  assets/fuentes/
   css/          variables, base, componentes, pantallas
   js/
     app.js      arranque y navegación
@@ -47,7 +47,7 @@ cauce/
 - `js/datos/almacen.js` es la interfaz; `local.js` guarda en el navegador y `demo.js`, en memoria. La demo y los datos propios no se mezclan nunca.
 - `js/datos/migrar.js` pasa los datos antiguos al formato actual (`VERSION`). `local.js` guarda antes una copia intacta en `cauce:datos:vN`, con la versión que había. `tests/datos/` tiene una copia de cada formato antiguo: no las edites. Nunca se borra nada al migrar.
 - Las imágenes propias van en IndexedDB (`js/datos/fotos.js`) y los datos solo guardan su id. Todo lo que añade o borra una pasa por `js/datos/album.js`; los formularios usan `crearCampoFoto` y `guardarConFoto` de `js/pantallas/fotos.js`. Solo JPG, PNG y WebP.
-- El tablero lleva láminas (`js/modulos/laminas.js`), no fotos reales. Si añades una, ponla también en `assets/laminas/CREDITOS.md`; la pantalla de Créditos sale de la lista. `describirEscena` prepara el texto para la IA solo con lo que se escribe; Cauce no lo envía.
+- El tablero es de metas. Sus dibujos están en `js/modulos/metas.js` y `assets/metas/`: son de Cauce, no los redibujes. Las láminas (`js/modulos/laminas.js`) son el fondo de las frases; si añades una, ponla también en `assets/laminas/CREDITOS.md`. En una pieza, `foto` guarda el id del dibujo, de la lámina o de la imagen propia. `conseguida` se calcula al leer, no se guarda.
 - `js/datos/copia.js` comprueba las copias que se restauran, también las antiguas. Si cambias la forma de los datos, actualízalo junto con `crearDatosVacios`, la demo y la migración.
 - `js/plan/rutinas.js` prepara lo que toca cada día sin sumar horas (suplementos y skincare). Cada día guarda su propia lista. Lo que va por semana lleva `porSemana` y no cuenta como previsto.
 - En Inicio nada sale dos veces: lo que tiene tarjeta no se repite en «Cuando puedas», y un recordatorio está ahí o en «Para no tenerlo en la cabeza» (`recordatoriosDeInicio`).

@@ -20,7 +20,7 @@ Ya incluye:
 - **Inicio** con todo de un vistazo y acciones rápidas que se pueden deshacer.
 - **Calendario** de mes y semana, con descarga `.ics` para el móvil.
 - **Recordatorios** de lo que caduca, se repite o no quieres tener en la cabeza.
-- **Visión**: un tablero con láminas y palabras, y una montaña que se sube con las horas hechas.
+- **Visión**: un tablero con tus metas, cada una con su dibujo, y una montaña que se sube con las horas hechas.
 - **Guardados**, para los enlaces de sitios y planes, y **lista de la compra**.
 - **Tus días**, que se colorea solo con lo que haces, **Libros** en su estantería, agua, suplementos, skincare, deporte, proyectos y energía.
 
@@ -65,7 +65,7 @@ En el almacenamiento del navegador, sin cifrar; las imágenes propias, en Indexe
 
 ## Imágenes y tipografías
 
-Cuadros de Claude Monet del Art Institute of Chicago, con licencia CC0. Títulos y enlaces en [CREDITOS.md](assets/cuadros/CREDITOS.md). Las láminas del tablero son de ese museo y del Cleveland Museum of Art, también CC0: [CREDITOS.md](assets/laminas/CREDITOS.md).
+Cuadros de Claude Monet del Art Institute of Chicago, con licencia CC0. Títulos y enlaces en [CREDITOS.md](assets/cuadros/CREDITOS.md). Los dibujos de metas y de deporte son propios de Cauce. Las láminas del tablero son de ese museo y del Cleveland Museum of Art, también CC0: [CREDITOS.md](assets/laminas/CREDITOS.md).
 
 Las tipografías Italiana y Nunito Sans usan la SIL Open Font License. Su texto está junto a cada una, en `assets/fuentes/`. La app lo reúne todo en Más > Créditos.
 
