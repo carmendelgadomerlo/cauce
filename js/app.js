@@ -8,6 +8,7 @@ import { mostrarAjustes } from "./pantallas/ajustes.js";
 import { mostrarCalendario } from "./pantallas/calendario.js";
 import { mostrarCompra } from "./pantallas/compra.js";
 import { mostrarCreditos } from "./pantallas/creditos.js";
+import { crearFondo } from "./pantallas/cuadros.js";
 import { mostrarEntrada } from "./pantallas/entrada.js";
 import { mostrarEstadisticas } from "./pantallas/estadisticas.js";
 import { mostrarGuardados } from "./pantallas/guardados.js";
@@ -126,6 +127,16 @@ function leerDireccion() {
 }
 
 let diaMostrado;
+let fondo;
+
+/** El cuadro de fondo cambia con el mes, también si la app se queda abierta. */
+function ponerFondo(dia) {
+  if (fondo && diaMostrado?.slice(0, 7) === dia.slice(0, 7)) return;
+  const nuevo = crearFondo();
+  if (fondo) fondo.replaceWith(nuevo);
+  else document.body.prepend(nuevo);
+  fondo = nuevo;
+}
 
 function navegar() {
   const [, pedida, resto] = location.hash.split("/");
@@ -142,7 +153,9 @@ function navegar() {
 
   const { nombre, mostrar, menu, sinBarra = false } = RUTAS[ruta];
   mostrar(contenedor, almacen, id);
-  diaMostrado = aClave(new Date());
+  const dia = aClave(new Date());
+  ponerFondo(dia);
+  diaMostrado = dia;
   document.title = `${typeof nombre === "function" ? nombre(id) : nombre} · Cauce`;
   navegacion.hidden = sinBarra;
   cintaDemo.hidden = sinBarra || !almacen?.esDemo;

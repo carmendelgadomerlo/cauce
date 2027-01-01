@@ -1,4 +1,4 @@
-// Cuadros de Monet: uno por mes en las cabeceras y otro en la Entrada.
+// Cuadros de Monet: uno por mes, de fondo y en las cabeceras, y otro en la Entrada.
 // Los títulos y la licencia están en assets/cuadros/CREDITOS.md.
 import { crear } from "../dom.js";
 import { aClave } from "../plan/fechas.js";
@@ -11,6 +11,15 @@ function crearCuadro(nombre, clase, sizes) {
   const ruta = (ancho) => `assets/cuadros/${nombre}-${ancho}.jpg`;
   // alt vacío: es un adorno y los lectores de pantalla se lo saltan.
   return crear("img", { class: clase, alt: "", sizes, srcset: `${ruta(800)} 800w, ${ruta(1400)} 1400w`, src: ruta(800) });
+}
+
+/**
+ * El cuadro del mes, fijo detrás de toda la app. El velo crema va en css/base.css.
+ * Aquí no elige el navegador: en el móvil basta con la versión ligera, aunque su pantalla tenga más puntos.
+ */
+export function crearFondo(fecha = new Date()) {
+  const ruta = (ancho) => `assets/cuadros/${cuadroDelMes(fecha)}-${ancho}.jpg`;
+  return crear("picture", { class: "fondo", "aria-hidden": "true" }, crear("source", { media: "(max-width: 47.99rem)", srcset: ruta(800) }), crear("img", { src: ruta(1400), alt: "" }));
 }
 
 export const crearCuadroCabecera = (fecha = new Date()) => crearCuadro(cuadroDelMes(fecha), "cabecera__cuadro", "100vw");

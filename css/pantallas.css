@@ -107,7 +107,9 @@
   margin-bottom: var(--espacio-s);
 }
 
+/* Sobre el cuadro del fondo, el texto es ciruela: los demás colores no llegan a 4,5:1. */
 .titulo-seccion .enlace-suelto {
+  color: var(--color-texto);
   font-weight: 700;
 }
 
@@ -317,7 +319,7 @@
   padding: 0 var(--espacio-m);
   border: 2px solid var(--color-accion);
   border-radius: var(--radio-total);
-  background: transparent;
+  background: var(--fondo-tarjeta);
   color: var(--color-accion);
   font-weight: 700;
   cursor: pointer;
@@ -1475,6 +1477,7 @@ button.tablero__contenido:focus-visible {
   border-radius: var(--radio-total);
   font-weight: 700;
   text-decoration: none;
+  background: var(--fondo-tarjeta);
 }
 
 .pestanas a[aria-current] {

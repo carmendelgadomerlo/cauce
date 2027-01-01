@@ -20,7 +20,15 @@
   /* Usos. Sobre los neutros, el texto solo puede ser ciruela, lirio u hoja:
      los demás colores no llegan a un contraste de 4,5:1. */
   --color-fondo: var(--marfil);
-  --color-tarjeta: var(--nata);
+  --color-tarjeta: var(--nata); /* formularios y ventanas: siempre opacos */
+  --velo: 0.68; /* crema sobre el cuadro de fondo */
+  /* Tarjetas de cristal. Con esto, lirio y hoja llegan a 4,5:1 hasta sobre un cuadro negro: lo
+     comprueba tests/contraste.test.js. Directamente sobre el fondo, el texto solo puede ser ciruela. */
+  --fondo-tarjeta: rgb(255 253 249 / 0.64);
+  --fondo-barra: rgb(255 253 249 / 0.8); /* por debajo pasa texto: algo más densa */
+  --borde-tarjeta: rgb(255 255 255 / 0.85);
+  --cristal: blur(16px);
+  --sombra-tarjeta: 0 0.5rem 1.75rem rgb(59 49 71 / 0.09);
   --color-texto: var(--ciruela);
   --color-texto-suave: var(--lirio);
   --color-accion: var(--lirio);
@@ -47,6 +55,7 @@
   /* Formas */
   --radio-m: 0.75rem;
   --radio-l: 1rem;
+  --radio-xl: 1.375rem;
   --radio-total: 999px;
   --sombra: 0 0.25rem 1.25rem rgb(59 49 71 / 0.14); /* solo en lo que flota */
 
@@ -55,4 +64,22 @@
   --ancho-contenido: 70rem;
 
   --transicion: 160ms ease;
+}
+
+/* Sin desenfoque, o si se pide menos transparencia o más contraste, las tarjetas son opacas. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --fondo-tarjeta: var(--nata);
+    --fondo-barra: var(--nata);
+    --borde-tarjeta: var(--linea);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root {
+    --fondo-tarjeta: var(--nata);
+    --fondo-barra: var(--nata);
+    --borde-tarjeta: var(--lirio);
+    --cristal: none;
+  }
 }

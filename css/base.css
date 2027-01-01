@@ -19,6 +19,32 @@ body {
   line-height: 1.5;
 }
 
+/* El cuadro del mes, quieto detrás de todo, con su velo crema. */
+.fondo {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+}
+
+.fondo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fondo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(243 238 233 / var(--velo));
+}
+
+@media (forced-colors: active) {
+  .fondo {
+    display: none;
+  }
+}
+
 h1,
 h2,
 h3,
