@@ -21,7 +21,7 @@ function crearResumen(titulo, { tareas, objetivos, otros, dias, imagenes, ultimo
     "section",
     { class: "resumen-datos" },
     crear("h2", {}, titulo),
-    crear("p", { class: "texto-suave" }, ultimoDia ? `Usado por última vez el ${formatearFecha(ultimoDia)}.` : "Aún sin usar."),
+    crear("p", { class: "texto-suave" }, ultimoDia ? `Usado por última vez el ${formatearFecha(ultimoDia)}.` : "Sin ningún día marcado."),
     crear("ul", {}, ...lineas.map((linea) => crear("li", {}, linea))),
     imagenes ? crear("p", { class: "texto-suave" }, donde === "aqui" ? `Tus ${contar(imagenes, "imagen propia", "imágenes propias")} no se suben: siguen solo en este dispositivo.` : `${contar(imagenes, "imagen propia", "imágenes propias")} en otro dispositivo.`) : "",
   );

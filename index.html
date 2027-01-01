@@ -2,6 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <!-- Todo sale del propio sitio y solo se conecta a Supabase. Sin scripts en línea: si se cambia el proyecto en
+       js/datos/conexion.js, hay que cambiarlo también aquí (lo vigila tests/seguridad.test.js). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://zaxbzkdqxzrnysscdkdp.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Organiza tu vida por horas totales, no por horarios.">
   <meta name="theme-color" content="#f3eee9">
