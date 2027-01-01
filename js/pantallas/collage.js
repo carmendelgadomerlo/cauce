@@ -9,7 +9,7 @@ import { cargarFoto } from "./fotos.js";
 const CIEN = ANCHO / 100; // Uno por ciento del ancho: la medida de las letras y de los adornos.
 const PAPEL = "#fffaf0";
 const TINTA = "#3b3147";
-const FUENTE = '"Nunito Sans", sans-serif';
+const FUENTE = "Jost, sans-serif";
 const FUENTE_TITULO = "Italiana, serif";
 const FALTA = "La imagen no está en este dispositivo";
 

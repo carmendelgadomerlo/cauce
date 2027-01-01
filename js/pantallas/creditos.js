@@ -21,7 +21,7 @@ const CUADROS = [
 ];
 const FUENTES = [
   { nombre: "Italiana", autor: "© 2011 Santiago Orozco", licencia: "assets/fuentes/italiana/OFL.txt" },
-  { nombre: "Nunito Sans", autor: "© 2016 The Nunito Sans Project Authors", licencia: "assets/fuentes/nunito-sans/OFL.txt" },
+  { nombre: "Jost", autor: "© 2020 The Jost Project Authors", licencia: "assets/fuentes/jost/OFL.txt" },
 ];
 
 const crearEnlace = (href, texto) => crear("a", { href, target: "_blank", rel: "noopener noreferrer" }, texto);

@@ -52,7 +52,9 @@ cauce/
 - `js/datos/copia.js` comprueba las copias que se restauran, también las antiguas. Si cambias la forma de los datos, actualízalo junto con `crearDatosVacios`, la demo y la migración.
 - `js/plan/rutinas.js` prepara lo que toca cada día sin sumar horas (suplementos y skincare). Cada día guarda su propia lista. Lo que va por semana lleva `porSemana` y no cuenta como previsto.
 - En Inicio nada sale dos veces: un recordatorio está en «Hoy» o en «Para no tenerlo en la cabeza» (`recordatoriosDeInicio`).
-- El cuadro del mes va de fondo en toda la app. El texto que cae directamente sobre él va en ciruela; `tests/contraste.test.js` vigila los contrastes. En el móvil las tarjetas no llevan desenfoque.
+- El cuadro del mes va de fondo en toda la app. El texto que cae directamente sobre él usa `--color-texto`. `--fondo-tarjeta` es un degradado: va en `background`. El lirio y la hoja son para rellenos y bordes; el texto usa `--color-enlace` y `--color-hecho-texto`. En el móvil las tarjetas no llevan desenfoque.
+- `tests/contraste.test.js` comprueba 4,5:1 con los colores medidos de cada cuadro (`tests/ayudas/colores-cuadros.json`). Si cambias un cuadro, mídelo otra vez con `tests/ayudas/medir-cuadros.js`. El mes que no llegue lleva su propio velo en `VELOS`, y su encuadre en las cabeceras está en `ENCUADRES` (`cuadros.js`).
+- La letra de los textos es Jost y la de los títulos, Italiana. Nada baja de 14 px.
 - Los números y las barras de Estadísticas los mueve `js/pantallas/contar.js`, una vez al entrar.
 - `js/pantallas/dibujos.js` pone el vaso y la figura de deporte. Las figuras de `assets/deporte/` son de la autora: no las redibujes.
 - El mes del calendario se calcula en `js/plan/calendario.js`. `js/plan/ics.js` crea los archivos para el calendario del móvil.
@@ -65,7 +67,7 @@ cauce/
 - `js/plan/recolocacion.js` mueve una vez al día las tareas sin hacer y guarda qué movió, para avisar y deshacer. `js/plan/opciones.js` calcula qué hacer cuando un objetivo no cabe; no cambia nada hasta que se elige.
 - `js/plan/energia.js` busca patrones por día de la semana, que `reparto.js` usa si no retrasan nada. `js/plan/aligerar.js` pasa a otros días lo exigente de hoy, solo cuando se pide.
 - Un proyecto convertido guarda el `objetivoId` de su objetivo, y sus horas se cambian solo allí. En pausa o terminado, `reparto.js` no las reparte.
-- El cuadro del mes lo pone `crearCabecera`, con `js/pantallas/cuadros.js`. Si cambias un cuadro, actualiza `assets/cuadros/CREDITOS.md` y `js/pantallas/creditos.js`. El velo no baja de 0,72 bajo el texto.
+- El cuadro del mes lo pone `crearCabecera`, con `js/pantallas/cuadros.js`. Si cambias un cuadro, actualiza `assets/cuadros/CREDITOS.md` y `js/pantallas/creditos.js`. El velo ciruela no baja de 0,66 bajo el texto.
 - Los días se guardan como texto `2026-12-30` y se calculan con `js/plan/fechas.js`.
 - `supabase/migrations/` tiene el esquema. Una migración ya aplicada no se edita: se añade otra. Una tabla nueva necesita RLS, sus cuatro reglas, los permisos y una fila en `supabase/pruebas/rls.sql`. Un campo nuevo en los datos necesita su columna: lo vigila `tests/esquema.test.js`.
 - Rutas siempre relativas: GitHub Pages publica la web en una subcarpeta.

@@ -115,7 +115,9 @@ function crearDias(almacen, dias, semanas, recargar, { hasta = aClave(new Date()
     const primeroDeMes = semana.find((dia) => dia?.endsWith("-01"));
     if (!primeroDeMes) return;
     const etiqueta = crear("span", { class: "dias__mes" }, formatoMes.format(deClave(primeroDeMes)));
-    etiqueta.style.gridColumnStart = indice + (conDias ? 2 : 1);
+    // En las últimas semanas el nombre no cabe hacia la derecha: se pega al borde.
+    if (indice > semanas.length - 4) etiqueta.classList.add("dias__mes--final");
+    else etiqueta.style.gridColumnStart = indice + (conDias ? 2 : 1);
     meses.append(etiqueta);
   });
   rejilla.append(meses);

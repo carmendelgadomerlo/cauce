@@ -226,7 +226,7 @@
 
 .frase {
   max-width: 36rem;
-  font-size: 0.9375rem;
+  font-size: var(--texto-m);
   line-height: 1.4;
 }
 
@@ -254,7 +254,7 @@ button.frase__texto {
 .frase cite {
   display: block;
   margin-top: 0.125rem;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-style: normal;
 }
 
@@ -592,6 +592,16 @@ button.frase__texto {
   white-space: nowrap;
 }
 
+/* En un móvil estrecho, el texto pasa a dos líneas en vez de pisar los botones. */
+@media (max-width: 24rem) {
+  .contador p {
+    min-width: 0;
+    line-height: 1.25;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+
 .portada-libro {
   display: flex;
   flex-direction: column;
@@ -626,9 +636,9 @@ button.frase__texto {
 }
 
 .portada-libro__autor {
-  max-height: 2rem;
+  max-height: 2.6em; /* dos líneas */
   overflow: hidden;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -808,12 +818,17 @@ button.frase__texto {
 .dias__mes {
   grid-row: 1;
   grid-column-end: span 4;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.dias__mes--final {
+  grid-column: span 4 / -1;
+  justify-self: end;
 }
 
 .dias__dia {
   align-self: center;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1;
 }
 
@@ -1003,7 +1018,7 @@ button.frase__texto {
   align-items: center;
   justify-content: center;
   min-height: 4.25rem;
-  padding: var(--espacio-s) 0;
+  padding: var(--espacio-s) 0.1875rem;
   border: 2px solid var(--color-accion);
   border-radius: var(--radio-m);
   background: transparent;
@@ -1041,7 +1056,7 @@ button.frase__texto {
 }
 
 .energia__nombre {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.2;
 }
 

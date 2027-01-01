@@ -46,8 +46,8 @@
 
   /* Tipografía */
   --fuente-titulos: "Italiana", Georgia, serif;
-  --fuente-texto: "Nunito Sans", system-ui, sans-serif;
-  --texto-s: 0.875rem;
+  --fuente-texto: "Jost", system-ui, sans-serif;
+  --texto-s: 0.9375rem; /* Jost se ve pequeña: nada baja de 14 px (0,875rem) */
   --texto-m: 1rem;
   --texto-l: 1.25rem;
   --texto-xl: 2.25rem;

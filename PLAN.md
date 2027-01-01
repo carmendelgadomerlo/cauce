@@ -78,11 +78,11 @@ Profesional, sereno e intuitivo. **El color lo pone el cuadro de Monet de cada m
 | Bien | `#7f9fb8` | Solo en «Tus días» |
 
 - Define los colores como variables CSS.
-- Tipografía Italiana para el nombre y los títulos. Para el resto, Nunito Sans. Guarda las fuentes en el proyecto, no las cargues de otra web.
+- Tipografía Italiana para el nombre y los títulos. Para el resto, Jost, nunca por debajo de 14 px y con las cifras alineadas. Guarda las fuentes en el proyecto, no las cargues de otra web.
 - Primero móvil (desde 360 px), luego ordenador.
 - El logo solo aparece en la portada, en la Entrada y como icono de la app.
-- La cabecera lleva el cuadro del mes a todo lo ancho. En Inicio mide al menos 320 px de alto; en las demás pantallas es baja. En Calendario, el cuadro va en el mes que se está mirando.
-- El texto de la cabecera va sobre el cuadro con un velo ciruela que nunca baja de 0,72 bajo las letras: así pasa de 4,5:1 con cualquier cuadro. El resto del texto va siempre sobre fondo liso.
+- La cabecera lleva el cuadro del mes a todo lo ancho. En Inicio mide 240 px de alto en el ordenador y unos 208 en el móvil; en las demás pantallas es más baja. Cada cuadro tiene su encuadre, con lo más luminoso a la derecha. En Calendario, el cuadro va en el mes que se está mirando.
+- El texto de la cabecera va sobre el cuadro con un velo ciruela que nunca baja de 0,66 bajo las letras y desaparece hacia la derecha. El resto va en tarjetas de cristal, y los formularios y ventanas, sobre fondo opaco. Una prueba comprueba 4,5:1 con los colores reales de los 12 cuadros.
 - Animaciones cortas y con sentido. Con `prefers-reduced-motion`, ninguna.
 - Contraste mínimo 4,5:1, foco visible en botones, enlaces y campos, botones de al menos 44 px, todo usable con teclado y respeto a `prefers-reduced-motion`.
 - Al cambiar de pantalla, el foco pasa al título para el teclado y los lectores, pero el título no lleva recuadro.

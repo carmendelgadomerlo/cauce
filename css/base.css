@@ -16,6 +16,7 @@ body {
   color: var(--color-texto);
   font-family: var(--fuente-texto);
   font-size: var(--texto-m);
+  font-variant-numeric: tabular-nums; /* las cifras ocupan lo mismo y quedan en columna */
   line-height: 1.5;
 }
 
