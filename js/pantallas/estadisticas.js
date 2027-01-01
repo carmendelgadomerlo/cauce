@@ -3,6 +3,7 @@ import { textoVasos } from "../modulos/agua.js";
 import { DIAS } from "../modulos/colecciones.js";
 import { deClave } from "../plan/fechas.js";
 import { crearFila, crearVacio, crearVolver, crearBarra, montarPantalla, textoHoras } from "./comunes.js";
+import { animarMedidas } from "./contar.js";
 import { crearAnio } from "./dias.js";
 import { textoMarcados, textoPasos } from "./rutinas.js";
 
@@ -21,6 +22,7 @@ const PERIODOS = [
 ];
 
 export function mostrarEstadisticas(contenedor, almacen) {
+  let entrando = true; // Las barras solo crecen al entrar, no al volver a pintar ni al cambiar de periodo.
   return montarPantalla(contenedor, {
     titulo: "Estadísticas",
     lineas: [crear("p", {}, "Cada semana es distinta. Esto es solo una foto."), crearVolver("#/mas", "Más")],
@@ -29,7 +31,10 @@ export function mostrarEstadisticas(contenedor, almacen) {
     error: "No he podido cargar tus estadísticas",
     pedir: async () => ({ datos: await almacen.cargarEstadisticas(), dias: await almacen.cargarDias() }),
     pintar: ({ datos, dias }, { recargar }) => {
-      const partes = crearEstadisticas(datos);
+      const medidas = [];
+      const partes = crearEstadisticas(datos, medidas);
+      if (entrando) animarMedidas(medidas);
+      entrando = false;
       // Un año vacío no dice nada: sale cuando hay algún día con algo hecho.
       if (dias && Object.keys(dias).length) partes.push(crearAnio(almacen, dias, recargar));
       return partes;
@@ -37,15 +42,16 @@ export function mostrarEstadisticas(contenedor, almacen) {
   });
 }
 
-function crearEstadisticas(datos) {
+/** `medidas` se llena con las barras y los números del primer periodo, para moverlos al entrar. */
+function crearEstadisticas(datos, medidas) {
   if (!datos) return [crearVacio("Aún no hay datos", "Cuando lleves unos días, verás aquí lo que has hecho.")];
 
-  const energia = datos.energia ? [crearEnergia(datos.energia)] : [];
+  const energia = datos.energia ? [crearEnergia(datos.energia, medidas)] : [];
   // Puede haber energía marcada y nada más.
   if (!datos.semana) return energia;
 
   const resultado = crear("div", { class: "dos-columnas" });
-  const elegir = (periodo) => resultado.replaceChildren(...crearPeriodo(periodo, datos[periodo.id]));
+  const elegir = (periodo) => resultado.replaceChildren(...crearPeriodo(periodo, datos[periodo.id], medidas));
 
   const opciones = PERIODOS.map((periodo, indice) => {
     const control = crear("input", { class: "segmento__control", type: "radio", name: "periodo", value: periodo.id });
@@ -62,33 +68,40 @@ function crearEstadisticas(datos) {
   ];
 }
 
-function crearPeriodo({ titulo, etiqueta }, tramos) {
+function crearPeriodo({ titulo, etiqueta }, tramos, medidas) {
   const horas = tramos.map(({ fecha, hechos, minutos }) => ({ fecha, hechos, total: minutos }));
   const rutina = (id) => tramos.map((tramo) => ({ fecha: tramo.fecha, hechos: tramo[id].hechos, total: tramo[id].previstos }));
   const partes = [
-    ...crearMedida(titulo, etiqueta, horas, { nombre: "Horas", texto: textoHoras }),
-    ...crearMedida(titulo, etiqueta, rutina("sinTiempo"), { nombre: "Tareas sin tiempo", texto: textoMarcados }),
-    ...crearMedida(titulo, etiqueta, rutina("paginas"), { nombre: "Páginas", texto: (hechas, total) => `${hechas} de ${total} páginas` }),
-    ...crearMedida(titulo, etiqueta, rutina("agua"), { nombre: "Vasos de agua", texto: textoVasos }),
-    ...crearMedida(titulo, etiqueta, rutina("suplementos"), { nombre: "Suplementos", texto: textoMarcados }),
-    ...crearMedida(titulo, etiqueta, rutina("skincare"), { nombre: "Skincare", texto: textoPasos }),
+    ...crearMedida(titulo, etiqueta, horas, { nombre: "Horas", texto: textoHoras, medidas }),
+    ...crearMedida(titulo, etiqueta, rutina("sinTiempo"), { nombre: "Tareas sin tiempo", texto: textoMarcados, medidas }),
+    ...crearMedida(titulo, etiqueta, rutina("paginas"), { nombre: "Páginas", texto: (hechas, total) => `${hechas} de ${total} páginas`, medidas }),
+    ...crearMedida(titulo, etiqueta, rutina("agua"), { nombre: "Vasos de agua", texto: textoVasos, medidas }),
+    ...crearMedida(titulo, etiqueta, rutina("suplementos"), { nombre: "Suplementos", texto: textoMarcados, medidas }),
+    ...crearMedida(titulo, etiqueta, rutina("skincare"), { nombre: "Skincare", texto: textoPasos, medidas }),
   ];
   return partes.length ? partes : [crearVacio(titulo, "No había nada previsto.")];
 }
 
 /** Resumen y detalle de una medida: horas, vasos, suplementos o pasos. Lo hecho a medias cuenta su parte. */
-function crearMedida(titulo, etiqueta, tramos, { nombre, texto }) {
+function crearMedida(titulo, etiqueta, tramos, { nombre, texto, medidas }) {
   const total = tramos.reduce((suma, tramo) => suma + tramo.total, 0);
   const hechos = tramos.reduce((suma, tramo) => suma + tramo.hechos, 0);
   if (total === 0) return [];
+  const barra = crearBarra(`${nombre}, en total`, hechos, total);
+  const numero = crear("p", { class: "texto-grande" }, texto(hechos, total));
+  medidas.push({ barra, numero, hechos, textoDe: (parte) => texto(parte, total) });
+  const anotar = (fila, tramo) => {
+    medidas.push({ barra: fila.querySelector("progress"), hechos: tramo.hechos });
+    return fila;
+  };
   return [
     crear(
       "section",
       { class: "tarjeta" },
       crear("h2", {}, nombre),
       crear("p", { class: "texto-suave" }, titulo),
-      crear("p", { class: "texto-grande" }, texto(hechos, total)),
-      crearBarra(`${nombre}, en total`, hechos, total),
+      numero,
+      barra,
       crear("p", { class: "texto-suave" }, `Has hecho el ${Math.round((hechos / total) * 100)} % de lo previsto.`),
     ),
     crear(
@@ -101,7 +114,7 @@ function crearMedida(titulo, etiqueta, tramos, { nombre, texto }) {
         ...tramos
           .filter((tramo) => tramo.total > 0)
           .map((tramo) =>
-            crearFila({ titulo: etiqueta(deClave(tramo.fecha)), hechos: tramo.hechos, minutos: tramo.total, texto, unidad: nombre }),
+            anotar(crearFila({ titulo: etiqueta(deClave(tramo.fecha)), hechos: tramo.hechos, minutos: tramo.total, texto, unidad: nombre }), tramo),
           ),
       ),
     ),
@@ -109,7 +122,7 @@ function crearMedida(titulo, etiqueta, tramos, { nombre, texto }) {
 }
 
 /** Energía media de cada día de la semana. Son observaciones, no consejos. */
-function crearEnergia({ registros, medias, altos, bajos }) {
+function crearEnergia({ registros, medias, altos, bajos }, medidas) {
   const tarjeta = crear("section", { class: "tarjeta" }, crear("h2", {}, "Tu energía"));
   if (!medias) {
     const llevas = `Llevas ${registros} ${registros === 1 ? "registro" : "registros"}.`;
@@ -135,6 +148,7 @@ function crearEnergia({ registros, medias, altos, bajos }) {
       ),
     ),
   );
+  tarjeta.querySelectorAll("progress").forEach((barra, indice) => medidas.push({ barra, hechos: medias[indice].media }));
   return tarjeta;
 }
 
