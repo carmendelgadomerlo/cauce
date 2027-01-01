@@ -2,7 +2,6 @@
 import { aClave, diaSemana, limitesSemana, sumarDias } from "../plan/fechas.js";
 import { conDias, sumarMeses } from "../plan/renovaciones.js";
 import { rutinasPrevistas } from "../plan/rutinas.js";
-import { LAMINAS } from "../modulos/laminas.js";
 import { clavesDe } from "../plan/tablero.js";
 import { crearDatosVacios } from "./almacen.js";
 
@@ -126,11 +125,8 @@ export function crearDatosDemo(ahora = new Date()) {
 
   const libro = (datos) => ({ autor: "", estado: "pendiente", paginasTotales: 0, paginaActual: 0, paginas: 0, ...datos });
 
-  const pieza = (id, mes, objetivoId = null) => {
-    const { id: foto, nombre: texto } = LAMINAS.find((una) => una.id === `cuadro-${mes}`);
-    return { id, tipo: "foto", texto, foto, objetivoId };
-  };
-  const palabra = (id, texto, objetivoId = null) => ({ id, tipo: "texto", texto, foto: null, objetivoId });
+  const meta = (id, dibujo, texto, objetivoId = null) => ({ id, tipo: "foto", texto, foto: `meta-${dibujo}`, objetivoId });
+  const frase = (id, texto, fondo = null) => ({ id, tipo: "texto", texto, foto: fondo, objetivoId: null });
   const claves = clavesDe(hoy);
 
   const datos = {
@@ -177,13 +173,19 @@ export function crearDatosDemo(ahora = new Date()) {
       { id: "cafe", nombre: "Café", estado: "acaba" },
       { id: "arroz", nombre: "Arroz", estado: "hay" },
     ],
-    // Con las láminas de la app.
     tablero: {
       [claves.anual]: {
-        plantilla: "mosaico",
-        piezas: [pieza("p1", "05", "fotos"), palabra("p2", "Más tardes al aire libre"), pieza("p3", "08"), pieza("p4", "10"), palabra("p5", "Hablar inglés sin miedo", "ingles"), pieza("p6", "03")],
+        plantilla: "destacada",
+        piezas: [
+          meta("p1", "crear", "Mi exposición de fotos", "fotos"),
+          meta("p2", "idiomas", "Hablar inglés sin miedo", "ingles"),
+          meta("p3", "playa", "Nadar a crol sin parar", "nadar"),
+          meta("p4", "huerto", "Comer tomates de mi terraza"),
+          frase("p5", "Más tardes al aire libre", "cuadro-10"),
+          meta("p6", "viaje", "Ver los fiordos en tren"),
+        ],
       },
-      [claves.semestral]: { plantilla: "destacada", piezas: [pieza("s1", "07"), palabra("s2", "Con calma"), pieza("s3", "02")] },
+      [claves.semestral]: { plantilla: "cuadricula", piezas: [meta("s1", "leer-mujer", "Leer tres novelas", "novelas"), meta("s2", "calma-mujer", "Domingos sin prisa"), frase("s3", "Con calma")] },
     },
     animo,
     citas: [

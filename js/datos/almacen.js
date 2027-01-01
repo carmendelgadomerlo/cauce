@@ -28,7 +28,7 @@ import {
   recolocarAlDia,
 } from "../plan/recolocacion.js";
 import { avanceSemanal, bloquesDe, crearAligerado, estaParado, minutosOcupados, ponerAlDia, repartir } from "../plan/reparto.js";
-import { apuntarSubida, calcularMontana, compararSubida, crearSubidas } from "../plan/montana.js";
+import { apuntarSubida, calcularMontana, compararSubida, crearSubidas, estaConseguido } from "../plan/montana.js";
 import { crearFrase, fraseDeHoy, ponerFraseAlDia } from "../plan/frases.js";
 import { conDias, deshacerHecha, marcarHecha, recordatoriosDeInicio } from "../plan/renovaciones.js";
 import { ponerReposicionAlDia } from "../plan/reponer.js";
@@ -63,7 +63,7 @@ export function crearDatosVacios() {
     citas: [],
     guardados: [],
     compra: [],
-    tablero: {}, // un collage por año y otro por semestre; ver js/plan/tablero.js
+    tablero: {}, // las metas de cada año y de cada semestre; ver js/plan/tablero.js
     ampliados: {}, // { "2026-12-30": 360 }: días con más horas de las habituales
     energia: {}, // { "2026-12-30": 3 }
     actividades: {}, // { "2026-12-30": [lo que ponen los módulos ese día] }
@@ -169,7 +169,24 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
     return [...orden.filter((id) => activas.includes(id)), ...activas.filter((id) => !orden.includes(id))];
   }
 
-  const album = crearAlbum({ leer, cambiar, hoy, fotos, crearId });
+  /** Tablero de una clave. `conseguida`: si la pieza abre un objetivo ya conseguido. Se calcula, no se guarda. */
+  function tableroDe(datos, clave) {
+    const { plantilla, piezas } = datos.tablero[clave] ?? crearTablero();
+    const conseguidos = new Set(datos.objetivos.filter((objetivo) => estaConseguido({ ...objetivo, hechos: minutosHechos(datos, objetivo) })).map(({ id }) => id));
+    return { clave, plantilla, piezas: piezas.map((pieza) => ({ ...pieza, conseguida: conseguidos.has(pieza.objetivoId) })) };
+  }
+
+  const album = crearAlbum({ leer, cambiar, hoy, fotos, crearId, tableroDe });
+
+  /** Añade un objetivo y enciende Visión, que es donde se ve. */
+  function anadirObjetivo(datos, objetivo) {
+    const nuevo = { id: crearId(), ...limpiar("objetivos", objetivo) };
+    if (nuevo.minutosSemana) nuevo.semanalDesde = hoy();
+    datos.objetivos.push(nuevo);
+    const { modulos } = datos.preferencias;
+    if (!modulos.includes("vision")) modulos.push("vision");
+    return nuevo.id;
+  }
 
   /** Guarda una cita y enciende el calendario, que es donde se ve. */
   function anadirCita(datos, cita) {
@@ -289,7 +306,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
         sinFecha: modulos.includes("renovaciones") ? datos.renovaciones.filter((una) => !una.hecha && !una.fecha).length : 0,
         guardados: modulos.includes("guardados") ? { ...sugerirGuardados(datos.guardados, fecha), total: datos.guardados.length } : null,
         compra: modulos.includes("compra") ? datos.compra : [],
-        tablero: modulos.includes("vision") ? (datos.tablero[clavesDe(fecha).anual] ?? crearTablero()) : null,
+        tablero: modulos.includes("vision") ? tableroDe(datos, clavesDe(fecha).anual) : null,
         reposiciones: datos.suplementos.filter(({ reponer, avisado }) => reponer && avisado).map(({ nombre, quedan }) => ({ nombre, quedan })),
         montana: modulos.includes("vision") ? montanaDe(datos, "anual") : null,
         dias: modulos.includes("dias") ? resultadosHasta(datos, fecha) : null,
@@ -481,22 +498,27 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
       await album.borrarFoto(foto);
     },
 
-    /** Crea un objetivo a partir de un proyecto y los enlaza. Activa Visión, que es donde se ve. */
+    /** Crea un objetivo a partir de una pieza del tablero y los enlaza. */
+    async convertirPieza(clave, id, objetivo) {
+      return cambiar((datos) => {
+        const pieza = datos.tablero[clave]?.piezas.find((una) => una.id === id);
+        if (!pieza || pieza.objetivoId) throw new Error("Esta meta ya no está o ya es un objetivo.");
+        pieza.objetivoId = anadirObjetivo(datos, objetivo);
+        return pieza.objetivoId;
+      });
+    },
+
+    /** Crea un objetivo a partir de un proyecto y los enlaza. */
     async convertirProyecto(id, objetivo) {
       return cambiar((datos) => {
         const proyecto = buscar(datos, "proyectos", id);
         if (proyecto.objetivoId) throw new Error("Este proyecto ya es un objetivo.");
-        const nuevo = { id: crearId(), ...limpiar("objetivos", objetivo) };
-        if (nuevo.minutosSemana) nuevo.semanalDesde = hoy();
-        datos.objetivos.push(nuevo);
-        proyecto.objetivoId = nuevo.id;
+        proyecto.objetivoId = anadirObjetivo(datos, objetivo);
         // Lo que ya se había apuntado en el proyecto cuenta para el objetivo.
         for (const actividad of Object.values(datos.actividades).flat()) {
-          if (actividad.clave === `proyectos:${id}`) actividad.objetivoId = nuevo.id;
+          if (actividad.clave === `proyectos:${id}`) actividad.objetivoId = proyecto.objetivoId;
         }
-        const { modulos } = datos.preferencias;
-        if (!modulos.includes("vision")) modulos.push("vision");
-        return nuevo.id;
+        return proyecto.objetivoId;
       });
     },
 

@@ -935,126 +935,228 @@
   margin-top: 0;
 }
 
-/* Cada fila se reparte el ancho entre sus piezas: con cualquier número queda sin huecos. */
+/* Todas las filas miden lo mismo: dos piezas por fila en móvil y tres en ordenador. */
 .tablero {
-  --alto-pieza: 9rem;
-
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: var(--espacio-s);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .tablero__pieza {
   position: relative;
-  flex: 1 1 30%;
-  min-width: 0;
-  height: var(--alto-pieza);
   overflow: hidden;
+  border: 1px solid var(--linea);
   border-radius: var(--radio-l);
-  background: var(--color-accion);
-  color: var(--nata);
+  background: var(--color-tarjeta);
 }
 
-.tablero__pieza a {
-  display: block;
+.tablero__contenido {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
   color: inherit;
+  font: inherit;
+  text-align: center;
   text-decoration: none;
 }
 
-.tablero__pieza a:focus-visible {
-  border-radius: inherit;
-  outline-color: var(--nata);
+a.tablero__contenido,
+button.tablero__contenido {
+  cursor: pointer;
+}
+
+a.tablero__contenido:focus-visible,
+button.tablero__contenido:focus-visible {
   outline-offset: -5px;
 }
 
-.tablero__pieza--texto:nth-child(3n + 1) {
-  background: var(--ciruela);
-}
-
-.tablero__pieza--texto:nth-child(3n + 2) {
-  background: var(--color-hecho);
-}
-
-.tablero__foto {
-  display: block;
+.tablero__foto,
+.tablero__falta {
+  flex: none;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--bruma);
+}
+
+.tablero__foto--lamina {
   object-fit: cover;
   object-position: center 25%; /* en las verticales, lo importante suele estar arriba */
 }
 
-.tablero__texto,
+/* Las propias se ven enteras, sea cual sea su forma. */
+.tablero__foto--imagen {
+  object-fit: contain;
+}
+
 .tablero__falta {
   display: grid;
   place-content: center;
-  height: 100%;
   padding: var(--espacio-s);
-  font-family: var(--fuente-titulos);
-  font-size: 1.375rem;
-  line-height: 1.2;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.tablero__falta {
-  font-family: inherit;
   font-size: var(--texto-s);
 }
 
-/* Mosaico: anchos distintos en cada fila. */
-.tablero--mosaico .tablero__pieza:nth-child(5n + 1) {
-  flex-basis: 55%;
+.tablero__texto,
+.tablero__frase {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-xs);
+  padding: var(--espacio-s);
+  line-height: 1.3;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
-.tablero--mosaico .tablero__pieza:nth-child(5n + 4) {
-  flex-basis: 38%;
+.tablero__texto {
+  font-weight: 700;
 }
 
-/* Una grande: la primera, a todo lo ancho. */
+.tablero__marca {
+  color: var(--color-hecho);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-s);
+  font-weight: 400;
+}
+
+.tablero__pieza--frase {
+  border: 0;
+  background: var(--color-accion);
+  color: var(--nata);
+}
+
+.tablero__pieza--frase:nth-child(4n + 1) {
+  background: var(--ciruela);
+}
+
+.tablero__pieza--frase:nth-child(4n + 2) {
+  background: var(--color-hecho);
+}
+
+.tablero__pieza--frase .tablero__contenido:focus-visible {
+  outline-color: var(--nata);
+}
+
+.tablero__pieza--frase .tablero__marca {
+  color: inherit;
+}
+
+.tablero__frase {
+  position: relative;
+  min-height: 8rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.tablero__fondo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Velo ciruela: hasta sobre blanco, el texto llega a 5:1 de contraste. */
+.tablero__fondo + .tablero__frase {
+  background: rgb(59 49 71 / 0.72);
+}
+
+/* Una grande: la primera ocupa todo el ancho en móvil, con su propio alto, y cuatro huecos en ordenador. */
+.tablero--destacada {
+  grid-template-rows: auto;
+}
+
 .tablero--destacada .tablero__pieza:first-child {
-  flex-basis: 100%;
-  height: calc(var(--alto-pieza) * 1.7);
+  grid-column: span 2;
+}
+
+.tablero--destacada .tablero__pieza:first-child .tablero__texto {
+  font-size: var(--texto-l);
+}
+
+.tablero--destacada .tablero__pieza:first-child .tablero__frase {
+  font-size: 2rem;
 }
 
 @media (min-width: 48rem) {
-  .tablero:not(.tablero--mini) {
-    --alto-pieza: 14rem;
+  .tablero {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .tablero--cuadricula:not(.tablero--mini) .tablero__pieza {
-    flex-basis: 22%;
+  .tablero--destacada {
+    grid-template-rows: none;
+  }
+
+  .tablero--destacada .tablero__pieza:first-child {
+    grid-row: span 2;
+  }
+
+  .tablero:not(.tablero--mini) {
+    gap: var(--espacio-m);
   }
 
   .tablero:not(.tablero--mini) .tablero__texto {
+    padding: var(--espacio-m);
+  }
+
+  .tablero:not(.tablero--mini) .tablero__frase {
+    padding: var(--espacio-m);
     font-size: 2rem;
   }
 }
 
-.tablero--mini {
-  --alto-pieza: 6rem;
-}
-
 .tablero--mini .tablero__texto {
-  font-size: 1rem;
+  font-size: var(--texto-s);
 }
 
-textarea.campo {
-  padding: var(--espacio-s) var(--espacio-m);
-  font: inherit;
-  resize: vertical;
+.tablero--mini .tablero__frase {
+  min-height: 6rem;
+  font-size: 1.125rem;
 }
 
-/* Láminas para elegir */
+.tablero__ejemplos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 10rem));
+  gap: var(--espacio-s);
+}
+
+.tablero__ejemplos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radio-m);
+}
+
+/* Dibujos y láminas para elegir */
+.pie-fijo {
+  position: sticky;
+  bottom: calc(-1 * var(--espacio-l)); /* el relleno de la ventana */
+  z-index: 1;
+  margin-bottom: calc(-1 * var(--espacio-l));
+  padding-block: var(--espacio-s) var(--espacio-m);
+  background: var(--color-tarjeta);
+}
+
 .laminas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
   gap: var(--espacio-s);
-  margin: 0;
-  padding: 0;
-  border: 0;
+}
+
+.laminas__tema {
+  margin: var(--espacio-m) 0 var(--espacio-xs);
+  color: var(--color-texto-suave);
 }
 
 .lamina {
@@ -1069,9 +1171,14 @@ textarea.campo {
 .lamina img {
   display: block;
   width: 100%;
-  height: 6rem;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   object-position: center 25%; /* en las verticales, lo importante suele estar arriba */
+}
+
+.lamina .lamina__liso {
+  aspect-ratio: 4 / 3;
+  background: var(--color-accion);
 }
 
 .lamina span {

@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { crearAlmacen, crearDatosVacios } from "../js/datos/almacen.js";
 import { crearPersistenciaMemoria } from "../js/datos/demo.js";
 import { crearFotosMemoria } from "../js/datos/fotos.js";
 import { LAMINAS, TEMAS_LAMINA } from "../js/modulos/laminas.js";
-import { clavesDe, esDeLaApp, describirEscena, nombreTablero, PIEZAS_MAXIMAS } from "../js/plan/tablero.js";
+import { DIBUJOS, dibujosPara } from "../js/modulos/metas.js";
+import { clavesDe, claveSiguiente, esDeLaApp, nombreTablero, PIEZAS_MAXIMAS, TEXTO_MAXIMO } from "../js/plan/tablero.js";
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 const crearImagen = (contenido = PNG, type = "image/png") => new Blob([contenido], { type });
@@ -20,6 +21,8 @@ test("cada día tiene su año y su semestre", () => {
   assert.deepEqual(clavesDe("2026-06-30"), { anual: "2026", semestral: "2026-1" });
   assert.deepEqual(clavesDe("2026-07-01"), { anual: "2026", semestral: "2026-2" });
   assert.equal(nombreTablero("2026-2"), "Segundo semestre de 2026");
+  assert.deepEqual(["anual", "semestral"].map((periodo) => claveSiguiente(periodo, "2026-12-01")), ["2027", "2027-1"]);
+  assert.equal(claveSiguiente("anual", "2026-11-30"), null);
 });
 
 test("añadir, ordenar, cambiar y quitar piezas; al quitar una foto también se borra el archivo", async () => {
@@ -78,15 +81,81 @@ test("la copia con fotos las recupera en otro navegador; sin ellas, se conserva 
   assert.equal(await sin.almacen.leerFoto(pieza.foto), null);
 });
 
-test("una lámina se guarda por su identificador: no ocupa como imagen propia ni se puede inventar", async () => {
+test("una meta guarda su dibujo y una frase su fondo, sin ocupar como imagen propia ni poder inventarlos", async () => {
   const { almacen, fotos } = abrir();
-  await almacen.guardarPieza("2026", { tipo: "foto", lamina: LAMINAS[0].id, texto: LAMINAS[0].nombre });
-  const [pieza] = (await almacen.cargarTablero("anual")).piezas;
-  assert.deepEqual([pieza.foto, pieza.texto, await almacen.contarFotos()], [LAMINAS[0].id, LAMINAS[0].nombre, 0]);
-  for (const lamina of ["cuadro-99", "../otra", ""]) await assert.rejects(almacen.guardarPieza("2026", { tipo: "foto", lamina }));
-  await assert.rejects(almacen.guardarPieza("2026", { tipo: "foto", lamina: LAMINAS[0].id }, crearImagen()));
-  await almacen.borrarPieza("2026", pieza.id);
+  await almacen.guardarPieza("2026", { tipo: "foto", imagen: "meta-casa", texto: "Una casa", objetivoId: "o1" });
+  await almacen.guardarPieza("2026", { tipo: "texto", imagen: LAMINAS[0].id, texto: "Con calma" });
+  const leer = async () => (await almacen.cargarTablero("anual")).piezas;
+  const [meta, frase] = await leer();
+  assert.deepEqual([meta.foto, frase.foto, await almacen.contarFotos()], ["meta-casa", LAMINAS[0].id, 0]);
+  await assert.rejects(almacen.guardarPieza("2026", { tipo: "foto", imagen: "meta-casa", texto: " " }));
+  for (const imagen of ["meta-otra", "../otra", "", LAMINAS[0].id]) await assert.rejects(almacen.guardarPieza("2026", { tipo: "foto", imagen, texto: "x" }), undefined, imagen);
+  await assert.rejects(almacen.guardarPieza("2026", { tipo: "texto", imagen: "meta-casa", texto: "x" }));
+  await assert.rejects(almacen.guardarPieza("2026", { tipo: "foto", imagen: "meta-casa", texto: "x" }, crearImagen()));
+
+  // Cambiar el dibujo, dejar el fondo como estaba y quitarlo.
+  await almacen.guardarPieza("2026", { id: meta.id, tipo: "foto", imagen: "meta-viaje", texto: "Viajar" });
+  await almacen.guardarPieza("2026", { id: frase.id, tipo: "texto", texto: "Sin prisa" });
+  assert.deepEqual((await leer()).map(({ texto, foto }) => [texto, foto]), [["Viajar", "meta-viaje"], ["Sin prisa", LAMINAS[0].id]]);
+  await almacen.guardarPieza("2026", { id: frase.id, tipo: "texto", imagen: null, texto: "Sin prisa" });
+  assert.equal((await leer())[1].foto, null);
   assert.deepEqual(await fotos.listar(), []);
+});
+
+test("una lámina suelta de antes se ve, se cambia y se quita", async () => {
+  const pieza = { id: "l1", tipo: "foto", texto: "Un árbol", foto: "lamina-casa-1", objetivoId: null };
+  const almacen = crearAlmacen(crearPersistenciaMemoria({ ...crearDatosVacios(), tablero: { 2026: { plantilla: "cuadricula", piezas: [pieza] } } }), () => new Date(2026, 10, 6));
+  await almacen.guardarPieza("2026", { id: "l1", tipo: "foto", texto: "Mi árbol" });
+  const [cambiada] = (await almacen.cargarTablero("anual")).piezas;
+  assert.deepEqual([cambiada.texto, cambiada.foto], ["Mi árbol", "lamina-casa-1"]);
+  await almacen.borrarPieza("2026", "l1");
+  assert.equal((await almacen.cargarTablero("anual")).piezas.length, 0);
+});
+
+test("convertir una meta en objetivo la enlaza una sola vez, y al conseguirlo lo dice sin guardarlo", async () => {
+  const { almacen } = abrir();
+  const titulo = "x".repeat(TEXTO_MAXIMO);
+  await almacen.guardarPieza("2026", { tipo: "foto", imagen: "meta-casa", texto: titulo });
+  const [{ id }] = (await almacen.cargarTablero("anual")).piezas;
+  const datos = { titulo, periodo: "anual", prioridad: "media", fechaLimite: "2026-12-31", minutos: 0, minutosSemana: 0 };
+  const objetivoId = await almacen.convertirPieza("2026", id, datos);
+  await assert.rejects(almacen.convertirPieza("2026", id, datos));
+  await almacen.marcarObjetivo(objetivoId, true);
+  const [pieza] = (await almacen.cargarTablero("anual")).piezas;
+  assert.deepEqual([pieza.objetivoId, pieza.conseguida], [objetivoId, true]);
+  assert.ok(!(await almacen.exportar()).includes("conseguida"));
+});
+
+test("en diciembre se puede empezar el tablero que viene, y los anteriores solo se miran", async () => {
+  const { almacen, reloj } = abrir();
+  assert.equal((await almacen.cargarTablero("anual")).siguiente, null);
+  reloj.ahora = new Date(2026, 11, 3, 10);
+  const { siguiente } = await almacen.cargarTablero("anual");
+  await almacen.guardarPieza(siguiente, { tipo: "foto", imagen: "meta-casa", texto: "Una casa" });
+  const que = async (clave) => (({ esActual, editable, piezas }) => [esActual, editable, piezas.length])(await almacen.cargarTablero("anual", clave));
+  assert.deepEqual([await que(siguiente), await que("2025")], [[false, true, 1], [false, false, 0]]);
+  reloj.ahora = new Date(2027, 0, 1, 10);
+  assert.deepEqual(await que(null), [true, true, 1]);
+});
+
+test("están los 22 dibujos, y cada uno tiene su archivo", () => {
+  const archivos = readdirSync(new URL("../assets/metas/", import.meta.url)).filter((uno) => uno.endsWith(".svg"));
+  assert.deepEqual(DIBUJOS.map(({ ruta }) => ruta.split("/").at(-1)).sort(), archivos.sort());
+  assert.equal(archivos.length, 22);
+  for (const { id } of DIBUJOS) assert.ok(esDeLaApp(id), id);
+});
+
+test("los dibujos que encajan con lo escrito salen primero, con la figura elegida", () => {
+  const primeros = (texto) => dibujosPara({ texto, figura: "mujer" }).filter(({ encaja }) => encaja).map(({ id }) => id);
+  const casos = { "Comprar un PISO": "meta-casa", "la hipoteca": "meta-casa", "Aprender inglés": "meta-idiomas", "Leer más libros": "meta-leer-mujer", "adoptar una perra": "meta-mascota" };
+  for (const [texto, id] of Object.entries(casos)) assert.deepEqual(primeros(texto), [id], texto);
+  assert.deepEqual(primeros("Marte"), [], "«mar» no está en «Marte»");
+  assert.equal(dibujosPara({ texto: "mi casa" })[0].id, "meta-casa");
+  // Con figura, una por meta. Sin ella, las dos, con nombres distintos.
+  assert.deepEqual(["mujer", "hombre", "ninguna", null].map((figura) => dibujosPara({ figura }).length), [18, 18, 22, 22]);
+  assert.equal(new Set(dibujosPara().map(({ nombre }) => nombre)).size, 22);
+  // El que ya tiene la pieza sale siempre.
+  assert.ok(dibujosPara({ figura: "mujer", actual: "meta-leer-hombre" }).some(({ id }) => id === "meta-leer-hombre"));
 });
 
 test("cada lámina tiene un tema de la lista, su archivo y sus créditos, y hay dos o más por tema", () => {
@@ -99,12 +168,4 @@ test("cada lámina tiene un tema de la lista, su archivo y sus créditos, y hay 
     assert.ok(TEMAS_LAMINA.includes(tema) && nombre, id);
     assert.ok(existsSync(new URL(`../${ruta}`, import.meta.url)), id);
   }
-});
-
-test("la descripción para la IA lleva solo lo escrito y siempre el mismo estilo", () => {
-  assert.equal(describirEscena("  \n "), "");
-  const [una, otra] = ["Una casa  con\nhuerto. ", "El mar"].map(describirEscena);
-  assert.match(una, /^Ilustración en acuarela suave de esta escena: Una casa con huerto\. /);
-  assert.equal(una.replace("Una casa con huerto", ""), otra.replace("El mar", ""));
-  for (const parte of [/de espaldas o sin rasgos/, /Sin texto/, /ciruela, coral/]) assert.match(una, parte);
 });

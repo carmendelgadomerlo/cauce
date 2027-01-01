@@ -2,10 +2,12 @@
 // Al añadir, primero se guarda la foto y después el dato; al borrar, al revés. Así, si algo
 // falla a medias, como mucho sobra una foto: nunca falta.
 import { esLamina } from "../modulos/laminas.js";
-import { clavesAnteriores, clavesDe, crearTablero, esClaveTablero, esDeLaApp, fotosUsadas, PIEZAS_MAXIMAS, PLANTILLAS, TEXTO_MAXIMO } from "../plan/tablero.js";
+import { buscarDibujo } from "../modulos/metas.js";
+import { clavesAnteriores, claveSiguiente, clavesDe, crearTablero, esClaveTablero, esDeLaApp, fotosUsadas, PIEZAS_MAXIMAS, PLANTILLAS, TEXTO_MAXIMO } from "../plan/tablero.js";
 import { aTexto, deTexto, revisarFoto } from "./fotos.js";
 
-export function crearAlbum({ leer, cambiar, hoy, fotos, crearId }) {
+/** `tableroDe`: el de una clave, con sus piezas conseguidas señaladas. */
+export function crearAlbum({ leer, cambiar, hoy, fotos, crearId, tableroDe }) {
   const borrarFoto = async (id) => {
     if (id && !esDeLaApp(id)) await fotos.borrar(id).catch(() => {}); // Una foto suelta no estorba.
   };
@@ -31,41 +33,50 @@ export function crearAlbum({ leer, cambiar, hoy, fotos, crearId }) {
   };
 
   return {
-    /** Tablero de un periodo, "anual" o "semestral". Con `clave`, uno anterior. */
+    /** Tablero de un periodo, "anual" o "semestral". Con `clave`, otro: los anteriores no se cambian. */
     async cargarTablero(periodo, clave = null) {
-      const { tablero, objetivos } = leer();
+      const datos = leer();
+      const { tablero, objetivos, preferencias } = datos;
       const actual = clavesDe(hoy())[periodo];
       const elegida = clave ?? actual;
+      const siguiente = claveSiguiente(periodo, hoy());
       return {
-        clave: elegida,
+        ...tableroDe(datos, elegida),
         esActual: elegida === actual,
-        ...(tablero[elegida] ?? crearTablero()),
+        editable: [actual, siguiente].includes(elegida),
+        siguiente,
+        figura: preferencias.figura,
         anteriores: clavesAnteriores(tablero, periodo, hoy()),
         objetivos: objetivos.map(({ id, titulo }) => ({ id, titulo })),
       };
     },
 
-    /** Añade una pieza o, con `id`, cambia la que hay. La imagen es una `lamina` o un `archivo` ya reducido. */
-    async guardarPieza(clave, { id, tipo, texto = "", objetivoId = null, lamina = null }, archivo = null) {
+    /**
+     * Añade una pieza o, con `id`, cambia la que hay. `imagen`: el dibujo de una meta o el fondo de una frase,
+     * que con null es un color liso. `archivo`: una imagen propia, ya reducida. Sin ninguna, se queda la que había.
+     */
+    async guardarPieza(clave, { id, tipo, texto = "", objetivoId = null, imagen }, archivo = null) {
       const limpio = String(texto).trim();
-      if (limpio.length > TEXTO_MAXIMO || (tipo === "texto" && !limpio)) throw new Error("Escribe un texto corto.");
-      if (!["foto", "texto"].includes(tipo) || (tipo === "foto" && !id && !archivo && !lamina)) throw new Error("Elige una imagen.");
-      if (lamina && (archivo || !esLamina(lamina))) throw new Error("Lámina desconocida.");
+      if (!["foto", "texto"].includes(tipo)) throw new Error("Pieza desconocida.");
+      if (limpio.length > TEXTO_MAXIMO || (!limpio && (tipo === "texto" || imagen))) throw new Error("Escribe un texto corto.");
+      const vale = tipo === "texto" ? !archivo && (!imagen || esLamina(imagen)) : archivo ? !imagen : imagen ? buscarDibujo(imagen) : id && imagen === undefined;
+      if (!vale) throw new Error("Elige una imagen.");
       let sobra = null;
       await conFoto(archivo, (nueva) =>
         cambiar((datos) => {
-          const foto = nueva ?? lamina;
+          const foto = nueva ?? imagen;
           const piezas = piezasDe(datos, clave);
           const objetivo = datos.objetivos.some((uno) => uno.id === objetivoId) ? objetivoId : null;
           if (!id) {
             if (piezas.length >= PIEZAS_MAXIMAS) throw new Error(`Caben ${PIEZAS_MAXIMAS} piezas como mucho.`);
-            piezas.push({ id: crearId(), tipo, texto: limpio, foto, objetivoId: objetivo });
+            piezas.push({ id: crearId(), tipo, texto: limpio, foto: foto ?? null, objetivoId: objetivo });
             return;
           }
           const pieza = piezas.find((una) => una.id === id);
           if (!pieza) throw new Error("Esa pieza ya no existe.");
-          if (foto) sobra = pieza.foto;
-          Object.assign(pieza, { texto: limpio, objetivoId: objetivo, ...(foto ? { foto } : {}) });
+          if (pieza.tipo !== tipo) throw new Error("Esa pieza es de otro tipo.");
+          if (foto !== undefined && foto !== pieza.foto) sobra = pieza.foto;
+          Object.assign(pieza, { texto: limpio, objetivoId: objetivo, ...(foto !== undefined ? { foto } : {}) });
         }),
       );
       await borrarFoto(sobra);

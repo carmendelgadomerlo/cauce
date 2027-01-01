@@ -30,7 +30,7 @@ export function mostrarInicio(contenedor, almacen) {
       pantalla.titulo.textContent = saludar(new Date(), dia.nombre);
       pintarFrase(frase, dia.frase);
       const parejas = [
-        dia.tablero ? crearTuTablero(almacen, dia) : null,
+        dia.tablero ? crearTuTablero(almacen, dia, pantalla.recargar) : null,
         dia.montana ? crearTuMontana(dia) : null,
         dia.guardados ? crearTusGuardados(almacen, dia, pantalla.recargar) : null,
         dia.modulos.has("dias") ? crearTusDias(almacen, dia, pantalla.recargar) : null,

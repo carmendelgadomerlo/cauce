@@ -1,7 +1,8 @@
-// Imágenes propias (portadas y las creadas con IA): elegirlas, reducirlas y enseñarlas. No salen nunca del dispositivo.
+// Imágenes propias (portadas y las del tablero): elegirlas, reducirlas y enseñarlas. No salen nunca del dispositivo.
 import { crear } from "../dom.js";
 import { tipoDeImagen } from "../datos/fotos.js";
 import { buscarLamina } from "../modulos/laminas.js";
+import { buscarDibujo } from "../modulos/metas.js";
 import { esDeLaApp } from "../plan/tablero.js";
 import { mostrarError } from "./mensajes.js";
 
@@ -74,11 +75,10 @@ const direcciones = new Map();
 export function crearFoto(almacen, foto, alt, clase, alFaltar) {
   const imagen = crear("img", { class: clase, alt, loading: "lazy" });
   if (esDeLaApp(foto)) {
-    const lamina = buscarLamina(foto);
-    if (!lamina) return alFaltar();
-    imagen.src = lamina.ruta;
-  }
-  else if (direcciones.has(foto)) imagen.src = direcciones.get(foto);
+    const suya = buscarDibujo(foto) ?? buscarLamina(foto);
+    if (!suya) return alFaltar();
+    imagen.src = suya.ruta;
+  } else if (direcciones.has(foto)) imagen.src = direcciones.get(foto);
   else {
     almacen.leerFoto(foto).then((blob) => {
       if (!blob) {

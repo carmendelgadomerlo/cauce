@@ -1,5 +1,5 @@
-// Láminas de «Mi tablero»: pinturas de dominio público incluidas en la app, por temas.
-// `id` es lo que se guarda en la pieza; `nombre` dice qué se ve. Los créditos están en assets/laminas/CREDITOS.md;
+// Láminas: pinturas de dominio público, por temas, que son el fondo de las frases de «Mi tablero».
+// Antes se podían poner sueltas, y las que haya se siguen viendo. `id` es lo que se guarda en la pieza; `nombre` dice qué se ve. Los créditos están en assets/laminas/CREDITOS.md;
 // las que empiezan por «cuadro» son los de las cabeceras y tienen los suyos en assets/cuadros/.
 const cuadro = (mes, tema, nombre) => ({ id: `cuadro-${mes}`, ruta: `assets/cuadros/${mes}-800.jpg`, tema, nombre });
 const lamina = (archivo, tema, nombre, titulo, autor, anio, enlace) =>

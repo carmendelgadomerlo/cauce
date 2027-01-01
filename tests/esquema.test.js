@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { crearDatosDemo } from "../js/datos/demo.js";
+import { VERSION } from "../js/datos/migrar.js";
 import { COLECCIONES } from "../js/modulos/colecciones.js";
+import { PLANTILLAS } from "../js/plan/tablero.js";
 
 const CARPETA = new URL("../supabase/migrations/", import.meta.url);
 const sql = readdirSync(CARPETA).sort().map((archivo) => readFileSync(new URL(archivo, CARPETA), "utf8")).join("\n").replace(/\r\n/g, "\n");
@@ -41,6 +43,12 @@ test("cada lista tiene su tabla, con una columna por campo y todas sus opciones"
       if (tipo === "texto") assert.match(regla, new RegExp(`(<=|and) ${maximo}\\)`), `${coleccion}.${id}`);
     }
   }
+});
+
+test("la versión de los datos y las composiciones del tablero son las de la última migración", () => {
+  assert.equal(Number([...sql.matchAll(/version_datos (?:smallint not null|set) default (\d+)/g)].at(-1)[1]), VERSION);
+  const [, valores] = [...sql.matchAll(/check \(plantilla in \((.*?)\)\)/g)].at(-1);
+  assert.deepEqual([...valores.matchAll(/'(.*?)'/g)].map(([, valor]) => valor), PLANTILLAS.map(({ id }) => id));
 });
 
 test("los datos de la demo caben: no hay campos sin columna", () => {

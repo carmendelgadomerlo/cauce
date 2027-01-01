@@ -1,13 +1,14 @@
-// «Mi tablero»: un collage por año y otro por semestre. Sin DOM ni red.
+// «Mi tablero»: las metas de cada año y de cada semestre. Sin DOM ni red.
 // `datos.tablero` = { "2026": { plantilla, piezas }, "2026-2": { … } }
-// Cada pieza es { id, tipo: "foto" o "texto", texto, foto, objetivoId }. `foto` es el id de la imagen:
-// una lámina de js/modulos/laminas.js, una creada con IA o una foto de cuando se podían añadir.
+// Cada pieza es { id, tipo, texto, foto, objetivoId }:
+// - tipo "foto": una meta o una imagen. `foto` es el id de un dibujo de js/modulos/metas.js, de una imagen
+//   propia o, en piezas de antes, de una lámina suelta.
+// - tipo "texto": una frase. `foto` es la lámina de js/modulos/laminas.js que lleva de fondo, o null.
 export const PIEZAS_MAXIMAS = 12;
-export const TEXTO_MAXIMO = 90;
+export const TEXTO_MAXIMO = 120; // Como el título de un objetivo, que se puede copiar.
 export const PLANTILLAS = [
-  { id: "mosaico", nombre: "Mosaico" },
-  { id: "destacada", nombre: "Una grande" },
   { id: "cuadricula", nombre: "Cuadrícula" },
+  { id: "destacada", nombre: "Una grande" },
 ];
 
 export const crearTablero = () => ({ plantilla: PLANTILLAS[0].id, piezas: [] });
@@ -26,6 +27,13 @@ export function nombreTablero(clave) {
   return semestre ? `${semestre === "1" ? "Primer" : "Segundo"} semestre de ${anio}` : anio;
 }
 
+/** El tablero del periodo que viene, que se puede empezar en diciembre. El resto del año, null. */
+export function claveSiguiente(periodo, hoy) {
+  const [anio, mes] = hoy.split("-");
+  if (mes !== "12") return null;
+  return periodo === "anual" ? String(Number(anio) + 1) : `${Number(anio) + 1}-1`;
+}
+
 /** Tableros de antes que tienen algo, del más reciente al más antiguo. */
 export function clavesAnteriores(tablero, periodo, hoy) {
   const actual = clavesDe(hoy)[periodo];
@@ -36,22 +44,8 @@ export function clavesAnteriores(tablero, periodo, hoy) {
 }
 
 /** Si una imagen es de la app y no de la persona. Las propias llevan un id al azar, que nunca empieza así. */
-export const esDeLaApp = (foto) => /^(cuadro|lamina)-/.test(foto ?? "");
+export const esDeLaApp = (foto) => /^(cuadro|lamina|meta)-/.test(foto ?? "");
 
 /** Imágenes propias que usan los datos: las del tablero y las portadas de los libros. */
 export const fotosUsadas = ({ tablero, libros }) =>
   [...Object.values(tablero).flatMap(({ piezas }) => piezas), ...libros].map(({ foto }) => foto).filter((foto) => foto && !esDeLaApp(foto));
-
-export const ESCENA_MAXIMA = 300;
-/** Descripción para un generador de imágenes. Solo lleva lo que la persona ha escrito, siempre con el mismo estilo. */
-export function describirEscena(escena) {
-  const limpia = escena.trim().replace(/\s+/g, " ").replace(/[.\s]+$/, "");
-  if (!limpia) return "";
-  return [
-    `Ilustración en acuarela suave de esta escena: ${limpia}.`,
-    "Trazos sueltos, bordes difuminados y textura de papel.",
-    "Colores: ciruela, coral, azul grisáceo, verde hoja y amarillo girasol, sobre fondo crema.",
-    "Si hay personas, de espaldas o sin rasgos en la cara, sin parecido con nadie real.",
-    "Sin texto, letras, números, logotipos ni marcos. Luz cálida y ambiente tranquilo. Formato horizontal.",
-  ].join(" ");
-}

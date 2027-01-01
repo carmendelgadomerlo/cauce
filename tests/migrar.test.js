@@ -9,7 +9,7 @@ const AHORA = () => new Date(2027, 0, 6, 10);
 const HOY = "2027-01-06";
 // Copias hechas con las versiones anteriores de la app, con sus datos inventados.
 const leer = (version) => readFileSync(new URL(`datos/version-${version}.json`, import.meta.url), "utf8").trim();
-const ANTIGUAS = [1, 2, 3].map((version) => ({ version, texto: leer(version) }));
+const ANTIGUAS = [1, 2, 3, 4].map((version) => ({ version, texto: leer(version) }));
 
 function crearGuardado(texto) {
   const mapa = new Map([["cauce:datos", texto]]);
@@ -26,13 +26,22 @@ function contiene(actual, antiguo, ruta = "") {
 
 /** Lo antiguo, salvo lo que cambia de forma a propósito, que se comprueba aparte. */
 function sinCambios(texto) {
-  const { version, suplementos, skincare, renovaciones, rutinas, preferencias, recolocacion, aligerado, ...resto } = JSON.parse(texto);
+  const { version, suplementos, skincare, renovaciones, rutinas, preferencias, recolocacion, aligerado, tablero, ...resto } = JSON.parse(texto);
   const { modulos, orden, ...otras } = preferencias;
   return { ...resto, preferencias: otras };
 }
 function comprobar(datos, texto) {
   const antes = JSON.parse(texto);
   contiene(datos, sinCambios(texto));
+  // Del tablero solo cambia la composición que ya no existe: las piezas siguen todas, igual y en su orden.
+  for (const [clave, { plantilla, piezas }] of Object.entries(antes.tablero ?? {})) {
+    assert.deepEqual(datos.tablero[clave], { plantilla: plantilla === "mosaico" ? "cuadricula" : plantilla, piezas }, clave);
+  }
+  if (antes.version >= 4) {
+    for (const lista of ["suplementos", "skincare", "renovaciones", "rutinas"]) contiene(datos[lista], antes[lista], lista);
+    assert.deepEqual(datos.animo, antes.animo);
+    return;
+  }
   // Cada suplemento conserva su momento, ahora como su única toma.
   assert.deepEqual(datos.suplementos.map(({ nombre, dias, nota, tomas }) => [nombre, dias, nota, tomas]),
     antes.suplementos.map(({ nombre, dias, nota, momento, tomas }) => [nombre, dias, nota, tomas ?? [{ id: "1", momento, hora: null }]]));
@@ -52,10 +61,10 @@ function comprobar(datos, texto) {
 }
 
 for (const { version, texto } of ANTIGUAS) {
-  test(`los datos de la versión ${version} pasan a la 4 sin perder nada, con una copia intacta`, async () => {
+  test(`los datos de la versión ${version} pasan a la 5 sin perder nada, con una copia intacta`, async () => {
     const guardado = crearGuardado(texto);
     const datos = crearPersistenciaLocal(guardado).leer();
-    assert.equal(datos.version, 4);
+    assert.equal(datos.version, 5);
     comprobar(datos, texto);
     comprobar(JSON.parse(guardado.mapa.get("cauce:datos")), texto);
 
@@ -126,7 +135,7 @@ test("los datos antiguos vacíos, o de antes de tener agua y citas, también sir
 
 test("con datos dañados o de una versión futura avisa y no toca nada", () => {
   const roto = (cambio) => JSON.stringify({ ...JSON.parse(leer(1)), ...cambio });
-  const casos = ["{roto", "null", "[]", "{}", roto({ version: 5 }), roto({ preferencias: null }), roto({ preferencias: { modulos: "plan" } }), roto({ tareas: {} }), roto({ agua: [] })];
+  const casos = ["{roto", "null", "[]", "{}", roto({ version: 6 }), roto({ preferencias: null }), roto({ preferencias: { modulos: "plan" } }), roto({ tareas: {} }), roto({ agua: [] })];
   for (const texto of casos) {
     const guardado = crearGuardado(texto);
     assert.throws(() => crearPersistenciaLocal(guardado).leer(), undefined, texto.slice(0, 30));

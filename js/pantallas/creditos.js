@@ -92,6 +92,12 @@ export function mostrarCreditos(contenedor) {
         crear(
           "section",
           { class: "tarjeta" },
+          crear("h2", {}, "Dibujos"),
+          crear("p", {}, "Los dibujos de metas del tablero y las figuras de deporte son propios de Cauce."),
+        ),
+        crear(
+          "section",
+          { class: "tarjeta" },
           crear("h2", {}, "Tipografías"),
           crear("p", {}, "Las dos usan la licencia SIL Open Font License 1.1."),
           crear(

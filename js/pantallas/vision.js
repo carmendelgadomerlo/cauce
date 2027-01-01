@@ -26,8 +26,8 @@ const PESTANAS = [
 /** `id`: la pestaña, «tablero» o «montana». */
 export function mostrarVision(contenedor, almacen, id = PESTANAS[0].id) {
   const esTablero = id === "tablero";
-  // Se mantiene al recargar después de guardar. `anterior`: el tablero de otro periodo que se mira.
-  const vista = { periodo: "anual", anterior: null };
+  // Se mantiene al recargar después de guardar. `otra`: la clave del tablero de otro año o semestre.
+  const vista = { periodo: "anual", otra: null };
   const pestanas = crear(
     "nav",
     { class: "pestanas", "aria-label": "Qué ver en Visión" },
@@ -41,7 +41,7 @@ export function mostrarVision(contenedor, almacen, id = PESTANAS[0].id) {
     error: "No he podido cargar tu visión",
     pedir: async () => ({
       activo: (await almacen.cargarMenu()).has("vision"),
-      ...(esTablero ? { tablero: await almacen.cargarTablero(vista.periodo, vista.anterior) } : { objetivos: await almacen.cargarObjetivos(), montanas: await almacen.cargarMontanas() }),
+      ...(esTablero ? { tablero: await almacen.cargarTablero(vista.periodo, vista.otra) } : { objetivos: await almacen.cargarObjetivos(), montanas: await almacen.cargarMontanas() }),
     }),
     pintar: ({ activo, ...datos }, { recargar }) => [
       activo ? "" : crearApagado(),
@@ -58,7 +58,7 @@ function crearSelectorPeriodo(vista, recargar) {
     { class: "botones", role: "group", "aria-label": "Periodo" },
     ...opciones.map(({ id, montana }) => {
       const boton = crearBoton(montana, () => {
-        Object.assign(vista, { periodo: id, anterior: null });
+        Object.assign(vista, { periodo: id, otra: null });
         recargar([`periodo-${id}`]);
       }, "opcion");
       boton.setAttribute("aria-pressed", String(id === vista.periodo));
