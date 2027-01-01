@@ -16,7 +16,7 @@ export function mostrarAjustes(contenedor, almacen, cuenta, alSalir) {
     error: "No he podido cargar tus ajustes",
     pedir: async () => ({ ...(await almacen.cargarPreferencias()), cuantasFotos: await almacen.contarFotos() }),
     pintar: (preferencias, { recargar }) => [
-      almacen.esDemo ? "" : crearSeccionCuenta(cuenta, alSalir),
+      almacen.esDemo ? "" : crearSeccionCuenta(cuenta, { alSalir, cuantasFotos: preferencias.cuantasFotos }),
       crearNombre(almacen, preferencias),
       crearHorasMaximas(almacen, preferencias),
       crearCuandoNoDaTiempo(almacen, preferencias),
@@ -69,7 +69,7 @@ function crearCopia(almacen, cuantasFotos, recargar) {
     "section",
     { class: "tarjeta" },
     crear("h2", {}, "Copia de mis datos"),
-    crear("p", {}, "Tus datos están solo en este navegador. Descarga una copia de vez en cuando."),
+    crear("p", {}, almacen.enCuenta ? "Tus datos están en tu cuenta y en este dispositivo. Aun así, descarga una copia de vez en cuando." : "Tus datos están solo en este navegador. Descarga una copia de vez en cuando."),
     almacen.esDemo ? crear("p", { class: "texto-suave" }, "En la demo no hay datos tuyos que copiar.") : "",
     cuantasFotos && !almacen.esDemo ? crear("label", { class: "casilla" }, conFotos, `Incluir mis imágenes (${cuantasFotos})`) : "",
     crear("div", { class: "botones" }, boton, botonRestaurar),
@@ -93,7 +93,7 @@ async function restaurar(almacen, archivo, recargar) {
   const fotos = resumen.fotos ? ` y ${contar(resumen.fotos, "imagen", "imágenes")}` : ". No lleva imágenes";
   const seguro = await confirmar(
     "¿Restaurar esta copia?",
-    `Tiene ${contar(resumen.tareas, "tarea")}, ${contar(resumen.objetivos, "objetivo")}${fotos}. Sustituye todo lo que hay ahora en Cauce y no se puede deshacer.`,
+    `Tiene ${contar(resumen.tareas, "tarea")}, ${contar(resumen.objetivos, "objetivo")}${fotos}. Sustituye todo lo que hay ahora en Cauce${almacen.enCuenta ? ", también en tu cuenta y en tus otros dispositivos," : ""} y no se puede deshacer.`,
     "Restaurar",
   );
   if (!seguro) return;

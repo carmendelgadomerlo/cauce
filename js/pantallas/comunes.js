@@ -55,6 +55,11 @@ export async function montarPantalla(
     return recargar();
   }
 
+  // Ha llegado algo de la nube: se pinta sin pasar por «Cargando», para que no salte la página.
+  window.addEventListener("cauce:sincronizado", function alLlegar() {
+    if (contenido.isConnected) recargar([document.activeElement?.dataset?.foco].filter(Boolean));
+    else window.removeEventListener("cauce:sincronizado", alLlegar);
+  });
   await cargar();
 }
 

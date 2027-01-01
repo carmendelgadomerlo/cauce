@@ -1,18 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { crearCuenta } from "../js/datos/cuenta.js";
 import { leerEnlace } from "../js/datos/enlaces.js";
-import { crearSesion } from "../js/datos/sesion.js";
-import { crearMemoria } from "./ayudas/dom.js";
-import { crearServidor, URL_FALSA } from "./ayudas/servidor.js";
+import { CLAVE, CORREO, crearVisita, caducar } from "./ayudas/dispositivo.js";
 
-const CORREO = "ana@ejemplo.test";
-const CLAVE = "una-de-prueba";
-
-function preparar(servidor = crearServidor(), guardado = crearMemoria()) {
-  const sesion = crearSesion({ url: URL_FALSA, clave: "publica", guardado, cargar: servidor.cargar });
-  return { servidor, guardado, sesion, cuenta: crearCuenta({ guardado, sesion }) };
-}
+const preparar = (servidor, guardado) => crearVisita({ servidor, guardado });
 
 test("se entra con correo y contraseña, y la sesión se mantiene al volver a abrir", async () => {
   const { servidor, guardado, cuenta } = preparar();
@@ -20,8 +11,7 @@ test("se entra con correo y contraseña, y la sesión se mantiene al volver a ab
   await cuenta.entrar(CORREO, CLAVE);
   assert.deepEqual(cuenta.actual(), { id: ana.id, correo: CORREO });
   const otraVisita = preparar(servidor, guardado);
-  await otraVisita.cuenta.revisar();
-  assert.equal(otraVisita.cuenta.estado(), "abierta");
+  assert.equal((await otraVisita.sesion.usuario()).id, ana.id);
 });
 
 test("los mensajes no dicen si un correo existe", async () => {
@@ -51,18 +41,17 @@ test("si la sesión caduca, la cuenta sigue en el dispositivo y se entra otra ve
   servidor.alta(CORREO, CLAVE);
   servidor.alta("berto@ejemplo.test", CLAVE);
   await cuenta.entrar(CORREO, CLAVE);
-  servidor.caducarSesiones();
-  // Obliga a renovarla.
-  const suya = JSON.parse(guardado.getItem("cauce:sesion"));
-  guardado.setItem("cauce:sesion", JSON.stringify({ ...suya, expires_at: 1 }));
+  await cuenta.empezarCon("nada");
+  caducar(servidor, guardado);
   const despues = preparar(servidor, guardado).cuenta;
-  await despues.revisar();
+  await assert.rejects(despues.sincronizar(), { tipo: "caducada" });
   assert.equal(despues.estado(), "caducada");
   assert.equal(despues.actual().correo, CORREO);
   await assert.rejects(despues.entrar("berto@ejemplo.test", CLAVE), /otra cuenta/);
   assert.equal(despues.actual().correo, CORREO);
   await despues.entrar(CORREO, CLAVE);
-  assert.equal(despues.estado(), "abierta");
+  await despues.sincronizar();
+  assert.equal(despues.estado(), "al-dia");
 });
 
 test("se recupera la contraseña con el enlace del correo, una sola vez y en el mismo navegador", async () => {

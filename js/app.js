@@ -13,7 +13,7 @@ import { mostrarCalendario } from "./pantallas/calendario.js";
 import { mostrarCompra } from "./pantallas/compra.js";
 import { mostrarCreditos } from "./pantallas/creditos.js";
 import { crearFondo } from "./pantallas/cuadros.js";
-import { mostrarCrearCuenta, mostrarIniciarSesion, mostrarNuevaContrasena, mostrarRecuperar } from "./pantallas/cuenta.js";
+import { mostrarAvisoCuenta, mostrarCrearCuenta, mostrarIniciarSesion, mostrarNuevaContrasena, mostrarRecuperar } from "./pantallas/cuenta.js";
 import { mostrarEntrada } from "./pantallas/entrada.js";
 import { mostrarEstadisticas } from "./pantallas/estadisticas.js";
 import { mostrarGuardados } from "./pantallas/guardados.js";
@@ -23,6 +23,7 @@ import { mostrarMas } from "./pantallas/mas.js";
 import { mostrarModulo } from "./pantallas/modulo.js";
 import { mostrarModulos } from "./pantallas/modulos.js";
 import { mostrarPortada } from "./pantallas/portada.js";
+import { mostrarPrimeraVez } from "./pantallas/primera-vez.js";
 import { mostrarPrimerosPasos } from "./pantallas/primeros-pasos.js";
 import { mostrarRenovaciones } from "./pantallas/renovaciones.js";
 import { mostrarObjetivo, mostrarVision } from "./pantallas/vision.js";
@@ -31,18 +32,36 @@ import { aClave } from "./plan/fechas.js";
 const contenedor = document.querySelector("#pantalla");
 const navegacion = document.querySelector(".navegacion");
 const cintaDemo = document.querySelector(".cinta-demo");
+const avisoCuenta = document.querySelector(".aviso-cuenta");
 
 // --- Demo o datos propios
 
 const CLAVE_MODO = "cauce:modo";
 
 const crearDemo = (datos) => ({ ...crearAlmacen(crearPersistenciaMemoria(datos)), esDemo: true });
-const crearPropio = () => ({ ...crearAlmacen(crearPersistenciaLocal(localStorage), undefined, crearFotosNavegador()), esDemo: false });
+
+/** Los datos propios: los de la cuenta, si se ha entrado en una, o los de «sin cuenta». */
+function crearPropio() {
+  if (cuenta.lista()) return { ...conCuenta(crearAlmacen(cuenta.persistencia(), undefined, cuenta.fotos())), esDemo: false, enCuenta: true };
+  return { ...crearAlmacen(crearPersistenciaLocal(localStorage), undefined, crearFotosNavegador()), esDemo: false };
+}
+
+/** Lo primero de cada día espera un momento a lo que haya en la nube. Ver `prepararDia`. */
+const conCuenta = (almacen) =>
+  Object.fromEntries(
+    Object.entries(almacen).map(([nombre, accion]) => [
+      nombre,
+      async (...argumentos) => {
+        await cuenta.prepararDia();
+        return accion.apply(almacen, argumentos);
+      },
+    ]),
+  );
 
 /** El navegador puede tener bloqueado el almacenamiento. En ese caso no hay datos propios. */
 function hayDatosPropios() {
   try {
-    return crearPersistenciaLocal(localStorage).existe();
+    return cuenta.lista() || crearPersistenciaLocal(localStorage).existe();
   } catch {
     return false;
   }
@@ -65,8 +84,6 @@ function elegirAlmacen() {
   return null;
 }
 
-let almacen = elegirAlmacen();
-
 // --- Cuenta. Es opcional: sin ella no se descarga nada de Supabase.
 
 /** localStorage, o uno vacío que no guarda si el navegador lo tiene bloqueado. */
@@ -79,7 +96,28 @@ function abrirGuardado() {
   }
 }
 const guardado = abrirGuardado();
-const cuenta = crearCuenta({ guardado, sesion: crearSesion({ url: URL_PROYECTO, clave: CLAVE_PUBLICA, guardado }) });
+const cuenta = crearCuenta({
+  guardado,
+  sesion: crearSesion({ url: URL_PROYECTO, clave: CLAVE_PUBLICA, guardado }),
+  alCambiar: () => mostrarAvisoCuenta(avisoCuenta, cuenta),
+  alLlegar: pintarLoNuevo,
+});
+
+let almacen = elegirAlmacen();
+
+/** Ha llegado algo de otro dispositivo o de otra pestaña. Se pinta cuando no se esté escribiendo. */
+let esperaPintar;
+function pintarLoNuevo() {
+  clearTimeout(esperaPintar);
+  const escribiendo = document.querySelector("dialog[open]") || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
+  if (escribiendo) {
+    esperaPintar = setTimeout(pintarLoNuevo, 2000);
+    return;
+  }
+  if (!almacen?.enCuenta) return;
+  window.dispatchEvent(new Event("cauce:modulos"));
+  window.dispatchEvent(new Event("cauce:sincronizado"));
+}
 
 /** El enlace de un correo. Se lee una sola vez y se limpia la dirección, para que el código no quede a la vista. */
 const enlace = leerEnlace(location);
@@ -91,13 +129,24 @@ if (enlace) {
   }
 }
 
+/** Con la sesión abierta: a la app o, la primera vez en este dispositivo, a elegir con qué datos se empieza. */
 function alEntrar() {
-  empezar();
+  if (cuenta.lista()) usarPropios("#/inicio");
+  else location.hash = "#/primera-vez";
 }
 
 function alSalir() {
+  almacen = elegirAlmacen();
+  mostrarAvisoCuenta(avisoCuenta, cuenta);
   location.hash = "#/entrada";
 }
+
+// Otra pestaña ha entrado, ha salido o ha cambiado algo.
+window.addEventListener("storage", ({ key }) => {
+  if (key === "cauce:cuenta") location.reload();
+  else if (cuenta.lista() && key === `cauce:datos:u:${cuenta.actual().id}`) pintarLoNuevo();
+});
+window.addEventListener("online", () => cuenta.sincronizar().catch(() => {}));
 
 function verDemo() {
   almacen = crearDemo(crearDatosDemo());
@@ -113,9 +162,13 @@ function verDemo() {
 function empezar() {
   const esNuevo = !hayDatosPropios();
   if (esNuevo) crearPersistenciaLocal(localStorage).escribir(crearDatosVacios());
+  usarPropios(esNuevo ? "#/primeros-pasos" : "#/inicio");
+}
+
+function usarPropios(destino) {
   sessionStorage.removeItem(CLAVE_MODO);
   almacen = crearPropio();
-  location.hash = esNuevo ? "#/primeros-pasos" : "#/inicio";
+  location.hash = destino;
 }
 
 // --- Pantallas
@@ -150,6 +203,12 @@ export const RUTAS = {
   "iniciar-sesion": { nombre: "Iniciar sesión", mostrar: (destino) => mostrarIniciarSesion(destino, cuenta, alEntrar), sinBarra: true, sinDatos: true },
   "recuperar-contrasena": { nombre: "Recuperar la contraseña", mostrar: (destino) => mostrarRecuperar(destino, cuenta), sinBarra: true, sinDatos: true },
   "nueva-contrasena": { nombre: "Nueva contraseña", mostrar: (destino) => mostrarNuevaContrasena(destino, cuenta, enlace, alEntrar), sinBarra: true, sinDatos: true },
+  "primera-vez": {
+    nombre: "Empezar con tu cuenta",
+    mostrar: (destino) => mostrarPrimeraVez(destino, cuenta, { alEmpezar: usarPropios, alSalir }),
+    sinBarra: true,
+    sinDatos: true,
+  },
   "crear-cuenta": { nombre: "Crear cuenta", mostrar: (destino) => mostrarCrearCuenta(destino, cuenta), sinBarra: true, sinDatos: true },
   "primeros-pasos": { nombre: "Primeros pasos", mostrar: mostrarPrimerosPasos, sinBarra: true },
 };
@@ -187,6 +246,11 @@ function navegar() {
     return;
   }
   const { ruta, id } = leerDireccion();
+  // Ha entrado en una cuenta y aún no ha elegido con qué datos empezar.
+  if (cuenta.actual() && !cuenta.lista() && !almacen?.esDemo && !RUTAS[ruta].sinDatos) {
+    location.replace("#/primera-vez");
+    return;
+  }
   if (!almacen && !RUTAS[ruta].sinDatos) {
     location.replace("#/entrada");
     return;
@@ -228,9 +292,10 @@ window.addEventListener("hashchange", () => {
 
 // Si la app se queda abierta de un día para otro, se pone al día al volver a ella.
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && diaMostrado !== aClave(new Date())) navegar();
+  if (document.hidden) return;
+  if (diaMostrado !== aClave(new Date())) navegar();
+  cuenta.sincronizar().catch(() => {});
 });
 
 if (!new URLSearchParams(location.search).has("estado")) mostrarPortada();
 navegar();
-cuenta.revisar();

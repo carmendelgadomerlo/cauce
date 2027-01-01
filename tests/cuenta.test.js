@@ -1,7 +1,8 @@
 // Las pantallas de la cuenta, con la app de verdad y el servidor de mentira.
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
-import { abrir, arrancar, asentar, comprobar, pantalla, servidor, ventana } from "./ayudas/app.js";
+import { crearDatosDemo } from "../js/datos/demo.js";
+import { abrir, arrancar, asentar, comprobar, conModulos, pantalla, ponerDatos, servidor, TODOS, ventana } from "./ayudas/app.js";
 
 const CORREO = "ana@ejemplo.test";
 const CLAVE = "una-de-prueba";
@@ -17,8 +18,12 @@ const escribir = (id, valor) => {
 async function enviar(formulario = pantalla().querySelector("form")) {
   formulario.dispatchEvent(new Event("submit", { cancelable: true }));
   // La librería tarda algo más que un guardado local.
-  for (let vuelta = 0; vuelta < 6; vuelta += 1) await asentar();
+  await esperar();
 }
+const esperar = async () => {
+  // La librería cifra cosas, y eso lleva unos milisegundos de verdad.
+  for (const hasta = Date.now() + 60; Date.now() < hasta; ) await asentar();
+};
 const pulsar = async (texto, donde = pantalla()) => {
   donde.querySelectorAll("button").find((boton) => boton.textContent === texto).click();
   await asentar();
@@ -41,7 +46,9 @@ test("los campos sirven para los gestores de contraseñas", async () => {
   assert.equal(document.querySelector("#contrasena").type, "password");
 });
 
-test("se entra, se ve la cuenta en Ajustes, se cambia la contraseña y se sale", async () => {
+test("se entra, se sube lo de aquí, se ve la cuenta en Ajustes, se cambia la contraseña y se sale", async () => {
+  const datos = conModulos(crearDatosDemo(), TODOS);
+  ponerDatos(datos);
   await abrir("iniciar-sesion");
   escribir("correo", CORREO);
   escribir("contrasena", "mala");
@@ -49,18 +56,35 @@ test("se entra, se ve la cuenta en Ajustes, se cambia la contraseña y se sale",
   assert.match(pantalla().querySelector(".formulario__error").textContent, /no son correctos/);
   escribir("contrasena", CLAVE);
   await enviar();
+  assert.equal(location.hash, "#/primera-vez");
+  assert.match(pantalla().textContent, new RegExp(`${datos.tareas.length} tareas`));
+  comprobar("primera vez");
+  await abrir("inicio");
+  assert.equal(location.hash, "#/primera-vez", "antes de usar la app hay que elegir");
+  await esperar();
+  await pulsar("Sí, súbelo");
+  await esperar();
+  assert.equal(location.hash, "#/inicio");
+  assert.equal(servidor.datos.tareas.length, datos.tareas.length);
+  assert.equal(localStorage.getItem("cauce:datos"), null, "ya es de la cuenta");
+  comprobar("inicio con cuenta");
   await abrir("ajustes");
   assert.match(pantalla().textContent, new RegExp(CORREO));
+  await pulsar("Sincronizar ahora");
+  await esperar();
+  assert.match(pantalla().textContent, /Todo está al día/);
   await pulsar("Cambiar contraseña");
   escribir("contrasena-actual", CLAVE);
   escribir("contrasena-nueva", "otra-de-prueba");
   await enviar(ventana().querySelector("form"));
   assert.equal(ventana(), null);
   await pulsar("Cerrar sesión");
+  await esperar();
   await pulsar("Cerrar sesión", ventana());
-  for (let vuelta = 0; vuelta < 4; vuelta += 1) await asentar();
-  await abrir("ajustes");
-  assert.match(pantalla().textContent, /sin cuenta/);
+  await esperar();
+  assert.equal(location.hash, "#/entrada");
+  assert.deepEqual(localStorage.claves(), []);
+  assert.match(pantalla().textContent, /Seguir sin cuenta/);
 });
 
 test("recuperar la contraseña responde igual haya o no cuenta", async () => {

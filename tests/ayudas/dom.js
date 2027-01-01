@@ -243,6 +243,7 @@ export function abrirNavegador() {
   document.body.append(
     crear("nav", { class: "navegacion" }, ...["inicio", "calendario", "vision", "mas"].map((ruta) => crear("li", {}, crear("a", { href: `#/${ruta}` }, ruta)))),
     crear("p", { class: "cinta-demo" }),
+    crear("div", { class: "aviso-cuenta" }),
     crear("main", { id: "pantalla" }),
     crear("div", { id: "mensajes" }),
     crear("div", { id: "errores" }),
@@ -250,17 +251,31 @@ export function abrirNavegador() {
   document.activeElement = document.body;
 
   const ventana = new Nodo();
-  const location = { hash: "", search: "", pathname: "/cauce/", origin: "https://app.test", replace: (hash) => ir(hash) };
+  let direccion = "";
+  const location = {
+    search: "",
+    pathname: "/cauce/",
+    origin: "https://app.test",
+    replace: (hash) => ir(hash),
+    get hash() {
+      return direccion;
+    },
+    // Como en un navegador: cambiarla desde el código avisa después.
+    set hash(hash) {
+      if (hash !== direccion) queueMicrotask(() => ir(hash));
+      direccion = hash;
+    },
+  };
   /** Cambia de dirección y avisa, como hace el navegador. */
   const ir = (hash) => {
-    location.hash = hash;
+    direccion = hash;
     ventana.dispatchEvent(new Event("hashchange"));
   };
   const esperarDeVerdad = globalThis.setTimeout;
   Object.assign(globalThis, {
     document,
     location,
-    history: { replaceState: (_, __, direccion) => Object.assign(location, { search: "", hash: direccion.replace(/^[^#]*/, "") }) },
+    history: { replaceState: (_, __, nueva) => void ((location.search = ""), (direccion = nueva.replace(/^[^#]*/, ""))) },
     window: Object.assign(ventana, { scrollTo() {} }),
     addEventListener: ventana.addEventListener.bind(ventana),
     removeEventListener: ventana.removeEventListener.bind(ventana),

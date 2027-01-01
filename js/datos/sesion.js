@@ -4,6 +4,10 @@ const LIBRERIA = "js/externos/supabase-js/supabase-2.121.0.js";
 const CLAVE_SESION = "cauce:sesion"; // Lo demás que guarda la librería empieza igual.
 
 export const CONTRASENA_MINIMA = 8;
+const ESPERA_MAXIMA = 20_000;
+
+/** Una petición que no contesta se da por perdida: si no, se quedaría sin sincronizar para siempre. */
+const pedirConTope = (direccion, opciones = {}) => fetch(direccion, { ...opciones, signal: opciones.signal ?? AbortSignal.timeout(ESPERA_MAXIMA) });
 
 /** Error con un texto que se puede enseñar. `tipo`: "conexion", "datos", "caducada" u "otro". */
 export class ErrorSesion extends Error {
@@ -67,6 +71,7 @@ export function crearSesion({ url, clave, guardado, cargar = cargarLibreria }) {
         createClient(url, clave, {
           // `detectSessionInUrl`: el enlace del correo lo lee js/app.js, que sabe qué hacer con las rutas «#/».
           auth: { flowType: "pkce", detectSessionInUrl: false, persistSession: true, autoRefreshToken: true, storageKey: CLAVE_SESION, storage: guardado },
+          global: { fetch: pedirConTope },
         }),
       )
       .catch((error) => {

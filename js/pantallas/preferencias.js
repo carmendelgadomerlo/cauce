@@ -172,7 +172,7 @@ export function crearNombre(almacen, { nombre }) {
     "section",
     { class: "tarjeta" },
     crear("h2", {}, crear("label", { for: "nombre" }, "Tu nombre")),
-    crear("p", { id: "ayuda-nombre" }, "Es opcional y solo sirve para saludarte. Se guarda en este navegador."),
+    crear("p", { id: "ayuda-nombre" }, `Es opcional y solo sirve para saludarte. Se guarda en ${almacen.enCuenta ? "tu cuenta" : "este navegador"}.`),
     entrada,
   );
 }

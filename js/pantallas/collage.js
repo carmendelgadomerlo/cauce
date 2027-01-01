@@ -4,14 +4,13 @@ import { crear } from "../dom.js";
 import { buscarLamina } from "../modulos/laminas.js";
 import { buscarDibujo } from "../modulos/metas.js";
 import { ALTO, ANCHO } from "../plan/collage.js";
-import { cargarFoto } from "./fotos.js";
+import { cargarFoto, textoFalta } from "./fotos.js";
 
 const CIEN = ANCHO / 100; // Uno por ciento del ancho: la medida de las letras y de los adornos.
 const PAPEL = "#fffaf0";
 const TINTA = "#3b3147";
 const FUENTE = "Jost, sans-serif";
 const FUENTE_TITULO = "Italiana, serif";
-const FALTA = "La imagen no está en este dispositivo";
 
 const aRadianes = (grados) => (grados * Math.PI) / 180;
 
@@ -28,6 +27,7 @@ export function crearLienzo(almacen, escena, titulo, { ancho = ANCHO, clase = ""
 
 async function dibujar(almacen, pincel, escena, titulo, escala) {
   const fotos = new Map();
+  fotos.textoFalta = textoFalta(almacen);
   const pedir = async (id) => fotos.set(id, await cargarImagen(almacen, id));
   const ids = [escena.fondo, ...escena.trozos.flatMap(({ pieza, relleno }) => [relleno.id, pieza?.foto].filter(Boolean))];
   await Promise.all([...new Set(ids)].map(pedir).concat(cargarLetras()));
@@ -107,7 +107,7 @@ function ponerTrozo(pincel, trozo, fotos, escala) {
   const dentro = { x: ancho * borde, y: alto * borde, ancho: ancho * (1 - 2 * borde), alto: alto * (1 - 2 * borde) };
   const propia = pieza?.foto ? fotos.get(pieza.foto) : null;
   const falta = Boolean(pieza?.foto) && !propia;
-  const escrito = falta ? FALTA : pieza?.tipo === "texto" ? pieza.texto : "";
+  const escrito = falta ? fotos.textoFalta : pieza?.tipo === "texto" ? pieza.texto : "";
   enCaja(pincel, trozo, () => {
     ponerPapel(pincel, trozo, escala);
     pincel.save();

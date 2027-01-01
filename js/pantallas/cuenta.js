@@ -144,13 +144,35 @@ export function mostrarCrearCuenta(contenedor, cuenta) {
 
 // --- Apartado de Ajustes
 
-const ESTADOS = {
-  abierta: "Sesión abierta.",
-  caducada: "Tu sesión ha caducado. Lo que cambies se guarda en este dispositivo.",
-};
+const PENDIENTE = "Guardado aquí. Se subirá cuando haya conexión.";
+/** Cómo está la sincronización. `pendientes`: cambios sin subir. */
+function textoEstado(estado, pendientes) {
+  if (estado === "subiendo") return "Sincronizando…";
+  if (estado === "caducada") return "Tu sesión ha caducado. Lo que cambies se guarda en este dispositivo y se subirá al entrar otra vez.";
+  if (estado === "antigua") return "Hay una versión nueva de Cauce. Recarga la página para seguir sincronizando.";
+  if (estado === "conexion") return pendientes ? PENDIENTE : "Sin conexión. Lo último que bajaste está aquí.";
+  if (estado === "error") return "No he podido sincronizar. Lo tienes guardado aquí y lo volveré a intentar.";
+  return pendientes ? "Guardado aquí. Se subirá en unos segundos." : "Todo está al día en tu cuenta.";
+}
 
-/** `alSalir`: qué hacer cuando la sesión ya está cerrada. */
-export function crearSeccionCuenta(cuenta, alSalir) {
+/** Franja discreta de arriba. Solo sale si hay algo que contar. */
+export function mostrarAvisoCuenta(zona, cuenta) {
+  const estado = cuenta.lista() ? cuenta.estado() : "al-dia";
+  // Mientras se sube no se quita lo que hubiera, para que no parpadee.
+  if (estado === "subiendo") return;
+  const avisos = {
+    conexion: () => (cuenta.pendientes() ? [PENDIENTE] : []),
+    caducada: () => ["Tu sesión ha caducado. Lo que cambies se guarda aquí.", crear("a", { class: "enlace-suelto", href: "#/iniciar-sesion" }, "Entrar otra vez")],
+    antigua: () => ["Hay una versión nueva de Cauce.", crear("a", { class: "enlace-suelto", href: "" }, "Recargar")],
+    error: () => [textoEstado("error")],
+  };
+  const hijos = avisos[estado]?.() ?? [];
+  zona.hidden = !hijos.length;
+  zona.replaceChildren(...hijos);
+}
+
+/** `alSalir`: qué hacer cuando la sesión ya está cerrada. `cuantasFotos`: imágenes propias, que no se suben. */
+export function crearSeccionCuenta(cuenta, { alSalir, cuantasFotos }) {
   const actual = cuenta.actual();
   const titulo = crear("h2", {}, "Mi cuenta");
   if (!actual) {
@@ -162,9 +184,16 @@ export function crearSeccionCuenta(cuenta, alSalir) {
       crear("a", { class: "boton", href: "#/iniciar-sesion" }, "Iniciar sesión"),
     );
   }
-  const estado = cuenta.estado();
+  const linea = crear("p", { role: "status" }, textoEstado(cuenta.estado(), cuenta.pendientes()));
+  const caducada = cuenta.estado() === "caducada";
   const salir = async () => {
-    if (!(await confirmar("¿Cerrar sesión?", "Podrás volver a entrar cuando quieras.", "Cerrar sesión"))) return;
+    const faltan = await cuenta.antesDeSalir();
+    const aviso = [
+      faltan ? `Hay ${faltan === 1 ? "un cambio" : `${faltan} cambios`} sin subir. Si sales ahora, se ${faltan === 1 ? "pierde" : "pierden"}.` : "Todo está subido a tu cuenta.",
+      "De este dispositivo se borran los datos de la cuenta.",
+      cuantasFotos ? "Tus imágenes propias solo están aquí y también se borran: si las quieres, descarga antes una copia." : "",
+    ];
+    if (!(await confirmar(faltan ? "¿Salir sin subir los cambios?" : "¿Cerrar sesión?", aviso.filter(Boolean).join(" "), faltan ? "Salir y perderlos" : "Cerrar sesión"))) return;
     try {
       await cuenta.salir();
       alSalir();
@@ -177,11 +206,18 @@ export function crearSeccionCuenta(cuenta, alSalir) {
     { class: "tarjeta" },
     titulo,
     crear("p", { class: "texto-partido" }, actual.correo),
-    crear("p", { role: "status" }, ESTADOS[estado]),
+    linea,
     crear(
       "div",
       { class: "botones" },
-      estado === "caducada" ? crear("a", { class: "boton", href: "#/iniciar-sesion" }, "Entrar otra vez") : crearBoton("Cambiar contraseña", () => abrirCambiarContrasena(cuenta)),
+      caducada
+        ? crear("a", { class: "boton", href: "#/iniciar-sesion" }, "Entrar otra vez")
+        : crearBoton("Sincronizar ahora", async () => {
+            linea.textContent = textoEstado("subiendo");
+            await cuenta.sincronizar().catch(() => {});
+            linea.textContent = textoEstado(cuenta.estado(), cuenta.pendientes());
+          }),
+      caducada ? "" : crearBoton("Cambiar contraseña", () => abrirCambiarContrasena(cuenta), "boton boton--secundario"),
       crearBoton("Cerrar sesión", salir, "boton boton--secundario"),
     ),
   );

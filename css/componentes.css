@@ -624,6 +624,24 @@ form.tarjeta,
   color: inherit;
 }
 
+/* Aviso de la cuenta: sin conexión, sesión caducada… ----------------------- */
+.aviso-cuenta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--espacio-s);
+  padding: var(--espacio-xs) var(--espacio-m);
+  background: var(--papel);
+  color: var(--ciruela);
+  font-size: var(--texto-s);
+  text-align: center;
+}
+
+.aviso-cuenta[hidden] {
+  display: none;
+}
+
 .campo--corto {
   display: block;
   max-width: 8rem;

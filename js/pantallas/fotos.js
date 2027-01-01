@@ -68,6 +68,9 @@ export function crearCampoFoto(etiqueta, maximo) {
 // Direcciones ya creadas. El identificador de una foto no se reutiliza, así que siguen valiendo.
 const direcciones = new Map();
 
+/** Qué poner donde falta una imagen propia: con cuenta, es que se añadió en otro dispositivo. */
+export const textoFalta = ({ enCuenta }) => (enCuenta ? "Esta imagen está en tu otro dispositivo" : "La imagen no está en este dispositivo");
+
 /** Dirección de una foto propia, o null si no está en este dispositivo. */
 export async function cargarFoto(almacen, foto) {
   if (!direcciones.has(foto)) {

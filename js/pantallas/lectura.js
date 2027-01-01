@@ -1,7 +1,7 @@
 // El libro que se está leyendo: portada, página y contador de hoy. Lo usan Inicio y Libros.
 import { crear, crearBoton, crearBotonIcono } from "../dom.js";
 import { abrirVentana, confirmar, crearControl } from "./editor.js";
-import { crearFoto } from "./fotos.js";
+import { crearFoto, textoFalta } from "./fotos.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
 
 // Tonos apagados sobre los que el título, casi blanco, se lee bien.
@@ -17,13 +17,13 @@ export const colorDe = (id) => COLORES[numeroDe(id) % COLORES.length];
 
 /** Foto propia o, si no hay, una portada dibujada con el color de su lomo. */
 export function crearPortada(almacen, { id, titulo, autor, foto }) {
-  const dibujar = () => {
+  const dibujar = (falta = false) => {
     // Adorno: el título y el autor están escritos al lado.
-    const portada = crear("div", { class: "portada-libro", "aria-hidden": "true" }, crear("span", { class: "portada-libro__titulo" }, titulo), crear("span", { class: "portada-libro__autor" }, autor));
+    const portada = crear("div", { class: "portada-libro", "aria-hidden": "true" }, crear("span", { class: "portada-libro__titulo" }, titulo), crear("span", { class: "portada-libro__autor" }, falta && almacen.enCuenta ? textoFalta(almacen) : autor));
     portada.style.setProperty("--color-lomo", colorDe(id));
     return portada;
   };
-  return foto ? crearFoto(almacen, foto, "", "portada-libro portada-libro--foto", dibujar) : dibujar();
+  return foto ? crearFoto(almacen, foto, "", "portada-libro portada-libro--foto", () => dibujar(true)) : dibujar();
 }
 
 const textoPagina = ({ paginaActual, paginasTotales }) => `Página ${paginaActual}${paginasTotales ? ` de ${paginasTotales}` : ""}`;
