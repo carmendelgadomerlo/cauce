@@ -206,7 +206,7 @@ function crearHecho(almacen, renovacion, hoy, recargar) {
   return boton;
 }
 
-/** Fila de «Cuando puedas» para uno que ya toca, con su tick y «Más tarde». */
+/** Fila de «Hoy» para uno que ya toca, con su tick y «Más tarde». */
 export function crearRecordatorioDeHoy(almacen, renovacion, hoy, recargar) {
   const { id, nombre } = renovacion;
   const casilla = crear("input", { class: "tarea__casilla", type: "checkbox", "data-foco": `hecho-${id}` });
@@ -385,13 +385,13 @@ const crearNotas = () =>
     "section",
     { class: "tarjeta" },
     crear("h2", {}, "Ten en cuenta"),
-    crear("p", {}, "Cauce no manda mensajes ni avisos: cuando se acerca la fecha, el recordatorio sale en «Cuando puedas», en Inicio, y sigue ahí hasta que lo marcas. Si quieres que te avise el móvil, descárgalo y ábrelo con tu calendario."),
+    crear("p", {}, "Cauce no manda mensajes ni avisos: cuando se acerca la fecha, el recordatorio sale en «Hoy», en Inicio, y sigue ahí hasta que lo marcas. Si quieres que te avise el móvil, descárgalo y ábrelo con tu calendario."),
     crear("p", {}, "No guardes aquí números de DNI, tarjetas, pólizas ni contraseñas. Con el nombre y la fecha basta."),
   );
 
-/** Sección de Inicio: apuntar algo rápido y los próximos. Los que ya tocan están en «Cuando puedas». */
+/** Sección de Inicio: apuntar algo rápido y los próximos. Los que ya tocan están en «Hoy». */
 export function crearParaNoPensarlo(almacen, { recordatorios: { hoy, proximos, faltan }, sinFecha, fecha }, recargar) {
-  const nada = hoy.length ? "Lo que ya toca está en «Cuando puedas»." : "Nada pendiente. Apunta aquí lo que no quieras olvidar y deja de pensar en ello.";
+  const nada = hoy.length ? "Lo que ya toca está en «Hoy»." : "Nada pendiente. Apunta aquí lo que no quieras olvidar y deja de pensar en ello.";
   const crearEnlace = (texto) => crear("p", {}, crear("a", { class: "enlace-suelto", href: "#/recordatorios" }, texto));
   return crear(
     "section",

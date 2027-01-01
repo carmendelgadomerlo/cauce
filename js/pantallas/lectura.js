@@ -67,7 +67,7 @@ export function crearLectura(almacen, libros, vista, recargar) {
       boton.disabled = true;
       return cambiar(() => almacen.apuntarPaginas(id, leidas + paso), foco);
     });
-    boton.classList.add("contador__boton");
+    boton.classList.add("redondo", ...(paso < 0 ? ["redondo--suave"] : []));
     boton.dataset.foco = foco[0];
     boton.disabled = paso > 0 ? paginasTotales > 0 && paginaActual >= paginasTotales : leidas === 0;
     return boton;

@@ -1,6 +1,6 @@
 // Controles que comparten Primeros pasos, Mis módulos y Ajustes.
 import { crear, crearBoton, crearBotonIcono } from "../dom.js";
-import { buscarModulo, MODULOS } from "../modulos/catalogo.js";
+import { buscarModulo, enZona, MODULOS, ZONAS } from "../modulos/catalogo.js";
 import { MODOS_TAREA } from "../modulos/colecciones.js";
 import { formatearDuracion } from "../plan/duracion.js";
 import { abrirEditor, borrarElemento } from "./editor.js";
@@ -115,12 +115,13 @@ export function crearCuandoNoDaTiempo(almacen, { cuandoNoDaTiempo }) {
   );
 }
 
-/** Orden de las tarjetas de «De un vistazo». */
+/** Orden en Inicio, dentro de cada zona. */
 export function crearOrdenTarjetas(almacen, { tarjetas }, recargar) {
-  if (tarjetas.length < 2) return "";
-  const crearFlecha = (id, paso) => {
+  const zonas = ZONAS.map((zona) => ({ ...zona, suyas: enZona(tarjetas, zona.id) })).filter(({ suyas }) => suyas.length > 1);
+  if (!zonas.length) return "";
+  const crearFlecha = (suyas, id, paso) => {
     const icono = paso < 0 ? "subir" : "bajar";
-    const vecina = tarjetas[tarjetas.indexOf(id) + paso];
+    const vecina = suyas[suyas.indexOf(id) + paso];
     const boton = crearBotonIcono(icono, `${paso < 0 ? "Subir" : "Bajar"} ${buscarModulo(id).nombre}`, async () => {
       const foco = paso < 0 ? [`subir-${id}`, `bajar-${id}`] : [`bajar-${id}`, `subir-${id}`];
       if (await intentar(() => almacen.moverTarjeta(id, vecina))) recargar(foco);
@@ -133,19 +134,22 @@ export function crearOrdenTarjetas(almacen, { tarjetas }, recargar) {
     "section",
     { class: "tarjeta" },
     crear("h2", {}, "Orden en Inicio"),
-    crear("p", {}, "Así salen las tarjetas de «De un vistazo»."),
-    crear(
-      "ol",
-      { class: "lista" },
-      ...tarjetas.map((id) =>
-        crear(
-          "li",
-          { class: "elemento" },
-          crear("p", { class: "elemento__texto" }, buscarModulo(id).nombre),
-          crear("div", { class: "elemento__acciones" }, crearFlecha(id, -1), crearFlecha(id, 1)),
+    crear("p", {}, "Cada cosa se ordena dentro de su zona."),
+    ...zonas.flatMap(({ id: zona, nombre, suyas }) => [
+      crear("h3", { id: `zona-${zona}` }, nombre),
+      crear(
+        "ol",
+        { class: "lista", "aria-labelledby": `zona-${zona}` },
+        ...suyas.map((id) =>
+          crear(
+            "li",
+            { class: "elemento" },
+            crear("p", { class: "elemento__texto" }, buscarModulo(id).nombre),
+            crear("div", { class: "elemento__acciones" }, crearFlecha(suyas, id, -1), crearFlecha(suyas, id, 1)),
+          ),
         ),
       ),
-    ),
+    ]),
   );
 }
 

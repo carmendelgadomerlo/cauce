@@ -35,9 +35,15 @@ async function enviar() {
   await asentar();
 }
 
+/** Abre Inicio con toda la lista de «Hoy» a la vista. */
+async function empezarInicio(cambio) {
+  await empezar("inicio", cambio);
+  if (seVe("que faltan") || seVe("el que falta")) await pulsar("Ver ");
+}
+
 test("dejar a medias desde Inicio, y deshacer", async () => {
   await empezar("inicio", { tareas: [{ id: "t1", titulo: "Ordenar", fecha: HOY, minutos: 60, objetivoId: null, hecha: false }] });
-  await pulsar("Dejar a medias");
+  await pulsar("Dejar a medias «Ordenar»");
   ventana().querySelectorAll("input")[1].value = "20";
   await enviar();
   assert.deepEqual(leer().tareas.map(({ minutos, hecha }) => [minutos, hecha]), [[20, true], [40, false]]);
@@ -59,7 +65,7 @@ test("un recordatorio rápido sin fecha queda pendiente de ponerla", async () =>
 const crearRecordatorio = (mas) => ({ id: "r1", nombre: "Pedir cita dentista", categoria: "cita", fecha: HOY, fin: null, repeticion: "no", anios: 0, antelacion: "0", importe: 0, nota: "", historial: [], hecha: null, ...mas });
 
 test("«Más tarde» lo quita de Inicio sin tocar su fecha", async () => {
-  await empezar("inicio", { renovaciones: [crearRecordatorio()] });
+  await empezarInicio({ renovaciones: [crearRecordatorio()] });
   await pulsar("Recuérdamelo más tarde");
   await pulsar("Mañana", ventana());
   assert.deepEqual([leer().renovaciones[0].fecha, leer().renovaciones[0].pospuesto], [HOY, sumarDias(HOY, 1)]);
@@ -70,7 +76,7 @@ test("«Más tarde» lo quita de Inicio sin tocar su fecha", async () => {
 });
 
 test("al hacer «Pedir cita» ofrece crearla en el calendario", async () => {
-  await empezar("inicio", { renovaciones: [crearRecordatorio()], citas: [] });
+  await empezarInicio({ renovaciones: [crearRecordatorio()], citas: [] });
   await marcar("Pedir cita");
   assert.ok(leer().renovaciones[0].hecha);
   await pulsar("Crear la cita", ventana());
@@ -81,7 +87,7 @@ test("al hacer «Pedir cita» ofrece crearla en el calendario", async () => {
 
 test("al comprar un suplemento pregunta las tomas, y deshacer lo deja como estaba", async () => {
   const [suplemento] = crearDatosDemo().suplementos;
-  await empezar("inicio", {
+  await empezarInicio({
     suplementos: [{ ...suplemento, id: "s1", reponer: false, quedan: 3 }],
     renovaciones: [crearRecordatorio({ nombre: "Comprar", categoria: "comprar", suplementoId: "s1" })],
   });
@@ -158,6 +164,8 @@ test("«Marcar todo» no marca lo que va por semana, y un paso se puede duplicar
 test("en Inicio nada sale dos veces: ni el deporte, ni los libros, ni los recordatorios", async () => {
   const recordatorio = (id, dias, antelacion) => crearRecordatorio({ id, nombre: `Aviso ${id}`, categoria: "otros", fecha: sumarDias(HOY, dias), antelacion });
   await empezar("inicio", {
+    citas: [],
+    suplementos: [],
     tareas: [{ id: "t1", titulo: "Ordenar", fecha: HOY, minutos: 90, objetivoId: null, modo: "", exigente: false, hecha: false }],
     objetivos: [],
     proyectos: [],
@@ -166,8 +174,8 @@ test("en Inicio nada sale dos veces: ni el deporte, ni los libros, ni los record
     actividades: {},
     renovaciones: [recordatorio("a", 12, "15"), recordatorio("b", 0, "0"), ...[20, 21, 22, 23, 24, 25, 26].map((dias) => recordatorio(`c${dias}`, dias, "3"))],
   });
-  const titulo = () => pantalla().querySelector("#titulo-cuando-puedas").textContent;
-  assert.equal(titulo(), "Cuando puedas · quedan 2 h 30 min, con 1 h de deporte");
+  const estado = () => pantalla().querySelector(".hoy__estado")?.textContent;
+  assert.equal(estado(), "Quedan 2 h 30 min, con 1 h de deporte");
   assert.deepEqual([seVe("Yoga"), seVe("Leer 20 páginas"), seVe("Aviso a"), seVe("Aviso c20")], [1, 0, 1, 1]);
   assert.equal(seVe("Aviso a · vence en 12 días"), 1);
   assert.equal(seVe("Aviso b · vence hoy"), 1);
@@ -175,16 +183,68 @@ test("en Inicio nada sale dos veces: ni el deporte, ni los libros, ni los record
   assert.equal(seVe("Ver los 2 que faltan"), 1);
   // Al marcar el deporte, su hora se resta una sola vez.
   await marcar("Yoga");
-  assert.equal(titulo(), "Cuando puedas · quedan 1 h 30 min");
+  assert.equal(estado(), "Quedan 1 h 30 min");
   await marcar("Ordenar");
-  assert.equal(titulo(), "Cuando puedas", "quedan recordatorios");
+  assert.equal(estado(), undefined, "quedan recordatorios");
   await marcar("Aviso a");
   await marcar("Aviso b");
-  assert.equal(titulo(), "Cuando puedas · todo hecho");
+  assert.equal(estado(), "Todo hecho");
+});
+
+test("«Hoy» enseña siete y abre el resto; las citas van arriba, por hora, y tienen tick", async () => {
+  const cita = (id, hora) => ({ id, titulo: `Cita ${id}`, fecha: HOY, hora, tipo: "otro", nota: "" });
+  const tareas = Array.from({ length: 9 }, (_, n) => ({ id: `t${n}`, titulo: `Tarea ${n}`, fecha: HOY, minutos: 0, objetivoId: null, modo: "", exigente: false, hecha: false }));
+  await empezar("inicio", { citas: [cita("b", "18:00"), cita("a", "09:00")], tareas, objetivos: [], proyectos: [], deporte: [], suplementos: [], renovaciones: [], actividades: {}, rutinas: {} });
+  const filas = () => pantalla().querySelector(".hoy__lista").querySelectorAll('input[type="checkbox"]').map((una) => una.parentElement.textContent.trim().split("  ")[0].split(" Otro")[0]);
+  assert.deepEqual([filas().length, ...filas().slice(0, 3)], [7, "09:00 · Cita a", "18:00 · Cita b", "Tarea 0"]);
+  await pulsar("Ver los 4 que faltan");
+  assert.equal(filas().length, 11);
+  await marcar("09:00");
+  assert.deepEqual(leer().citas.map(({ hecha }) => Boolean(hecha)), [false, true]);
+  assert.equal(filas().length, 11, "sigue abierta");
+  await marcar("09:00");
+  assert.ok(!("hecha" in leer().citas[1]));
+});
+
+test("varios suplementos del mismo momento van juntos: cada uno con su tick, y marcarlos todos se pregunta", async () => {
+  const [base] = crearDatosDemo().suplementos;
+  const uno = (id, momento) => ({ ...base, id, nombre: id, nota: "", dias: [1, 2, 3, 4, 5, 6, 7], reponer: false, tomas: [{ id: "1", momento, hora: null }] });
+  await empezarInicio({ suplementos: [uno("Uno", "manana"), uno("Dos", "manana"), uno("Tres", "manana"), uno("Solo", "noche")], rutinas: {} });
+  const marcados = () => leer().rutinas[HOY].filter(({ modulo, hora }) => modulo === "suplementos" && hora).map(({ titulo }) => titulo);
+  const grupo = () => pantalla().querySelector('[aria-label="Suplementos de la mañana: marcar todos"]');
+  const pulsarGrupo = async (respuesta) => {
+    grupo().click();
+    await asentar();
+    await pulsar(respuesta, ventana());
+  };
+  assert.equal(pantalla().querySelector("#tomas-manana").hidden, true);
+  await pulsar("Suplementos de la mañana");
+  assert.equal(pantalla().querySelector("#tomas-manana").hidden, false);
+  await marcar("Dos");
+  assert.deepEqual(marcados(), ["Dos"]);
+  assert.equal(pantalla().querySelector("#tomas-manana").hidden, false, "sigue abierto");
+  await pulsarGrupo("Cancelar");
+  assert.deepEqual([marcados(), grupo().checked], [["Dos"], false]);
+  await pulsarGrupo("Marcar");
+  assert.deepEqual(marcados(), ["Uno", "Dos", "Tres"]);
+  await deshacer();
+  assert.deepEqual(marcados(), ["Dos"]);
+  await marcar("Solo"); // El único de su momento va suelto.
+  assert.deepEqual(marcados(), ["Dos", "Solo"]);
+});
+
+test("lo que hoy no toca y lo que falta por configurar salen en una línea, al final", async () => {
+  const otroDia = [(new Date().getDay() % 7) + 1];
+  await empezar("inicio", { deporte: [{ id: "d1", tipo: "yoga", nota: "", dias: otroDia, minutos: 60 }], actividades: {}, suplementos: [], rutinas: {}, libros: [] });
+  const linea = () => pantalla().querySelector(".no-toca").textContent;
+  assert.match(linea(), /^Hoy no toca: deporte \(el .+, yoga\)\.Por configurar: Suplementos, Libros\.$/);
+  assert.equal(pantalla().querySelectorAll(".deportista").length, 0);
+  await empezar("inicio");
+  assert.equal(pantalla().querySelectorAll(".no-toca").length, seVe("Hoy no toca") ? 1 : 0);
 });
 
 test("cancelar la siguiente fecha deja el recordatorio sin marcar", async () => {
-  await empezar("inicio", { renovaciones: [crearRecordatorio({ repeticion: "1" })] });
+  await empezarInicio({ renovaciones: [crearRecordatorio({ repeticion: "1" })] });
   await marcar("Pedir cita");
   await pulsar("Cancelar", ventana());
   assert.ok(!leer().renovaciones[0].hecha);

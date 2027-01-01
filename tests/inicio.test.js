@@ -5,6 +5,7 @@ import { crearDatosDemo, crearPersistenciaMemoria } from "../js/datos/demo.js";
 import { FRASES } from "../js/modulos/frases.js";
 import { semanasEntre, ultimoMedioAnio } from "../js/plan/animo.js";
 import { crearAgenda } from "../js/plan/calendario.js";
+import { MODULOS, ZONAS } from "../js/modulos/catalogo.js";
 import { saludar } from "../js/plan/saludo.js";
 
 function preparar(datos = crearDatosVacios()) {
@@ -62,6 +63,24 @@ test("las tarjetas siguen el orden elegido y solo salen las de módulos activos"
   assert.deepEqual((await almacen.cargarDia()).tarjetas, ["libros", "energia"]);
   await almacen.activarModulo("agua", true);
   assert.deepEqual((await almacen.cargarDia()).tarjetas, ["libros", "agua", "energia"]);
+});
+
+test("cada tarjeta de Inicio tiene su sitio, y solo uno", () => {
+  assert.deepEqual(ZONAS.flatMap(({ modulos }) => modulos).sort(), MODULOS.filter(({ tarjeta }) => tarjeta).map(({ id }) => id).sort());
+});
+
+test("una cita hecha vuelve a estar por hacer si cambia de día", async () => {
+  const { almacen } = preparar();
+  const id = await almacen.guardar("citas", { titulo: "Cita", fecha: "2027-01-06", hora: null, tipo: "otro", nota: "" });
+  await almacen.marcarCita(id, true);
+  const [cita] = await almacen.listar("citas");
+  await almacen.guardar("citas", { ...cita, nota: "x" });
+  assert.equal((await almacen.listar("citas"))[0].hecha, true);
+  const otro = preparar().almacen;
+  await otro.restaurar(await almacen.exportar());
+  assert.equal((await otro.listar("citas"))[0].hecha, true);
+  await almacen.guardar("citas", { ...cita, fecha: "2027-01-07" });
+  assert.equal((await almacen.listar("citas"))[0].hecha, undefined);
 });
 
 test("un vaso más, y ninguno cuando ya están todos", async () => {

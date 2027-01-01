@@ -10,7 +10,7 @@ import { intentar, mostrarMensaje } from "./mensajes.js";
 import { abrirApunte } from "./paneles.js";
 import { crearPasosHechos } from "./proyectos.js";
 import { crearSkincare, crearSuplementos } from "./rutinas.js";
-import { crearElegirFigura } from "./tarjetas.js";
+import { crearElegirFigura } from "./tu-dia.js";
 
 /** Apartado de un módulo: lo de hoy y, debajo, su configuración. */
 export function mostrarModulo(contenedor, almacen, id) {

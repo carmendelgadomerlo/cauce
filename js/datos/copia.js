@@ -51,6 +51,7 @@ const EXTRAS = {
     ...leerOpcionales(proyecto, { objetivoId: esId }),
     ...(proyecto.pasos === undefined ? {} : { pasos: leerPasos(proyecto.pasos) }),
   }),
+  citas: (cita) => leerOpcionales(cita, { hecha: esBooleano }),
   suplementos: (suplemento) => leerOpcionales(suplemento, { avisado: esBooleano }),
   // `minutos`: el tiempo de lectura de antes de contar por páginas. Ya no se usa, pero no se pierde.
   libros: (libro) => leerOpcionales(libro, { minutos: esMinutos, foto: esId }),

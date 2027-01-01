@@ -156,6 +156,15 @@
   padding-block: var(--espacio-m);
 }
 
+/* La fecha va abajo a la derecha, donde el cuadro se ve sin velo. */
+.cabecera--inicio::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(42 33 52 / 0.78) 3.25rem, rgb(42 33 52 / 0) 7rem);
+}
+
 /* El velo cubre toda la altura: el texto va centrado, no abajo. */
 .cabecera--inicio .cabecera__texto::before {
   inset-block: -10rem;
@@ -228,98 +237,247 @@ button.frase__texto {
 
 .inicio {
   display: grid;
-  gap: var(--espacio-xl);
+  gap: var(--espacio-m);
 }
 
-/* De un vistazo. Cada fila se reparte el ancho entre las tarjetas que caben: así no quedan
-   huecos y se respeta el orden elegido. */
-.vistazo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  padding: 0;
-  list-style: none;
-}
-
-.vistazo__tarjeta {
-  position: relative;
-  display: flex;
-  flex: 1 1 9rem;
-  flex-direction: column;
+/* Primera fila: «Hoy» y, al lado, energía y agua. */
+.inicio__hoy,
+.inicio__lado,
+.inicio__debajo {
+  display: grid;
+  gap: var(--espacio-m);
   min-width: 0;
-  min-height: 9.75rem;
-  padding: var(--espacio-s) var(--espacio-m) var(--espacio-m);
-  border: 1px solid var(--linea);
-  border-radius: var(--radio-l);
-  background: var(--color-tarjeta);
 }
 
-.vistazo__tarjeta--lista,
-.vistazo__tarjeta--entera {
-  flex-basis: 100%;
+.inicio__lado {
+  align-content: start;
 }
 
 @media (min-width: 40rem) {
-  .vistazo {
-    gap: 0.875rem;
-  }
-
-  .vistazo__tarjeta {
-    flex-basis: 14rem;
-  }
-
-  .vistazo__tarjeta--lista {
-    flex-basis: 19rem;
-  }
-
-  .vistazo__tarjeta--entera {
-    flex-basis: 24rem;
+  .inicio__lado {
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
   }
 }
 
-.vistazo__tarjeta .texto-suave {
-  overflow-wrap: anywhere;
+@media (min-width: 60rem) {
+  .inicio__hoy:has(> .inicio__lado) {
+    grid-template-columns: 7fr 5fr;
+  }
+
+  .inicio__lado {
+    grid-template-columns: 1fr;
+  }
 }
 
-.vistazo__tarjeta .energia {
+/* Tantas como quepan por fila; si en la última sobra sitio, se lo reparten. */
+.inicio__debajo {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.inicio__debajo > * {
+  flex: 1 1 min(100%, 19rem);
+}
+
+@media (min-width: 60rem) {
+  .inicio__debajo:has(> :nth-child(4)) > * {
+    flex-basis: 40%;
+  }
+}
+
+.inicio .tarjeta {
+  min-width: 0;
+  padding: 1.125rem 1.25rem;
+}
+
+/* En las tarjetas pequeñas el título no compite con «Hoy». */
+.inicio h2 {
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-m);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+/* Hoy */
+.hoy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 0 var(--espacio-m);
+}
+
+.hoy > * + * {
+  margin-top: 0;
+}
+
+.inicio .hoy h2 {
+  font-family: var(--fuente-titulos);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.hoy__cabecera {
+  align-self: center;
+}
+
+.hoy__lista {
+  grid-column: 1 / -1;
   margin-top: var(--espacio-s);
+}
+
+.hoy__pie {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--espacio-m);
+  margin-top: var(--espacio-m);
+}
+
+.hoy .tarea__texto {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.hoy .tarea__detalle {
+  font-weight: 400;
+}
+
+/* El tick ya dice que está hecho. */
+.hoy .tarea__estado {
+  display: none;
+}
+
+.hoy .tarea {
+  padding: 0.3125rem 0;
+}
+
+.hoy .deportista {
+  height: 6rem;
+}
+
+@media (min-width: 48rem) {
+  .hoy--con-figura .hoy__lista {
+    grid-column: 1;
+  }
+
+  .hoy--con-figura .deportista {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    height: 12rem;
+  }
+}
+
+.hoy__opciones {
+  flex: 1 1 9rem;
+}
+
+.hoy__opciones[open] {
+  flex-basis: 100%;
+}
+
+.hoy__enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espacio-l);
+}
+
+.no-toca {
+  color: var(--color-texto-suave);
+}
+
+.no-toca > * + * {
+  margin-top: 0;
+}
+
+/* Suplementos de un momento: el tick los marca todos y el nombre abre la lista. */
+.grupo-tomas__fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-m);
+}
+
+.grupo-tomas__abrir {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--espacio-s);
+  min-width: 0;
+  min-height: var(--alto-tactil);
+  padding: var(--espacio-s) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.grupo-tomas__flecha {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-accion);
+  transition: transform var(--transicion);
+}
+
+.grupo-tomas__abrir[aria-expanded="true"] .grupo-tomas__flecha {
+  transform: rotate(180deg);
+}
+
+.grupo-tomas__lista {
+  padding-left: 2.5rem;
+  border-top: 1px solid var(--linea);
+}
+
+/* Energía, agua, libro, skincare, proyectos y compra */
+.vistazo > * + * {
+  margin-top: var(--espacio-s);
+}
+
+.vistazo .texto-suave {
+  overflow-wrap: anywhere;
 }
 
 .vistazo__cabecera {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-right: -0.5rem;
+  margin: -0.5rem -0.5rem 0 0;
 }
 
-.vistazo__mas {
-  position: absolute;
-  right: 0.75rem;
-  bottom: 0.75rem;
+.vistazo__cabecera + * {
+  margin-top: 0;
 }
 
-/* Botones redondos rellenos: sumar un vaso, o páginas. */
-.vistazo__mas,
-.contador__boton {
+/* Botones redondos: sumar va relleno y quitar, solo con borde. */
+.redondo {
   background: var(--color-accion);
   color: var(--nata);
   transition: background-color var(--transicion), transform var(--transicion);
 }
 
-.vistazo__mas:hover,
-.contador__boton:hover {
+.redondo--suave {
+  border: 2px solid var(--color-accion);
+  background: transparent;
+  color: var(--color-accion);
+}
+
+.redondo:hover {
   background: var(--ciruela);
   color: var(--nata);
 }
 
-.vistazo__mas:active,
-.contador__boton:active {
+.redondo:active {
   transform: scale(0.92);
 }
 
-.vistazo__mas:disabled,
-.contador__boton:disabled {
+.redondo:disabled {
   background: var(--color-accion);
+}
+
+.redondo--suave:disabled {
+  background: transparent;
+  color: var(--color-accion);
 }
 
 /* Acción secundaria: parece un enlace, pero no lleva a otra pantalla. */
@@ -479,18 +637,16 @@ button.frase__texto {
 /* Agua en Inicio: el vaso y, a su derecha, quitar y sumar */
 .vistazo__agua {
   display: flex;
-  flex: 1;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--espacio-s);
-  padding-top: var(--espacio-s);
 }
 
-.vistazo__agua .vistazo__mas {
-  position: static;
+.vistazo__agua p {
+  flex: 1;
+  font-weight: 700;
 }
 
 .vistazo__vaso {
-  margin-right: auto;
   padding: 0 var(--espacio-s) 0 0;
   border: 0;
   background: none;
@@ -526,25 +682,10 @@ button.frase__texto {
 }
 
 /* Deporte en Inicio: una figura quieta, con un solo gesto al marcarlo */
-.vistazo__deporte {
-  display: flex;
-  align-items: center;
-  gap: var(--espacio-m);
-}
-
-.vistazo__deporte > div {
-  flex: 1;
-  min-width: 0;
-}
-
 .deportista {
   flex: none;
   width: auto;
   height: 6rem;
-}
-
-.deportista--proximo {
-  opacity: 0.45;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -573,38 +714,45 @@ button.frase__texto {
   background: var(--color-aviso);
 }
 
-/* Tu día */
-.tu-dia {
-  display: grid;
-  align-items: start;
-  gap: 0.875rem;
-}
-
-@media (min-width: 60rem) {
-  .tu-dia:has(> :nth-child(2)) {
-    grid-template-columns: 1.2fr 1fr;
-    align-items: stretch;
-  }
-}
-
 .aviso {
   margin-bottom: 0.875rem;
 }
 
-/* Secciones de dos en dos. La última, si va sola, ocupa todo el ancho. */
+/* Secciones de dos en dos, cada una en su tarjeta. La última, si va sola, ocupa todo el ancho. */
 .parejas {
   display: grid;
-  gap: var(--espacio-xl) 0.875rem;
+  gap: var(--espacio-m);
 }
 
 .parejas > * {
   min-width: 0;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--borde-tarjeta);
+  border-radius: var(--radio-xl);
+  background: var(--fondo-tarjeta);
+  box-shadow: var(--sombra-tarjeta);
+  -webkit-backdrop-filter: var(--cristal);
+  backdrop-filter: var(--cristal);
+}
+
+.parejas > :has(form) {
+  background: var(--color-tarjeta);
+}
+
+/* La sección ya es la tarjeta. */
+.parejas .tarjeta {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 @media (min-width: 60rem) {
   .parejas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--espacio-l);
   }
 
   .parejas > :last-child:nth-child(odd) {
@@ -1276,6 +1424,10 @@ button.tablero__contenido:focus-visible {
 
 .montana p {
   padding: 0.75rem var(--espacio-l) 0;
+}
+
+.parejas .montana p {
+  padding-inline: 0;
 }
 
 .montana p:last-child {

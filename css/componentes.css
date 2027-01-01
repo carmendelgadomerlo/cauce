@@ -472,15 +472,6 @@ form.tarjeta,
   align-items: center;
 }
 
-/* Debajo de la tarea, a la altura de su texto. */
-.tarea-fila .tarea-fila__medias {
-  flex-basis: 100%;
-  margin-top: -0.5rem;
-  padding-left: 2.25rem;
-  text-align: left;
-  font-size: var(--texto-s);
-}
-
 .tarea-fila .tarea {
   flex: 1;
   min-width: 0;

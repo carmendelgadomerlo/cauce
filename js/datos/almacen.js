@@ -3,7 +3,7 @@
 // y, más adelante, Supabase. Las pantallas no notan la diferencia.
 import { crearAlbum } from "./album.js";
 import { crearFotosMemoria } from "./fotos.js";
-import { buscarModulo, MODULOS } from "../modulos/catalogo.js";
+import { buscarModulo, ZONAS } from "../modulos/catalogo.js";
 import { contarVasos, esObjetivoAgua, ponerAguaAlDia } from "../modulos/agua.js";
 import { COLECCIONES, esFigura, ESTADOS_COMPRA, LAS_DOS, limpiar, MODOS_TAREA } from "../modulos/colecciones.js";
 import { ordenarCitas, proximasCitas } from "../plan/calendario.js";
@@ -163,9 +163,9 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
     return Boolean(coleccion) && datos[coleccion].length === 0;
   };
 
-  /** Tarjetas de «De un vistazo»: las de módulos activos, en el orden elegido. */
+  /** Tarjetas de Inicio: las de módulos activos, en el orden elegido. */
   function tarjetasDe({ preferencias: { modulos, orden } }) {
-    const activas = MODULOS.filter(({ id, tarjeta }) => tarjeta && modulos.includes(id)).map(({ id }) => id);
+    const activas = ZONAS.flatMap((zona) => zona.modulos).filter((id) => modulos.includes(id));
     return [...orden.filter((id) => activas.includes(id)), ...activas.filter((id) => !orden.includes(id))];
   }
 
@@ -466,6 +466,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
         }
         if (elemento.id) {
           const guardado = buscar(datos, coleccion, elemento.id);
+          if (coleccion === "citas" && guardado.fecha !== limpio.fecha) delete guardado.hecha; // Otro día, otra vez por hacer.
           if (coleccion === "proyectos") reanudar(datos, guardado, () => Object.assign(guardado, limpio));
           else Object.assign(guardado, limpio);
           if (coleccion === "objetivos") reintentar(datos);
@@ -536,6 +537,14 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
     },
 
     // --- Lo que se marca cada día
+    async marcarCita(id, hecha) {
+      cambiar((datos) => {
+        const cita = buscar(datos, "citas", id);
+        if (hecha) cita.hecha = true;
+        else delete cita.hecha;
+      });
+    },
+
     async marcarTarea(id, hecha) {
       cambiar((datos) => {
         const tarea = buscar(datos, "tareas", id);

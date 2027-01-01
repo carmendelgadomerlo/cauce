@@ -52,6 +52,7 @@ const TRAZOS = {
   restar: "M5 12h14",
   ajustes: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
   duplicar: "M9 9h11v11H9zM5 15H4V4h11v1",
+  medias: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16v16M12 8h3.5M12 12h4.5M12 16h3.5",
   descargar: "M12 4v11M7 11l5 5 5-5M5 20h14",
   bajar: "M12 5v14M6 13l6 6 6-6",
 };

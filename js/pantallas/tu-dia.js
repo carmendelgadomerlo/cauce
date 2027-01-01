@@ -1,118 +1,76 @@
-// «Tu día» en Inicio: la agenda con hora, las tareas para cuando se pueda y los avisos del plan.
+// «Hoy», la primera tarjeta de Inicio: todo lo que toca, con su tick, y los avisos del plan.
 import { crear, crearBoton, crearBotonIcono, crearIcono } from "../dom.js";
-import { buscarModulo } from "../modulos/catalogo.js";
-import { COLECCIONES } from "../modulos/colecciones.js";
+import { buscarModulo, enZona, rutaDe } from "../modulos/catalogo.js";
+import { COLECCIONES, FIGURAS } from "../modulos/colecciones.js";
 import { crearAgenda } from "../plan/calendario.js";
 import { formatearDuracion, sumarMinutos } from "../plan/duracion.js";
 import { deClave, sumarDias } from "../plan/fechas.js";
-import { crearTituloSeccion } from "./comunes.js";
+import { crearDeportista } from "./dibujos.js";
 import { abrirEditor, abrirVentana, crearControl } from "./editor.js";
-import { crearOferta, esEnergiaBaja } from "./energia.js";
 import { preguntarSiTerminado } from "./lectura.js";
 import { intentar, mostrarMensaje } from "./mensajes.js";
+import { abrirApunte } from "./paneles.js";
 import { crearRecordatorioDeHoy } from "./renovaciones.js";
+import { crearGruposSuplementos } from "./rutinas.js";
+import { avisar } from "./tarjetas.js";
 
 const formatoFecha = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" });
 const formatoLista = new Intl.ListFormat("es-ES");
 
-export function crearTuDia(almacen, dia, recargar) {
-  const avisos = [];
-  if (dia.movidas.length) avisos.push(crearAvisoMovidas(almacen, dia, recargar));
-  if (dia.aligerado) avisos.push(crearAvisoAligerado(almacen, dia, recargar));
-  if (dia.noCaben.length) avisos.push(crearNoCaben(dia.noCaben));
-  if (esEnergiaBaja(dia.energia) && dia.aligerar) {
-    avisos.push(crear("div", { class: "aviso" }, ...crearOferta(almacen, dia.aligerar, recargar)));
-  }
-  return crear(
-    "section",
-    { "aria-labelledby": "titulo-tu-dia" },
-    crearTituloSeccion("titulo-tu-dia", "Tu día", { href: "#/calendario/mes", texto: "Ver el mes" }),
-    ...avisos,
-    crear(
-      "div",
-      { class: "tu-dia" },
-      dia.modulos.has("calendario") ? crearConHora(almacen, dia, recargar) : "",
-      crearCuandoPuedas(almacen, dia, recargar),
-    ),
-  );
-}
+const FILAS_A_LA_VISTA = 7;
+const formatoDia = new Intl.DateTimeFormat("es-ES", { weekday: "long" });
 
-// --- Con hora
-
-function crearConHora(almacen, { citas, fecha }, recargar) {
-  const { todoElDia, conHora } = crearAgenda(citas);
-  const editar = async (cita) => {
-    if (await abrirEditor(almacen, "citas", cita)) recargar([`cita-${cita.id}`, "anadir-cita"]);
-  };
-  const crearCita = (cita) => {
-    // La cita entera es el botón para editarla.
-    const boton = crearBoton("", () => editar(cita), "agenda__cita");
-    const detalle = [COLECCIONES.citas.tipo(cita), cita.nota].filter(Boolean).join(" · ");
-    boton.append(crear("strong", {}, cita.titulo), " ", crear("span", { class: "tarea__detalle" }, detalle));
-    boton.dataset.foco = `cita-${cita.id}`;
-    return boton;
-  };
-  const anadir = crearBoton("Añadir cita", () => editar({ fecha }), "boton boton--secundario");
-  anadir.dataset.foco = "anadir-cita";
-
-  return crear(
-    "section",
-    { class: "tarjeta", "aria-labelledby": "titulo-con-hora" },
-    crear("h3", { id: "titulo-con-hora" }, "Con hora"),
-    citas.length
-      ? crear(
-          "ul",
-          { class: "agenda" },
-          ...todoElDia.map((cita) => crear("li", {}, crear("span", { class: "agenda__hora" }, "Todo el día"), crearCita(cita))),
-          ...conHora.map(({ cita, libreHasta }) =>
-            crear(
-              "li",
-              {},
-              crear("time", { class: "agenda__hora", datetime: cita.hora }, cita.hora),
-              crearCita(cita),
-              libreHasta ? crear("p", { class: "agenda__hueco" }, `Libre hasta las ${libreHasta}`) : "",
-            ),
-          ),
-        )
-      : crear("p", {}, "Hoy no tienes citas."),
-    anadir,
-  );
-}
-
-// --- Cuando puedas
-
-function crearCuandoPuedas(almacen, dia, recargar) {
+/**
+ * Lista única de lo que toca hoy. Primero las citas, por hora; después, deporte, tareas, horas de objetivos,
+ * suplementos y recordatorios. Cada fila es { nodo, hecha }. Lo que tiene su tarjeta debajo no se repite aquí.
+ * `vista`: { todoHoy, opciones, grupos } recuerda lo que está abierto al recargar, y `gesto`, si se mueve la figura.
+ */
+export function crearHoy(almacen, dia, vista, recargar) {
   const { fecha, tareas, actividades, tarjetas, pendientes, sinSitio } = dia;
-  const recordatorios = dia.recordatorios.hoy;
-  // Lo que ya tiene su tarjeta arriba no se repite aquí, pero sus horas cuentan en el día.
-  const deTarjeta = actividades.filter(({ modulo }) => tarjetas.includes(modulo));
-  const quedan = (elementos) => {
-    const { previstos, hechos } = sumarMinutos(elementos);
-    return Math.max(0, previstos - hechos);
+  const deDeporte = actividades.filter(({ modulo }) => modulo === "deporte");
+  const conTarjeta = actividades.filter(({ modulo }) => modulo !== "deporte" && tarjetas.includes(modulo));
+  const sueltas = actividades.filter((una) => !deDeporte.includes(una) && !conTarjeta.includes(una));
+
+  const editar = async (coleccion, elemento, foco) => {
+    if (await abrirEditor(almacen, coleccion, elemento)) recargar([foco, `anadir-${coleccion}`]);
   };
-  const estado = textoQuedan({
-    minutos: quedan([...tareas, ...actividades]),
-    deporte: quedan(deTarjeta.filter(({ modulo }) => modulo === "deporte")),
-    sinTiempo: tareas.filter(({ minutos, hecha }) => !minutos && !hecha).length,
-    recordatorios: recordatorios.length,
-    hayAlgo: tareas.length + actividades.length > 0,
-  });
-  const editar = async (tarea, foco) => {
-    if (await abrirEditor(almacen, "tareas", tarea)) recargar([foco, "anadir-tarea"]);
-  };
-  const crearBotonEditar = (tarea) => {
-    const foco = `editar-${tarea.id}`;
-    const boton = crearBotonIcono("editar", `Editar «${tarea.titulo}»`, () => editar(tarea, foco));
+  const crearBotonEditar = (coleccion, elemento) => {
+    const foco = `editar-${elemento.id}`;
+    const boton = crearBotonIcono("editar", `Editar «${elemento.titulo}»`, () => editar(coleccion, elemento, foco));
     boton.dataset.foco = foco;
     return boton;
   };
-  const marcables = [
-    ...tareas.map((tarea) =>
-      crearMarcable(tarea, tarea.id, tarea.objetivo ?? "", (hecha) => almacen.marcarTarea(tarea.id, hecha), recargar, crearBotonEditar(tarea), tarea.aMedias ? crearAMedias(almacen, tarea, fecha, recargar) : ""),
-    ),
-    ...recordatorios.map((una) => crearRecordatorioDeHoy(almacen, una, fecha, recargar)),
-    ...actividades.filter((actividad) => !deTarjeta.includes(actividad)).map((actividad) =>
-      crearMarcable(
+  const crearBotonEditarTarea = (tarea) => crearBotonEditar("tareas", tarea);
+
+  const bloques = {
+    deporte: deDeporte.map((actividad) => ({
+      hecha: actividad.hecha,
+      nodo: crearMarcable(
+        actividad,
+        actividad.clave,
+        "Deporte",
+        async (hecha) => {
+          await almacen.marcarActividad(fecha, actividad.clave, hecha);
+          vista.gesto = hecha;
+        },
+        recargar,
+      ),
+    })),
+    suplementos: crearGruposSuplementos(almacen, dia, vista, recargar),
+  };
+  const orden = enZona(tarjetas, "hoy");
+  const antes = orden[0] === "suplementos" ? "suplementos" : "deporte";
+  const despues = antes === "deporte" ? "suplementos" : "deporte";
+  const filas = [
+    ...crearCitas(almacen, dia.citas, recargar, crearBotonEditar),
+    ...bloques[antes],
+    ...tareas.map((tarea) => ({
+      hecha: tarea.hecha,
+      nodo: crearMarcable(tarea, tarea.id, tarea.objetivo ?? "", (hecha) => almacen.marcarTarea(tarea.id, hecha), recargar, tarea.aMedias ? crearAMedias(almacen, tarea, fecha, recargar) : "", crearBotonEditarTarea(tarea)),
+    })),
+    ...sueltas.map((actividad) => ({
+      hecha: actividad.hecha,
+      nodo: crearMarcable(
         actividad,
         actividad.clave,
         actividad.modulo === "vision" ? "Horas de este objetivo" : buscarModulo(actividad.modulo).nombre,
@@ -122,31 +80,169 @@ function crearCuandoPuedas(almacen, dia, recargar) {
         },
         recargar,
       ),
-    ),
+    })),
+    ...bloques[despues],
+    ...dia.recordatorios.hoy.map((una) => ({ hecha: false, nodo: crearRecordatorioDeHoy(almacen, una, fecha, recargar) })),
   ];
-  const anadir = crearBoton("Añadir tarea", () => editar({ fecha }, "anadir-tarea"), "boton boton--secundario");
-  anadir.dataset.foco = "anadir-tarea";
+
+  const quedan = (elementos) => {
+    const { previstos, hechos } = sumarMinutos(elementos);
+    return Math.max(0, previstos - hechos);
+  };
+  const estado = textoQuedan({
+    minutos: quedan([...tareas, ...actividades]),
+    deporte: quedan(deDeporte),
+    sinTiempo: tareas.filter(({ minutos, hecha }) => !minutos && !hecha).length,
+    todoHecho: filas.length > 0 && filas.every(({ hecha }) => hecha),
+  });
+  const figura = crearFigura(deDeporte, dia, vista);
 
   return crear(
     "section",
-    { class: "tarjeta", "aria-labelledby": "titulo-cuando-puedas" },
-    crear("h3", { id: "titulo-cuando-puedas" }, `Cuando puedas${estado}`),
-    marcables.length
-      ? crear("ul", { class: "lista" }, ...marcables)
-      : crear("p", {}, pendientes.length || deTarjeta.length ? "Hoy no hay ninguna tarea." : "Tu día está libre. Cuando añadas tareas, aparecerán aquí."),
-    anadir,
-    ...crearPendientes(almacen, { pendientes, sinSitio }, recargar, crearBotonEditar),
+    { class: `tarjeta hoy${figura ? " hoy--con-figura" : ""}`, "aria-labelledby": "titulo-hoy" },
+    crear("div", { class: "hoy__cabecera" }, crear("h2", { id: "titulo-hoy" }, "Hoy"), estado ? crear("p", { class: "texto-suave hoy__estado" }, estado) : ""),
+    figura,
+    crear("div", { class: "hoy__lista" }, ...crearListaCorta(filas, vista, recargar, pendientes.length > 0)),
+    crear(
+      "div",
+      { class: "hoy__pie" },
+      deDeporte.length && !dia.figura ? crearElegirFigura(almacen, dia.figura, () => recargar([`marcar-${deDeporte[0].clave}`])) : "",
+      // Si los recordatorios están apagados, el aviso de comprar sale aquí.
+      ...(dia.modulos.has("renovaciones") ? [] : dia.reposiciones.map(({ nombre, quedan: tomas }) => crear("p", { class: "texto-suave" }, `De «${nombre}» ${tomas === 1 ? "queda 1 toma" : `quedan ${tomas} tomas`}.`))),
+      crearBotonesHoy(almacen, dia, vista, recargar, editar),
+      ...crearPendientes(almacen, { pendientes, sinSitio }, recargar, crearBotonEditarTarea),
+    ),
   );
 }
 
-/** « · quedan 2 h 30 min, con 1 h de deporte, y 3 tareas sin tiempo». Lo que no tiene duración se cuenta aparte. */
-function textoQuedan({ minutos, deporte, sinTiempo, recordatorios, hayAlgo }) {
+/** Lo que la app ha cambiado en el plan o no cabe. Va al lado de «Hoy», para no alargar la lista. */
+export const crearAvisos = (almacen, dia, recargar) => [
+  ...(dia.movidas.length ? [crearAvisoMovidas(almacen, dia, recargar)] : []),
+  ...(dia.aligerado ? [crearAvisoAligerado(almacen, dia, recargar)] : []),
+  ...(dia.noCaben.length ? [crearNoCaben(dia.noCaben)] : []),
+];
+
+/** Con más de siete, los siguientes se abren con «Ver los 4 que faltan». */
+function crearListaCorta(filas, vista, recargar, hayPendientes) {
+  if (!filas.length) return [crear("p", {}, hayPendientes ? "Hoy no hay ninguna tarea." : "Tu día está libre. Cuando añadas tareas, aparecerán aquí.")];
+  const faltan = filas.length - FILAS_A_LA_VISTA;
+  const visibles = vista.todoHoy ? filas : filas.slice(0, FILAS_A_LA_VISTA);
+  const partes = [crear("ul", { class: "lista" }, ...visibles.map(({ nodo }) => nodo))];
+  if (faltan > 0) {
+    const boton = crearBoton(vista.todoHoy ? "Ver menos" : faltan === 1 ? "Ver el que falta" : `Ver los ${faltan} que faltan`, () => {
+      vista.todoHoy = !vista.todoHoy;
+      recargar(["ver-todo-hoy"]);
+    }, "boton-texto");
+    boton.setAttribute("aria-expanded", String(Boolean(vista.todoHoy)));
+    boton.dataset.foco = "ver-todo-hoy";
+    partes.push(boton);
+  }
+  return partes;
+}
+
+/** Las citas, por hora. Las que no la tienen van delante: son de todo el día. */
+function crearCitas(almacen, citas, recargar, crearBotonEditar) {
+  const { todoElDia, conHora } = crearAgenda(citas);
+  return [...todoElDia.map((cita) => ({ cita })), ...conHora].map(({ cita, libreHasta }) => {
+    const detalle = [cita.hora ? "" : "Todo el día", COLECCIONES.citas.tipo(cita), cita.nota, libreHasta ? `Libre hasta las ${libreHasta}` : ""];
+    const elemento = { titulo: cita.hora ? `${cita.hora} · ${cita.titulo}` : cita.titulo, hecha: Boolean(cita.hecha) };
+    return {
+      hecha: elemento.hecha,
+      nodo: crearMarcable(elemento, `cita-${cita.id}`, detalle.filter(Boolean).join(" · "), (hecha) => almacen.marcarCita(cita.id, hecha), recargar, crearBotonEditar("citas", cita)),
+    };
+  });
+}
+
+/** Una sola figura: la del deporte que falta o, si ya está todo, la del último. */
+function crearFigura(deDeporte, { apuntes: { deporte }, figura }, vista) {
+  const { gesto } = vista;
+  vista.gesto = false;
+  const actual = deDeporte.find(({ hecha }) => !hecha) ?? deDeporte.at(-1);
+  const tipo = deporte.find(({ id }) => actual?.clave === `deporte:${id}`)?.tipo;
+  return tipo && figura && figura !== "ninguna" ? crearDeportista(tipo, figura, gesto ? "deportista--gesto" : "") : "";
+}
+
+/** «¿Qué figura prefieres?». Se pregunta una vez en la tarjeta y se cambia en el apartado de Deporte. */
+export function crearElegirFigura(almacen, figura, alElegir) {
+  const botones = FIGURAS.map(({ id, nombre }) => {
+    const boton = crearBoton(nombre, async () => {
+      if (await intentar(() => almacen.elegirFigura(id))) alElegir(id);
+    }, "opcion");
+    boton.dataset.foco = `figura-${id}`;
+    boton.setAttribute("aria-pressed", String(id === figura));
+    return boton;
+  });
+  return crear("div", { role: "group", "aria-label": "Figura de deporte" }, crear("p", { class: "etiqueta" }, "¿Qué figura prefieres?"), crear("div", { class: "botones" }, ...botones));
+}
+
+function crearBotonesHoy(almacen, dia, vista, recargar, editar) {
+  const { fecha, modulos, actividades, apuntes: { deporte } } = dia;
+  const crearAnadir = (coleccion, texto, clase) => {
+    const boton = crearBoton(texto, () => editar(coleccion, { fecha }, `anadir-${coleccion}`), clase);
+    boton.dataset.foco = `anadir-${coleccion}`;
+    return boton;
+  };
+  const crearOtroDeporte = () => {
+    const ids = new Set(actividades.map(({ clave }) => clave));
+    const toca = ({ id }) => ids.has(`deporte:${id}`);
+    const boton = crearBoton(deporte.some(toca) ? "He hecho otro tiempo de deporte" : "Apuntar deporte suelto", async () => {
+      // Lo que toca hoy va primero, para apuntarlo sin buscar.
+      avisar(await abrirApunte(almacen, "deporte", [...deporte.filter(toca), ...deporte.filter((uno) => !toca(uno))]), recargar, ["otro-deporte"]);
+    }, "boton-texto");
+    boton.dataset.foco = "otro-deporte";
+    return boton;
+  };
+  const crearEnlace = (texto, href) => crear("a", { class: "enlace-suelto", href }, texto);
+  const opciones = crear(
+    "details",
+    { class: "historial hoy__opciones" },
+    crear("summary", { "data-foco": "opciones-hoy" }, "Más opciones"),
+    crear(
+      "div",
+      { class: "hoy__enlaces" },
+      deporte.length ? crearOtroDeporte() : "",
+      crearEnlace("Ver el mes", "#/calendario/mes"),
+      ...["deporte", "suplementos"].filter((id) => modulos.has(id)).map((id) => crearEnlace(`Configurar ${buscarModulo(id).nombre}`, rutaDe(buscarModulo(id)))),
+      crearEnlace("Mis módulos", "#/modulos"),
+    ),
+  );
+  opciones.open = Boolean(vista.opciones);
+  opciones.addEventListener("toggle", () => (vista.opciones = opciones.open));
+  return crear(
+    "div",
+    { class: "botones" },
+    crearAnadir("tareas", "Añadir tarea", "boton"),
+    modulos.has("calendario") ? crearAnadir("citas", "Añadir cita", "boton boton--secundario") : "",
+    opciones,
+  );
+}
+
+/** «Quedan 2 h 30 min, con 1 h de deporte, y 3 tareas sin tiempo». Lo que no tiene duración se cuenta aparte. */
+function textoQuedan({ minutos, deporte, sinTiempo, todoHecho }) {
   const horas = !deporte ? "" : deporte === minutos ? " de deporte" : `, con ${formatearDuracion(deporte)} de deporte`;
   const sueltas = sinTiempo ? `${sinTiempo} ${sinTiempo === 1 ? "tarea" : "tareas"} sin tiempo` : "";
-  if (minutos) return ` · quedan ${formatearDuracion(minutos)}${horas}${sueltas ? `${horas.startsWith(",") ? "," : ""} y ${sueltas}` : ""}`;
-  if (sueltas) return ` · ${sinTiempo === 1 ? "queda" : "quedan"} ${sueltas}`;
-  // Los recordatorios no suman horas, pero con uno pendiente no está todo hecho.
-  return hayAlgo && !recordatorios ? " · todo hecho" : "";
+  if (minutos) return `Quedan ${formatearDuracion(minutos)}${horas}${sueltas ? `${horas.startsWith(",") ? "," : ""} y ${sueltas}` : ""}`;
+  if (sueltas) return `${sinTiempo === 1 ? "Queda" : "Quedan"} ${sueltas}`;
+  return todoHecho ? "Todo hecho" : "";
+}
+
+/** Una línea al final de Inicio: lo que hoy no toca y lo que está por configurar. */
+export function crearNoToca({ actividades, suplementos, skincare, sinConfigurar, tarjetas, proximoDeporte }) {
+  const configurado = (id) => tarjetas.includes(id) && !sinConfigurar.includes(id);
+  const proximo = proximoDeporte ? ` (el ${formatoDia.format(deClave(proximoDeporte.fecha))}, ${proximoDeporte.titulo.toLowerCase()})` : "";
+  const noToca = [
+    configurado("deporte") && !actividades.some(({ modulo }) => modulo === "deporte") ? `deporte${proximo}` : "",
+    configurado("suplementos") && !suplementos.length ? "suplementos" : "",
+    configurado("skincare") && !skincare.length ? "skincare" : "",
+  ].filter(Boolean);
+  const pendientes = tarjetas.filter((id) => id !== "compra" && sinConfigurar.includes(id)).map(buscarModulo);
+  if (!noToca.length && !pendientes.length) return "";
+  return crear(
+    "section",
+    { class: "tarjeta no-toca", "aria-label": "Lo que hoy no toca" },
+    noToca.length ? crear("p", {}, `Hoy no toca: ${formatoLista.format(noToca)}.`) : "",
+    pendientes.length ? crear("p", {}, "Por configurar: ", ...pendientes.flatMap((modulo, indice) => [indice ? ", " : "", crear("a", { class: "enlace-suelto", href: rutaDe(modulo), "aria-label": `Configurar ${modulo.nombre}` }, modulo.nombre)]), ".") : "",
+  );
 }
 
 /** Guarda lo que se ha hecho de una tarea y pasa el resto a otro día. */
@@ -177,7 +273,7 @@ function crearAMedias(almacen, { id, titulo, minutos }, hoy, recargar) {
       });
       return formulario;
     });
-  const boton = crearBoton("Dejar a medias", async () => {
+  const boton = crearBotonIcono("medias", `Dejar a medias «${titulo}»`, async () => {
     const cambio = await pedir();
     if (!cambio) return;
     recargar([`marcar-${id}`]);
@@ -185,8 +281,7 @@ function crearAMedias(almacen, { id, titulo, minutos }, hoy, recargar) {
       await cambio.deshacer();
       recargar([`a-medias-${id}`]);
     });
-  }, "boton-texto tarea-fila__medias");
-  boton.setAttribute("aria-label", `Dejar a medias «${titulo}»`);
+  });
   boton.dataset.foco = `a-medias-${id}`;
   return boton;
 }

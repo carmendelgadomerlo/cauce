@@ -1,6 +1,6 @@
 // Recordatorios (en los datos, `renovaciones`): lo que caduca, se repite, tiene un plazo o no se quiere
 // olvidar. Sin DOM ni red. Sin fecha todavía, `fecha` es null. `antelacion`: cuántos días antes sale en
-// «Cuando puedas», donde sigue hasta marcarlo. `pospuesto`: hasta qué día no sale en Inicio.
+// «Hoy», donde sigue hasta marcarlo. `pospuesto`: hasta qué día no sale en Inicio.
 // Cada una guarda `fecha` (y `fin`, si es un periodo) y el día del mes que le toca (`dia`, `diaFin`):
 // así una del día 31 pasa por el 28 de febrero y vuelve al 31 en marzo.
 import { deClave, sumarDias } from "./fechas.js";

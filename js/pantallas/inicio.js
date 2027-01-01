@@ -1,8 +1,8 @@
-// Inicio: todo de un vistazo. Cada sección aparece solo si su módulo está activo.
+// Inicio: primero «Hoy», con la energía y el agua al lado; después, lo demás. Cada cosa sale solo si su módulo está activo.
 import { crear, crearBoton } from "../dom.js";
-import { buscarModulo } from "../modulos/catalogo.js";
+import { buscarModulo, enZona } from "../modulos/catalogo.js";
 import { saludar } from "../plan/saludo.js";
-import { crearCabecera, crearTituloSeccion, montarPantalla } from "./comunes.js";
+import { crearCabecera, montarPantalla } from "./comunes.js";
 import { crearTusDias } from "./dias.js";
 import { crearTuEstanteria } from "./libros.js";
 import { crearTusGuardados } from "./guardados.js";
@@ -11,7 +11,7 @@ import { crearTuMontana } from "./montana.js";
 import { crearParaNoPensarlo } from "./renovaciones.js";
 import { crearTuTablero } from "./tablero.js";
 import { crearTarjetas } from "./tarjetas.js";
-import { crearTuDia } from "./tu-dia.js";
+import { crearAvisos, crearHoy, crearNoToca } from "./tu-dia.js";
 
 const formatoFecha = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" });
 
@@ -19,7 +19,7 @@ export function mostrarInicio(contenedor, almacen) {
   const frase = crear("blockquote", { class: "frase", hidden: "" });
   // Al girar el móvil o ensanchar la ventana, una frase puede pasar a caber entera, o al revés.
   if (globalThis.ResizeObserver) new ResizeObserver(() => ajustarFrase(frase)).observe(frase);
-  const vista = {}; // Lo que se abre en las tarjetas; ver crearTarjetas.
+  const vista = {}; // Lo que se abre en «Hoy» y en las tarjetas; ver crearHoy y crearTarjetas.
   return montarPantalla(contenedor, {
     titulo: saludar(new Date(), ""),
     lineas: [frase, crear("p", { class: "cabecera__dato" }, formatoFecha.format(new Date()))],
@@ -36,16 +36,21 @@ export function mostrarInicio(contenedor, almacen) {
       const parejas = [
         dia.tablero ? crearTuTablero(almacen, dia, pantalla.recargar) : null,
         dia.montana ? crearTuMontana(dia) : null,
-        dia.guardados ? crearTusGuardados(almacen, dia, pantalla.recargar) : null,
         dia.modulos.has("dias") ? crearTusDias(almacen, dia, pantalla.recargar) : null,
         dia.modulos.has("libros") ? crearTuEstanteria(almacen, dia, pantalla.recargar) : null,
+        dia.modulos.has("renovaciones") ? crearParaNoPensarlo(almacen, dia, pantalla.recargar) : null,
+        dia.guardados ? crearTusGuardados(almacen, dia, pantalla.recargar) : null,
       ].filter(Boolean);
+      const crearZona = (zona, ...otras) => {
+        const tarjetas = [...crearTarjetas(almacen, dia, enZona(dia.tarjetas, zona), vista, pantalla.recargar), ...otras];
+        return tarjetas.length ? crear("div", { class: `inicio__${zona}` }, ...tarjetas) : "";
+      };
       return [
         crearNovedades(almacen, dia, pantalla.recargar),
-        crearDeUnVistazo(almacen, dia, vista, pantalla.recargar),
-        crearTuDia(almacen, dia, pantalla.recargar),
-        dia.modulos.has("renovaciones") ? crearParaNoPensarlo(almacen, dia, pantalla.recargar) : "",
+        crear("div", { class: "inicio__hoy" }, crearHoy(almacen, dia, vista, pantalla.recargar), crearZona("lado", ...crearAvisos(almacen, dia, pantalla.recargar))),
+        crearZona("debajo"),
         parejas.length ? crear("div", { class: "parejas" }, ...parejas) : "",
+        crearNoToca(dia),
       ];
     },
   });
@@ -89,16 +94,5 @@ function crearNovedades(almacen, { novedades }, recargar) {
     crearBoton("Entendido", async () => {
       if (await intentar(() => almacen.aceptarNovedades())) recargar();
     }, "boton boton--secundario"),
-  );
-}
-
-function crearDeUnVistazo(almacen, dia, vista, recargar) {
-  return crear(
-    "section",
-    { "aria-labelledby": "titulo-vistazo" },
-    crearTituloSeccion("titulo-vistazo", "De un vistazo", { href: "#/modulos", texto: "Mis módulos" }),
-    dia.tarjetas.length
-      ? crear("ul", { class: "vistazo" }, ...crearTarjetas(almacen, dia, vista, recargar))
-      : crear("p", { class: "tarjeta" }, "Aquí verás agua, libros, deporte y lo que tú elijas. Actívalo en Mis módulos."),
   );
 }
