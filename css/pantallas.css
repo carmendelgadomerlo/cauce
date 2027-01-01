@@ -35,10 +35,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: brightness(var(--luz-cuadro));
 }
 
-/* Velo ciruela, solo donde va el texto. Bajo las letras nunca baja de 0,72: así hay
-   más de 4,5:1 hasta sobre un cuadro blanco. En el móvil se difumina por encima. */
+/* Velo ciruela, solo donde va el texto. Bajo las letras nunca baja de 0,74: con el cuadro más claro hacen
+   falta 0,62 para llegar a 4,5:1 (tests/contraste.test.js). En el móvil se difumina por encima. */
 .cabecera__texto {
   position: relative;
 }
@@ -145,59 +146,81 @@
 
 /* Inicio ----------------------------------------------------------------- */
 .cabecera--inicio {
-  min-height: 10.625rem; /* 170 px */
-  align-items: center;
+  min-height: 13rem;
+  padding-top: 3.25rem; /* en el móvil, arriba se ve el cuadro sin velo */
 }
 
 .cabecera--inicio .cabecera__texto {
   display: grid;
-  gap: 0 var(--espacio-l);
   container-type: inline-size;
-  padding-block: var(--espacio-m);
+  padding-block: 0 var(--espacio-m);
 }
 
-/* La fecha va abajo a la derecha, donde el cuadro se ve sin velo. */
-.cabecera--inicio::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(0deg, rgb(42 33 52 / 0.78) 3.25rem, rgb(42 33 52 / 0) 7rem);
-}
-
-/* El velo cubre toda la altura: el texto va centrado, no abajo. */
 .cabecera--inicio .cabecera__texto::before {
-  inset-block: -10rem;
-  background: rgb(42 33 52 / 0.74);
+  --difuminado: 3.25rem;
+
+  background: linear-gradient(0deg, rgb(42 33 52 / var(--velo-cabecera)) calc(100% - var(--difuminado)), rgb(42 33 52 / 0));
 }
 
 /* En una línea: cuantas más letras tiene el saludo, más pequeñas. Una letra de Italiana ocupa, de media,
    algo menos de media altura. Por debajo de 22 px ya no se encoge y pasa a dos líneas. */
 .cabecera--inicio h1 {
   max-width: none;
-  font-size: clamp(1.375rem, 100cqi / (var(--letras, 20) * 0.5), 3.5rem);
+  font-size: clamp(1.375rem, var(--columna, 100cqi) / (var(--letras, 20) * 0.5), 3.5rem);
   line-height: 1.1;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
-.cabecera--inicio .cabecera__dato {
-  max-width: none;
-  justify-self: end;
+.cabecera--inicio .frase {
+  margin-top: var(--espacio-m);
 }
 
+.cabecera--inicio .cabecera__dato {
+  justify-self: end;
+  margin-top: var(--espacio-s);
+}
+
+/* En el ordenador, el texto va a la izquierda sobre el velo, que se acaba al 72 % del ancho. El texto no pasa
+   del 54 %, donde el velo aún es de 0,7. La fecha va abajo a la derecha, con su propio velo. */
 @media (min-width: 48rem) {
-  .cabecera--inicio .cabecera__texto {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .cabecera--inicio {
+    --columna: calc(54vw - max(0px, (100vw - var(--ancho-contenido)) / 2) - var(--espacio-l));
+
+    align-items: stretch;
+    min-height: 15rem;
+    padding-top: 0;
   }
 
-  .cabecera--inicio h1 {
-    grid-column: 1 / -1;
+  .cabecera--inicio::before {
+    background: linear-gradient(90deg, rgb(42 33 52 / var(--velo-cabecera)) 44%, rgb(42 33 52 / 0.7) 54%, rgb(42 33 52 / 0.32) 63%, rgb(42 33 52 / 0) 72%);
+  }
+
+  /* Una franja baja, entera solo a la altura de la fecha. */
+  .cabecera--inicio::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: 6rem;
+    background: linear-gradient(0deg, rgb(42 33 52 / var(--velo-fecha)) 2.5rem, rgb(42 33 52 / 0.36) 3.5rem, rgb(42 33 52 / 0.12) 4.75rem, rgb(42 33 52 / 0));
+  }
+
+  .cabecera--inicio .cabecera__texto {
+    align-content: center;
+    padding-block: var(--espacio-l);
+  }
+
+  .cabecera--inicio h1,
+  .cabecera--inicio .frase {
+    max-width: var(--columna);
   }
 
   .cabecera--inicio .cabecera__dato {
-    grid-column: 2;
-    align-self: end;
+    position: absolute;
+    right: var(--espacio-l);
+    bottom: 0.875rem;
+    margin: 0;
   }
 }
 

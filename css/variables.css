@@ -29,6 +29,12 @@
   --borde-tarjeta: rgb(255 255 255 / 0.95);
   --cristal: blur(22px) saturate(1.7);
   --sombra-tarjeta: inset 0 1.5px 0 #fff, 0 0.75rem 2.25rem rgb(59 49 71 / 0.18);
+
+  /* Cabecera: el cuadro un poco más claro, y el velo ciruela solo detrás de las letras. */
+  --luz-cuadro: 1.08;
+  --velo-cabecera: 0.78;
+  --velo-fecha: 0.66;
+
   --color-texto: #2a2134;
   --color-texto-suave: #54425f;
   --color-accion: var(--lirio);

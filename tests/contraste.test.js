@@ -65,6 +65,15 @@ test("en las tarjetas y en la barra llega todo el texto, también el secundario"
   }
 });
 
+test("en la cabecera, el saludo, la frase y la fecha llegan sobre lo más claro de cada cuadro", () => {
+  const velo = [42, 33, 52];
+  for (const [mes, { claro }] of MEDIDOS) {
+    const aclarado = claro.map((canal) => canal * Number(valor("luz-cuadro")));
+    assert.ok(Math.max(...aclarado) < 250, `el cuadro ${mes} se quema`);
+    for (const capa of ["velo-cabecera", "velo-fecha"]) llega(color("papel"), mezclar(velo, Number(valor(capa)), aclarado), `${capa}, cuadro ${mes}`);
+  }
+});
+
 test("sin transparencia, las tarjetas y la barra son opacas", () => {
   for (const capa of ["fondo-tarjeta", "fondo-barra"]) assert.equal(resto.match(new RegExp(`--${capa}: var\\(--nata\\)`, "g")).length, 2, capa);
 });
