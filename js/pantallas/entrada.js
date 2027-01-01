@@ -1,5 +1,7 @@
 import { crear, crearBoton } from "../dom.js";
 import { crearCuadroEntrada } from "./cuadros.js";
+import { ALTAS_ABIERTAS } from "../datos/conexion.js";
+import { EN_PRUEBAS } from "./cuenta.js";
 import { ocultarMensajes } from "./mensajes.js";
 
 /** `hayDatos`: ya existen datos propios en este navegador. */
@@ -8,14 +10,7 @@ export function mostrarEntrada(contenedor, { hayDatos, empezar, verDemo }) {
   const mensaje = crear("p", { role: "status" });
   ocultarMensajes();
 
-  const crearPendiente = (nombre) =>
-    crearBoton(
-      nombre,
-      () => {
-        mensaje.textContent = `«${nombre}» aún no está disponible. Mientras tanto, puedes empezar en este navegador.`;
-      },
-      "boton boton--secundario",
-    );
+  const crearEnlace = (href, texto) => crear("a", { class: "boton boton--secundario", href }, texto);
 
   const alEmpezar = () => {
     try {
@@ -36,16 +31,17 @@ export function mostrarEntrada(contenedor, { hayDatos, empezar, verDemo }) {
         crear("img", { src: "assets/logo/cauce-logo.svg", alt: "Cauce", width: "280", height: "78" }),
       ),
       crear("p", { class: "texto-grande" }, "Si el día se tuerce, tu plan vuelve a su cauce."),
-      crearBoton(hayDatos ? "Seguir con mis datos" : "Empezar con mis datos", alEmpezar),
+      crearBoton(hayDatos ? "Seguir con mis datos" : "Seguir sin cuenta", alEmpezar),
       crearBoton("Ver demo", verDemo, "boton boton--secundario"),
-      crearPendiente("Crear cuenta"),
-      crearPendiente("Iniciar sesión"),
+      crearEnlace("#/iniciar-sesion", "Iniciar sesión"),
+      ALTAS_ABIERTAS ? crearEnlace("#/crear-cuenta", "Crear cuenta") : "",
       mensaje,
       crear(
         "p",
         { class: "texto-suave" },
-        "Tus datos se guardan solo en este navegador, sin cifrar. Si borras los datos del navegador, se pierden. Puedes descargar una copia en Ajustes.",
+        "Sin cuenta, tus datos se guardan solo en este navegador, sin cifrar. Si borras los datos del navegador, se pierden. Puedes descargar una copia en Ajustes.",
       ),
+      ALTAS_ABIERTAS ? "" : crear("p", { class: "texto-suave" }, EN_PRUEBAS),
     ),
   );
 }

@@ -212,9 +212,19 @@ for (const nombre of ["type", "href", "src", "title", "placeholder"]) {
 
 let document;
 
-function crearMemoria() {
+/** localStorage en memoria. `claves` es solo para las pruebas. */
+export function crearMemoria() {
   const mapa = new Map();
-  return { getItem: (clave) => mapa.get(clave) ?? null, setItem: (clave, valor) => mapa.set(clave, String(valor)), removeItem: (clave) => mapa.delete(clave) };
+  return {
+    get length() {
+      return mapa.size;
+    },
+    key: (indice) => [...mapa.keys()][indice] ?? null,
+    getItem: (clave) => mapa.get(clave) ?? null,
+    setItem: (clave, valor) => void mapa.set(clave, String(valor)),
+    removeItem: (clave) => void mapa.delete(clave),
+    claves: () => [...mapa.keys()],
+  };
 }
 
 /** Pone en marcha el navegador de prueba, con la barra y las zonas de `index.html`. */
@@ -240,7 +250,7 @@ export function abrirNavegador() {
   document.activeElement = document.body;
 
   const ventana = new Nodo();
-  const location = { hash: "", search: "", replace: (hash) => ir(hash) };
+  const location = { hash: "", search: "", pathname: "/cauce/", origin: "https://app.test", replace: (hash) => ir(hash) };
   /** Cambia de dirección y avisa, como hace el navegador. */
   const ir = (hash) => {
     location.hash = hash;
@@ -250,6 +260,7 @@ export function abrirNavegador() {
   Object.assign(globalThis, {
     document,
     location,
+    history: { replaceState: (_, __, direccion) => Object.assign(location, { search: "", hash: direccion.replace(/^[^#]*/, "") }) },
     window: Object.assign(ventana, { scrollTo() {} }),
     addEventListener: ventana.addEventListener.bind(ventana),
     removeEventListener: ventana.removeEventListener.bind(ventana),

@@ -1,14 +1,19 @@
 import { crearAlmacen, crearDatosVacios } from "./datos/almacen.js";
+import { CLAVE_PUBLICA, URL_PROYECTO } from "./datos/conexion.js";
+import { crearCuenta } from "./datos/cuenta.js";
 import { crearDatosDemo, crearPersistenciaMemoria } from "./datos/demo.js";
+import { leerEnlace } from "./datos/enlaces.js";
 import { crearFotosNavegador } from "./datos/fotos.js";
 import { crearPersistenciaLocal } from "./datos/local.js";
 import { simularEstado } from "./datos/pruebas.js";
+import { crearSesion } from "./datos/sesion.js";
 import { buscarModulo } from "./modulos/catalogo.js";
 import { mostrarAjustes } from "./pantallas/ajustes.js";
 import { mostrarCalendario } from "./pantallas/calendario.js";
 import { mostrarCompra } from "./pantallas/compra.js";
 import { mostrarCreditos } from "./pantallas/creditos.js";
 import { crearFondo } from "./pantallas/cuadros.js";
+import { mostrarCrearCuenta, mostrarIniciarSesion, mostrarNuevaContrasena, mostrarRecuperar } from "./pantallas/cuenta.js";
 import { mostrarEntrada } from "./pantallas/entrada.js";
 import { mostrarEstadisticas } from "./pantallas/estadisticas.js";
 import { mostrarGuardados } from "./pantallas/guardados.js";
@@ -62,6 +67,38 @@ function elegirAlmacen() {
 
 let almacen = elegirAlmacen();
 
+// --- Cuenta. Es opcional: sin ella no se descarga nada de Supabase.
+
+/** localStorage, o uno vacío que no guarda si el navegador lo tiene bloqueado. */
+function abrirGuardado() {
+  try {
+    localStorage.getItem(CLAVE_MODO);
+    return localStorage;
+  } catch {
+    return { length: 0, key: () => null, getItem: () => null, setItem() {}, removeItem() {} };
+  }
+}
+const guardado = abrirGuardado();
+const cuenta = crearCuenta({ guardado, sesion: crearSesion({ url: URL_PROYECTO, clave: CLAVE_PUBLICA, guardado }) });
+
+/** El enlace de un correo. Se lee una sola vez y se limpia la dirección, para que el código no quede a la vista. */
+const enlace = leerEnlace(location);
+if (enlace) {
+  history.replaceState(null, "", `${location.pathname}#/${enlace.esAlta ? "iniciar-sesion" : "nueva-contrasena"}`);
+  if (enlace.codigo) {
+    enlace.sesion = cuenta.usarEnlace(enlace.codigo);
+    enlace.sesion.then(() => enlace.esAlta && alEntrar(), () => {}); // Si falla, lo cuenta su pantalla.
+  }
+}
+
+function alEntrar() {
+  empezar();
+}
+
+function alSalir() {
+  location.hash = "#/entrada";
+}
+
 function verDemo() {
   almacen = crearDemo(crearDatosDemo());
   try {
@@ -86,7 +123,7 @@ function empezar() {
 const PESTANAS_VISION = ["tablero", "montana"];
 
 // `menu`: enlace de la barra que se resalta, si no es el de la propia pantalla.
-// `sinBarra`: la pantalla se ve antes de entrar en la app.
+// `sinBarra`: la pantalla se ve antes de entrar en la app. `sinDatos`: no los necesita.
 export const RUTAS = {
   inicio: { nombre: "Inicio", mostrar: mostrarInicio },
   calendario: { nombre: "Calendario", mostrar: mostrarCalendario },
@@ -103,12 +140,17 @@ export const RUTAS = {
   guardados: { nombre: "Guardados", mostrar: mostrarGuardados, menu: "inicio" },
   compra: { nombre: "Lista de la compra", mostrar: mostrarCompra, menu: "inicio" },
   estadisticas: { nombre: "Estadísticas", mostrar: mostrarEstadisticas, menu: "mas" },
-  ajustes: { nombre: "Ajustes", mostrar: mostrarAjustes, menu: "mas" },
+  ajustes: { nombre: "Ajustes", mostrar: (destino, datos) => mostrarAjustes(destino, datos, cuenta, alSalir), menu: "mas" },
   entrada: {
     nombre: "Entrada",
     mostrar: (destino) => mostrarEntrada(destino, { hayDatos: hayDatosPropios(), empezar, verDemo }),
     sinBarra: true,
+    sinDatos: true,
   },
+  "iniciar-sesion": { nombre: "Iniciar sesión", mostrar: (destino) => mostrarIniciarSesion(destino, cuenta, alEntrar), sinBarra: true, sinDatos: true },
+  "recuperar-contrasena": { nombre: "Recuperar la contraseña", mostrar: (destino) => mostrarRecuperar(destino, cuenta), sinBarra: true, sinDatos: true },
+  "nueva-contrasena": { nombre: "Nueva contraseña", mostrar: (destino) => mostrarNuevaContrasena(destino, cuenta, enlace, alEntrar), sinBarra: true, sinDatos: true },
+  "crear-cuenta": { nombre: "Crear cuenta", mostrar: (destino) => mostrarCrearCuenta(destino, cuenta), sinBarra: true, sinDatos: true },
   "primeros-pasos": { nombre: "Primeros pasos", mostrar: mostrarPrimerosPasos, sinBarra: true },
 };
 
@@ -145,7 +187,7 @@ function navegar() {
     return;
   }
   const { ruta, id } = leerDireccion();
-  if (!almacen && ruta !== "entrada") {
+  if (!almacen && !RUTAS[ruta].sinDatos) {
     location.replace("#/entrada");
     return;
   }
@@ -191,3 +233,4 @@ document.addEventListener("visibilitychange", () => {
 
 if (!new URLSearchParams(location.search).has("estado")) mostrarPortada();
 navegar();
+cuenta.revisar();

@@ -111,6 +111,13 @@ export function mostrarCreditos(contenedor) {
         crear(
           "section",
           { class: "tarjeta" },
+          crear("h2", {}, "Programas"),
+          crear("p", {}, "El inicio de sesión usa supabase-js 2.121.0, de Supabase, con licencia MIT."),
+          crear("a", { class: "enlace-suelto", href: "js/externos/supabase-js/LICENSE", target: "_blank" }, "Licencia de supabase-js"),
+        ),
+        crear(
+          "section",
+          { class: "tarjeta" },
           crear("h2", {}, "Frases"),
           crear("p", {}, "Las frases sin autor son de Cauce. Las demás son de autores en dominio público, con traducción propia, salvo la de Antonio Machado, que está en su idioma."),
         ),

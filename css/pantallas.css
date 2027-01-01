@@ -1601,6 +1601,15 @@ button.frase__texto {
   object-fit: cover;
 }
 
+/* Los formularios se leen mejor alineados a la izquierda. */
+.entrada--formulario {
+  text-align: left;
+}
+
+.texto-partido {
+  overflow-wrap: anywhere;
+}
+
 .entrada img {
   display: block;
   height: auto;

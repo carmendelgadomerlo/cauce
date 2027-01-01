@@ -1,12 +1,13 @@
 import { crear, crearBoton } from "../dom.js";
 import { aClave } from "../plan/fechas.js";
 import { crearVolver, montarPantalla } from "./comunes.js";
+import { crearSeccionCuenta } from "./cuenta.js";
 import { confirmar } from "./editor.js";
 import { descargar } from "./exportar.js";
 import { mostrarError, mostrarMensaje } from "./mensajes.js";
 import { crearCuandoNoDaTiempo, crearFrases, crearHorasMaximas, crearNombre } from "./preferencias.js";
 
-export function mostrarAjustes(contenedor, almacen) {
+export function mostrarAjustes(contenedor, almacen, cuenta, alSalir) {
   return montarPantalla(contenedor, {
     titulo: "Ajustes",
     lineas: [crearVolver("#/mas", "Más")],
@@ -15,6 +16,7 @@ export function mostrarAjustes(contenedor, almacen) {
     error: "No he podido cargar tus ajustes",
     pedir: async () => ({ ...(await almacen.cargarPreferencias()), cuantasFotos: await almacen.contarFotos() }),
     pintar: (preferencias, { recargar }) => [
+      almacen.esDemo ? "" : crearSeccionCuenta(cuenta, alSalir),
       crearNombre(almacen, preferencias),
       crearHorasMaximas(almacen, preferencias),
       crearCuandoNoDaTiempo(almacen, preferencias),

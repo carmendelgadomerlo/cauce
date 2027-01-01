@@ -5,10 +5,14 @@ import { crearDatosDemo } from "../../js/datos/demo.js";
 import { MODULOS } from "../../js/modulos/catalogo.js";
 import { aClave } from "../../js/plan/fechas.js";
 import { abrirNavegador } from "./dom.js";
+import { crearServidor } from "./servidor.js";
 
 const CLAVE_DATOS = "cauce:datos";
 const TEXTO_ROTO = /\[object|undefined|NaN|\bnull\b|\bfalse\b|Invalid/;
 export const TODOS = MODULOS.filter(({ disponible }) => disponible).map(({ id }) => id);
+
+/** El Supabase de mentira al que se conecta la app en las pruebas. */
+export const servidor = crearServidor();
 
 let navegador;
 let rutas;
@@ -65,9 +69,14 @@ export function direcciones(datos) {
   return Object.keys(rutas).flatMap((ruta) => [ruta, ...(propias[ruta] ?? []).map((id) => `${ruta}/${id}`)]);
 }
 
-/** Abre la app con datos propios. */
+/** Abre la app con datos propios. Nada de las pruebas sale a la red. */
 export async function arrancar() {
   navegador = abrirNavegador();
+  delete globalThis.BroadcastChannel; // Con él abierto, Node no termina.
+  globalThis.supabase = await servidor.cargar();
+  globalThis.fetch = async () => {
+    throw new TypeError("En las pruebas no hay red.");
+  };
   ponerDatos(conModulos(crearDatosVacios(), TODOS));
   ({ RUTAS: rutas } = await import("../../js/app.js"));
   await asentar();
