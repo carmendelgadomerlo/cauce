@@ -145,36 +145,84 @@
 
 /* Inicio ----------------------------------------------------------------- */
 .cabecera--inicio {
-  min-height: min(24rem, 70vh);
+  min-height: 10.625rem; /* 170 px */
+  align-items: center;
 }
 
 .cabecera--inicio .cabecera__texto {
-  padding-bottom: var(--espacio-xl);
+  display: grid;
+  gap: 0 var(--espacio-l);
+  container-type: inline-size;
+  padding-block: var(--espacio-m);
+}
+
+/* El velo cubre toda la altura: el texto va centrado, no abajo. */
+.cabecera--inicio .cabecera__texto::before {
+  inset-block: -10rem;
+  background: rgb(42 33 52 / 0.74);
+}
+
+/* En una línea: cuantas más letras tiene el saludo, más pequeñas. Una letra de Italiana ocupa, de media,
+   algo menos de media altura. Por debajo de 22 px ya no se encoge y pasa a dos líneas. */
+.cabecera--inicio h1 {
+  max-width: none;
+  font-size: clamp(1.375rem, 100cqi / (var(--letras, 20) * 0.5), 3.5rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.cabecera--inicio .cabecera__dato {
+  max-width: none;
+  justify-self: end;
 }
 
 @media (min-width: 48rem) {
-  .cabecera--inicio {
-    min-height: min(28rem, 70vh);
+  .cabecera--inicio .cabecera__texto {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .cabecera--inicio h1 {
+    grid-column: 1 / -1;
+  }
+
+  .cabecera--inicio .cabecera__dato {
+    grid-column: 2;
+    align-self: end;
   }
 }
 
-.cabecera--inicio h1 {
-  font-size: clamp(2.5rem, 7vw, 4.25rem);
-  line-height: 1.1;
-  overflow-wrap: anywhere;
+.frase {
+  max-width: 36rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
 }
 
-.frase {
-  max-width: 34rem;
-  /* Junto con el margen de la línea, 2,5rem de aire desde la fecha. */
-  padding-top: calc(var(--espacio-xl) - var(--espacio-xs));
-  font-size: 1.1875rem;
+.frase__texto {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+button.frase__texto {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.frase__texto[aria-expanded="true"] {
+  -webkit-line-clamp: none;
 }
 
 .frase cite {
   display: block;
-  margin-top: var(--espacio-xs);
-  font-size: var(--texto-s);
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
   font-style: normal;
 }
 

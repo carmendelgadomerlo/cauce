@@ -17,17 +17,21 @@ const formatoFecha = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "n
 
 export function mostrarInicio(contenedor, almacen) {
   const frase = crear("blockquote", { class: "frase", hidden: "" });
+  // Al girar el móvil o ensanchar la ventana, una frase puede pasar a caber entera, o al revés.
+  if (globalThis.ResizeObserver) new ResizeObserver(() => ajustarFrase(frase)).observe(frase);
   const vista = {}; // Lo que se abre en las tarjetas; ver crearTarjetas.
   return montarPantalla(contenedor, {
     titulo: saludar(new Date(), ""),
-    lineas: [crear("p", { class: "cabecera__dato" }, formatoFecha.format(new Date())), frase],
+    lineas: [frase, crear("p", { class: "cabecera__dato" }, formatoFecha.format(new Date()))],
     cabecera: (h1, lineas) => crearCabecera(h1, lineas, "cabecera--inicio"),
     clase: "inicio",
     cargando: "Cargando tu día…",
     error: "No he podido cargar tu día",
     pedir: () => almacen.cargarDia(),
     pintar: (dia, pantalla) => {
-      pantalla.titulo.textContent = saludar(new Date(), dia.nombre);
+      const saludo = saludar(new Date(), dia.nombre);
+      pantalla.titulo.textContent = saludo;
+      pantalla.titulo.style.setProperty("--letras", saludo.length); // Un nombre largo reduce la letra.
       pintarFrase(frase, dia.frase);
       const parejas = [
         dia.tablero ? crearTuTablero(almacen, dia, pantalla.recargar) : null,
@@ -49,8 +53,22 @@ export function mostrarInicio(contenedor, almacen) {
 
 function pintarFrase(nodo, frase) {
   nodo.hidden = !frase;
-  nodo.replaceChildren(...(frase ? [frase.texto, frase.autor ? crear("cite", {}, frase.autor) : ""] : []));
+  nodo.replaceChildren(...(frase ? [crear("span", { class: "frase__texto" }, frase.texto), frase.autor ? crear("cite", {}, frase.autor) : ""] : []));
   if (frase?.obra) nodo.lastChild.append(", ", crear("em", {}, frase.obra));
+  requestAnimationFrame(() => ajustarFrase(nodo));
+}
+
+/** La frase ocupa dos líneas como mucho. Solo si no cabe se convierte en un botón que la abre entera. */
+function ajustarFrase(nodo) {
+  const texto = nodo.querySelector(".frase__texto");
+  if (!texto || texto.getAttribute("aria-expanded") === "true") return;
+  const cabe = !(texto.scrollHeight > texto.clientHeight + 1);
+  if (cabe === (texto.tagName !== "BUTTON")) return;
+  const nuevo = crear(cabe ? "span" : "button", cabe ? { class: "frase__texto" } : { class: "frase__texto", type: "button", "aria-expanded": "false" }, texto.textContent);
+  nuevo.addEventListener("click", () => {
+    if (!cabe) nuevo.setAttribute("aria-expanded", String(nuevo.getAttribute("aria-expanded") !== "true"));
+  });
+  texto.replaceWith(nuevo);
 }
 
 const formatoLista = new Intl.ListFormat("es-ES");
