@@ -131,10 +131,6 @@ form.tarjeta,
   font-size: var(--texto-s);
 }
 
-.tarea__casilla:checked ~ .tarea__duracion {
-  opacity: 0.75;
-}
-
 .marcado--hecho {
   color: var(--color-hecho-texto);
   font-weight: 700;
