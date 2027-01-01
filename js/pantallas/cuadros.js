@@ -6,6 +6,12 @@ import { aClave } from "../plan/fechas.js";
 /** Nombre del cuadro de una fecha: su mes, de «01» a «12». */
 export const cuadroDelMes = (fecha) => aClave(fecha).slice(5, 7);
 
+/**
+ * Los meses que no llegan a 4,5:1 con el velo de css/variables.css llevan el suyo. Lo vigila
+ * tests/contraste.test.js, con los colores medidos de cada cuadro.
+ */
+export const VELOS = { "03": 0.54, "07": 0.54 };
+
 /** El navegador elige la versión ligera o la grande según la pantalla. */
 function crearCuadro(nombre, clase, sizes) {
   const ruta = (ancho) => `assets/cuadros/${nombre}-${ancho}.jpg`;
@@ -18,8 +24,11 @@ function crearCuadro(nombre, clase, sizes) {
  * Aquí no elige el navegador: en el móvil basta con la versión ligera, aunque su pantalla tenga más puntos.
  */
 export function crearFondo(fecha = new Date()) {
-  const ruta = (ancho) => `assets/cuadros/${cuadroDelMes(fecha)}-${ancho}.jpg`;
-  return crear("picture", { class: "fondo", "aria-hidden": "true" }, crear("source", { media: "(max-width: 47.99rem)", srcset: ruta(800) }), crear("img", { src: ruta(1400), alt: "" }));
+  const mes = cuadroDelMes(fecha);
+  const ruta = (ancho) => `assets/cuadros/${mes}-${ancho}.jpg`;
+  const fondo = crear("picture", { class: "fondo", "aria-hidden": "true" }, crear("source", { media: "(max-width: 47.99rem)", srcset: ruta(800) }), crear("img", { src: ruta(1400), alt: "" }));
+  if (VELOS[mes]) fondo.style.setProperty("--velo", VELOS[mes]);
+  return fondo;
 }
 
 export const crearCuadroCabecera = (fecha = new Date()) => crearCuadro(cuadroDelMes(fecha), "cabecera__cuadro", "100vw");

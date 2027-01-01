@@ -416,7 +416,7 @@ button.frase__texto {
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
-  color: var(--color-accion);
+  color: var(--color-enlace);
   transition: transform var(--transicion);
 }
 
@@ -459,7 +459,7 @@ button.frase__texto {
 .redondo--suave {
   border: 2px solid var(--color-accion);
   background: transparent;
-  color: var(--color-accion);
+  color: var(--color-enlace);
 }
 
 .redondo:hover {
@@ -477,7 +477,7 @@ button.frase__texto {
 
 .redondo--suave:disabled {
   background: transparent;
-  color: var(--color-accion);
+  color: var(--color-enlace);
 }
 
 /* Acción secundaria: parece un enlace, pero no lleva a otra pantalla. */
@@ -487,7 +487,7 @@ button.frase__texto {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-accion);
+  color: var(--color-enlace);
   font-weight: 700;
   text-align: left;
   text-decoration: underline;
@@ -526,7 +526,7 @@ button.frase__texto {
   border: 2px solid var(--color-accion);
   border-radius: var(--radio-total);
   background: var(--fondo-tarjeta);
-  color: var(--color-accion);
+  color: var(--color-enlace);
   font-weight: 700;
   cursor: pointer;
 }
@@ -870,7 +870,7 @@ button.frase__texto {
   border: 2px solid var(--color-accion);
   border-radius: var(--radio-total);
   background: transparent;
-  color: var(--color-accion);
+  color: var(--color-enlace);
   font-weight: 700;
   cursor: pointer;
 }
@@ -1180,7 +1180,7 @@ button.frase__texto {
 }
 
 .deseo__marca {
-  color: var(--color-hecho);
+  color: var(--color-hecho-texto);
   white-space: nowrap;
 }
 

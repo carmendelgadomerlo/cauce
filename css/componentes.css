@@ -25,7 +25,7 @@
 
 .boton--secundario {
   background: transparent;
-  color: var(--color-accion);
+  color: var(--color-enlace);
 }
 
 .boton--secundario:hover {
@@ -115,7 +115,7 @@ form.tarjeta,
 /* Aparece junto a la duración, así la fila no cambia de alto al marcarla. */
 .tarea__estado {
   margin-left: var(--espacio-s);
-  color: var(--color-hecho);
+  color: var(--color-hecho-texto);
   font-weight: 700;
   white-space: nowrap;
   visibility: hidden;
@@ -136,7 +136,7 @@ form.tarjeta,
 }
 
 .marcado--hecho {
-  color: var(--color-hecho);
+  color: var(--color-hecho-texto);
   font-weight: 700;
 }
 
@@ -236,6 +236,7 @@ form.tarjeta,
   border-left: 0.25rem solid var(--girasol);
   border-radius: var(--radio-m);
   background: var(--fondo-tarjeta);
+  box-shadow: var(--sombra-tarjeta);
   -webkit-backdrop-filter: var(--cristal);
   backdrop-filter: var(--cristal);
   font-size: var(--texto-s);
@@ -381,7 +382,7 @@ form.tarjeta,
   justify-content: center;
   min-height: 3.25rem;
   border-radius: 1.375rem;
-  color: var(--color-accion);
+  color: var(--color-enlace);
   font-size: var(--texto-s);
   text-decoration: none;
 }
@@ -439,7 +440,7 @@ form.tarjeta,
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--color-accion);
+  color: var(--color-enlace);
   cursor: pointer;
 }
 

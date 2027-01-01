@@ -17,22 +17,24 @@
   --linea: #e2d9e2;
   --bruma: #eee6f1;
 
-  /* Usos. Sobre los neutros, el texto solo puede ser ciruela, lirio u hoja:
-     los demás colores no llegan a un contraste de 4,5:1. */
+  /* Usos. El lirio y la hoja son para rellenos, bordes e iconos. El texto lleva su versión oscura, que llega
+     a 4,5:1 sobre el cristal con los 12 cuadros: lo comprueba tests/contraste.test.js. */
   --color-fondo: var(--marfil);
   --color-tarjeta: var(--nata); /* formularios y ventanas: siempre opacos */
-  --velo: 0.68; /* crema sobre el cuadro de fondo */
-  /* Tarjetas de cristal. Con esto, lirio y hoja llegan a 4,5:1 hasta sobre un cuadro negro: lo
-     comprueba tests/contraste.test.js. Directamente sobre el fondo, el texto solo puede ser ciruela. */
-  --fondo-tarjeta: rgb(255 253 249 / 0.64);
+  --velo: 0.5; /* crema sobre el cuadro de fondo; algún mes lleva más, en js/pantallas/cuadros.js */
+  /* Tarjetas de cristal. Es un degradado: va en `background`, no en `background-color`. Directamente sobre
+     el fondo, el texto solo puede ser --color-texto. */
+  --fondo-tarjeta: linear-gradient(135deg, rgb(255 253 249 / 0.66), rgb(255 253 249 / 0.4));
   --fondo-barra: rgb(255 253 249 / 0.8); /* por debajo pasa texto: algo más densa */
-  --borde-tarjeta: rgb(255 255 255 / 0.85);
-  --cristal: blur(16px);
-  --sombra-tarjeta: 0 0.5rem 1.75rem rgb(59 49 71 / 0.09);
-  --color-texto: var(--ciruela);
-  --color-texto-suave: var(--lirio);
+  --borde-tarjeta: rgb(255 255 255 / 0.95);
+  --cristal: blur(22px) saturate(1.7);
+  --sombra-tarjeta: inset 0 1.5px 0 #fff, 0 0.75rem 2.25rem rgb(59 49 71 / 0.18);
+  --color-texto: #2a2134;
+  --color-texto-suave: #54425f;
   --color-accion: var(--lirio);
+  --color-enlace: var(--color-texto-suave); /* enlaces y botones sin relleno */
   --color-hecho: var(--hoja);
+  --color-hecho-texto: #3a4c3b;
   --color-aviso: #f6e0b8; /* girasol claro: lo que está cerca */
   --color-foco: var(--ciruela);
 
