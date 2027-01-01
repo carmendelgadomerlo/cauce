@@ -44,6 +44,11 @@ cauce/
 - Lo que se configura una vez no se vuelve a preguntar: en Inicio se marca con un toque. La lectura y el siguiente paso de un proyecto se comparten en `lectura.js` y `proyectos.js`.
 - Toda acción rápida enseña un mensaje con «Deshacer» (`mostrarMensaje(texto, deshacer)`). Después de cambiar algo, `recargar([data-foco])` vuelve a pintar y conserva el foco.
 - La lista de módulos está solo en `js/modulos/catalogo.js`. Los campos y la validación de cada lista, en `js/modulos/colecciones.js`: de ahí salen sus formularios.
+- La cuenta es opcional y va por detrás: las pantallas siguen usando el almacén del dispositivo. `js/datos/cuenta.js` lleva cuándo se sincroniza, el primer inicio y la salida; `sincronizar.js` compara con la «base» (la nube de la última vez) y `unir.js` junta los dos lados. Lo que es distinto de la base es lo que falta por subir.
+- Un campo nuevo en los datos va también en `js/datos/filas.js`. Lo que la app crea sola cada día usa `crearIdFijo` (`js/plan/ids.js`): con ids al azar, dos dispositivos lo duplicarían.
+- Los datos de una cuenta (`cauce:datos:u:ID`) no se mezclan con los de «sin cuenta» (`cauce:datos`). Nunca pruebes contra el proyecto real: usa `tests/ayudas/servidor.js`.
+- `js/datos/conexion.js` tiene la URL, la clave pública y los interruptores `ALTAS_ABIERTAS` y `BORRAR_CUENTA_ACTIVO`. La URL está también en la CSP de `index.html`, que no deja usar scripts en línea, atributos `style` ni nada de fuera.
+- `js/externos/supabase-js/` es la única librería, tal como viene de npm: no la edites. Para cambiar de versión, mira su `ORIGEN.md`.
 - `js/datos/almacen.js` es la interfaz; `local.js` guarda en el navegador y `demo.js`, en memoria. La demo y los datos propios no se mezclan nunca.
 - `js/datos/migrar.js` pasa los datos antiguos al formato actual (`VERSION`). `local.js` guarda antes una copia intacta en `cauce:datos:vN`, con la versión que había. `tests/datos/` tiene una copia de cada formato antiguo: no las edites. Nunca se borra nada al migrar.
 - Las imágenes propias van en IndexedDB (`js/datos/fotos.js`) y los datos solo guardan su id. Todo lo que añade o borra una pasa por `js/datos/album.js`; los formularios usan `crearCampoFoto` y `guardarConFoto` de `js/pantallas/fotos.js`. Solo JPG, PNG y WebP.
@@ -75,7 +80,7 @@ cauce/
 ## Comandos
 
 - **Ver los componentes**: en VS Code, clic derecho en `componentes.html` > «Open with Live Server». No hay compilación.
-- **Ver la app**: igual, con `index.html`. No funciona con doble clic, porque usa módulos de JavaScript.
+- **Ver la app**: igual, con `index.html`. La CSP bloquea la recarga automática de Live Server: recarga con F5. No funciona con doble clic, porque usa módulos de JavaScript.
 - **Ver los estados de una pantalla**: `index.html?estado=vacia#/inicio`; también `cargando` o `error`. Usa la demo y no toca los datos propios.
 - **Web publicada**: https://carmendelgadomerlo.github.io/cauce/. GitHub Pages publica la raíz de `main`, así que cada push actualiza la web.
 - **Pruebas de pantallas**: `tests/pantallas.test.js` pinta todas las rutas y `tests/pulsar-*.test.js` pulsa todos sus botones, con un navegador mínimo en `tests/ayudas/`. Una ruta nueva se recorre sola; añádela también a un `pulsar-*`. No sustituyen a mirarlo en el navegador.

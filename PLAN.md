@@ -226,11 +226,11 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
 
 ### En el navegador
 
-- Hasta que haya login, los datos propios se guardan en el navegador, detrás de la interfaz de `js/datos/`, con un formato que se pueda pasar después a Supabase.
+- La cuenta es opcional. Sin ella, los datos propios se guardan solo en el navegador, detrás de la interfaz de `js/datos/`. Con ella, las pantallas siguen leyendo y guardando en el dispositivo, y la sincronización va por detrás.
 - Las imágenes propias (portadas de libros y las del tablero) se guardan en IndexedDB, reducidas y sin metadatos. Solo JPG, PNG y WebP; nunca SVG. **No salen del dispositivo**, salvo en la copia que descarga el usuario si elige incluirlas.
 - Si cambia el formato de los datos, sube su versión y se guarda una copia intacta de la anterior. Se admiten todas las anteriores. La actual es la 6.
 - La demo vive en memoria y no escribe nunca donde están los datos propios.
-- Los datos no salen del dispositivo, pero tampoco van cifrados ni tienen copia: se pierden si se borran los datos del navegador, y puede verlos quien use ese mismo navegador. La app lo explica antes de empezar.
+- Sin cuenta, los datos no salen del dispositivo, pero tampoco van cifrados ni tienen copia: se pierden si se borran los datos del navegador, y puede verlos quien use ese mismo navegador. La app lo explica antes de empezar.
 
 ### En Supabase
 
@@ -242,6 +242,15 @@ El esquema está en `supabase/migrations/`. Todas las tablas tienen `id`, `user_
 - `dias`: una fila por día con la energía, el agua, las actividades, las tomas y pasos de skincare con su hora, y el resultado.
 
 `cuentas`, `saldos` y `dibujos` se añaden con sus módulos. Enséñame el SQL de cada migración antes de aplicarla.
+
+**Cuenta y sincronización**
+
+- Los datos de cada cuenta van aparte de los de «sin cuenta». No se mezclan nunca. Al cerrar sesión se borran del dispositivo los de la cuenta; si queda algo sin subir, avisa antes.
+- El primer inicio de sesión en un dispositivo empieza de cero, baja lo que haya o pregunta qué datos usar. Antes de sustituir nada guarda una copia y deja descargarla.
+- Se sincroniza por filas, comparando con cómo estaba la nube la última vez: si cada dispositivo cambia un campo distinto, quedan los dos; si es el mismo, gana el último que sincroniza; lo borrado en uno y editado en otro se conserva.
+- Las imágenes propias no se suben. En otro dispositivo pone «Esta imagen está en tu otro dispositivo».
+- «Borrar mi cuenta» está hecho, pero apagado (`BORRAR_CUENTA_ACTIVO`) hasta ejecutar su migración. Las altas siguen cerradas (`ALTAS_ABIERTAS`).
+- La web solo carga archivos propios y solo se conecta a Supabase (CSP en `index.html`).
 
 Requisitos:
 
@@ -314,10 +323,10 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 
 **Datos y login**
 
-16. Esquema de Supabase, RLS y pruebas con dos usuarios.
-17. Login y paso de los datos del navegador a Supabase, sin duplicar.
-18. Borrar cuenta, y descargar también los datos guardados en Supabase.
-19. Repaso de la demo: sin registro y sin escribir en Supabase.
+16. ✅ Esquema de Supabase, RLS y pruebas con dos usuarios.
+17. ✅ Login, sincronización y paso de los datos del navegador a Supabase, sin duplicar.
+18. Borrar cuenta, y descargar también los datos guardados en Supabase. Hecho; falta ejecutar la migración de borrar y encenderlo.
+19. ✅ Repaso de la demo: sin registro y sin escribir en Supabase.
 20. Web instalable en el móvil. Aquí empiezo a usarla a diario.
 
 **Resto de módulos**

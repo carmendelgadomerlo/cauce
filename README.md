@@ -9,7 +9,7 @@
 
 <p align="center"><strong><a href="https://carmendelgadomerlo.github.io/cauce/">Ver la demo</a></strong> · con datos inventados</p>
 
-> **Estado:** en construcción. Ya se puede usar con datos propios, que se guardan solo en el navegador, o ver la demo con datos inventados. Reparte las horas de los objetivos entre los días que quedan, recoloca las tareas sin hacer y reúne en Inicio lo de cada día. Todavía no se puede crear una cuenta.
+> **Estado:** en construcción. Ya se puede usar con datos propios, que sin cuenta se guardan solo en el navegador, o ver la demo con datos inventados. Reparte las horas de los objetivos entre los días que quedan, recoloca las tareas sin hacer y reúne en Inicio lo de cada día. Con una cuenta, los datos se sincronizan entre dispositivos, pero está en pruebas y todavía no se pueden crear cuentas nuevas.
 
 ## Qué es
 
@@ -28,10 +28,10 @@ Ya incluye:
 
 Los horarios cerrados se rompen en cuanto el día se complica. Cauce organizará la vida **por horas totales, no por horarios**: si un día no sale como estaba previsto, repartirá lo pendiente entre los días que quedan. Si ya no se llega a tiempo, preguntará qué hacer y ofrecerá opciones con números.
 
-## Tecnologías previstas
+## Tecnologías
 
 - HTML, CSS y JavaScript con módulos ES, sin framework ni compilación.
-- Supabase para el login, la base de datos y las funciones de servidor.
+- Supabase para el login y la base de datos, con reglas RLS en todas las tablas. Su librería, `supabase-js`, es la única dependencia y va en el repositorio.
 - GitHub Pages para publicarla.
 - `node --test` para probar la lógica del plan.
 
@@ -57,11 +57,13 @@ Con Node.js instalado, sin dependencias:
 node --test
 ```
 
-Además de la lógica, recorren todas las pantallas, vacías y con datos, y pulsan todos sus botones.
+Además de la lógica, recorren todas las pantallas, vacías y con datos, y pulsan todos sus botones. La sincronización se prueba con un servidor falso en memoria: dos dispositivos a la vez, sin conexión, cortes a media subida y sesión caducada. Los permisos de la base de datos se prueban aparte, con `supabase/pruebas/rls.sql`.
 
 ## Dónde se guardan los datos
 
-En el almacenamiento del navegador, sin cifrar; las imágenes propias, en IndexedDB. No salen del dispositivo, pero se pierden si se borran los datos del navegador. En Ajustes se puede descargar una copia, con o sin imágenes, y restaurarla. La demo vive en memoria y no los toca nunca.
+Sin cuenta, en el almacenamiento del navegador, sin cifrar; las imágenes propias, en IndexedDB. No salen del dispositivo, pero se pierden si se borran los datos del navegador. En Ajustes se puede descargar una copia, con o sin imágenes, y restaurarla. La demo vive en memoria y no los toca nunca.
+
+Con cuenta, los datos están también en Supabase, en Fráncfort, y la app funciona igual sin conexión: sube lo pendiente al volver. Las imágenes propias no se suben.
 
 ## Imágenes y tipografías
 

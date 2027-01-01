@@ -99,3 +99,18 @@ test("recuperar la contraseña responde igual haya o no cuenta", async () => {
   assert.equal(respuestas[0], respuestas[1]);
   assert.match(respuestas[0], /te llegará un enlace/);
 });
+
+test("la demo no pide registro, no habla con Supabase y no guarda nada", async () => {
+  await abrir("entrada");
+  const pedidas = servidor.pedidas.length;
+  const claves = localStorage.claves();
+  await pulsar("Ver demo");
+  await esperar();
+  assert.equal(location.hash, "#/inicio");
+  for (const ruta of ["inicio", "vision", "ajustes"]) await abrir(ruta);
+  assert.doesNotMatch(pantalla().textContent, /Iniciar sesión|Cerrar sesión/);
+  document.dispatchEvent(new Event("visibilitychange"));
+  await esperar();
+  assert.equal(servidor.pedidas.length, pedidas);
+  assert.deepEqual(localStorage.claves(), claves);
+});
