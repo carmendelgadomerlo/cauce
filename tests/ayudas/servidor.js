@@ -178,7 +178,7 @@ export function crearServidor() {
 
   /** Para `crearSesion`: la librería de verdad, conectada a este servidor. */
   servidor.cargar = async () => ({
-    createClient: (url, clave, opciones) => libreria.createClient(url, clave, { ...opciones, global: { fetch: servidor.fetch } }),
+    createClient: (url, clave, opciones) => libreria.createClient(url, clave, { ...opciones, global: { fetch: (...argumentos) => servidor.fetch(...argumentos) } }),
   });
   return servidor;
 }

@@ -1,6 +1,6 @@
 // Dónde se guardan las fotos: IndexedDB para los datos propios y la memoria para la demo.
 // Nunca salen del dispositivo. En los demás datos solo se guarda el identificador de cada una.
-const BASE = "cauce";
+const BASE = "cauce"; // Las de «sin cuenta». Las de una cuenta van en otra base, con su id.
 const TABLA = "fotos";
 const TAMANO_MAXIMO = 3 * 1024 * 1024; // Ya reducidas pesan mucho menos.
 
@@ -42,6 +42,7 @@ export async function deTexto(texto) {
 export function crearFotosMemoria() {
   const fotos = new Map();
   return {
+    vaciar: async () => fotos.clear(),
     guardar: async (id, foto) => void fotos.set(id, foto),
     leer: async (id) => fotos.get(id) ?? null,
     borrar: async (id) => void fotos.delete(id),
@@ -55,11 +56,11 @@ const esperar = (peticion) =>
     peticion.onerror = () => rechazar(peticion.error);
   });
 
-export function crearFotosNavegador() {
+export function crearFotosNavegador(base = BASE) {
   let abierta;
   const abrir = () => {
     abierta ??= new Promise((resolver, rechazar) => {
-      const peticion = indexedDB.open(BASE, 1);
+      const peticion = indexedDB.open(base, 1);
       peticion.onupgradeneeded = () => peticion.result.createObjectStore(TABLA);
       peticion.onsuccess = () => resolver(peticion.result);
       peticion.onerror = () => rechazar(peticion.error);
@@ -88,5 +89,6 @@ export function crearFotosNavegador() {
     leer: async (id) => (await leer((tabla) => tabla.get(id))) ?? null,
     borrar: (id) => escribir((tabla) => tabla.delete(id)),
     listar: () => leer((tabla) => tabla.getAllKeys()),
+    vaciar: () => escribir((tabla) => tabla.clear()),
   };
 }

@@ -91,7 +91,7 @@ export function moverTareas(datos, tareas, hoy, crearId, { desde, motivo }) {
     const sitio = tarea.minutos ? buscarSitio(tarea.minutos, dias, completa) : [{ fecha: desde, minutos: 0 }];
     if (!sitio) continue;
 
-    const partes = sitio.map((parte, indice) => ({ id: indice ? crearId() : tarea.id, ...parte }));
+    const partes = sitio.map((parte, indice) => ({ id: indice ? crearId(tarea.id, tarea.fecha, tarea.minutos, motivo, indice) : tarea.id, ...parte }));
     const nuevas = partes.map((parte) => ({ ...tarea, ...parte }));
     const probadas = datos.tareas.flatMap((una) => (una.id === tarea.id ? nuevas : [una]));
     const despues = repartir({ ...datos, tareas: probadas }, hoy);

@@ -1,6 +1,6 @@
 // La interfaz que usan las pantallas para leer y guardar.
 // `persistencia` decide dónde viven los datos: el navegador, la memoria (demo)
-// y, más adelante, Supabase. Las pantallas no notan la diferencia.
+// o la cuenta (js/datos/cuenta.js). Las pantallas no notan la diferencia.
 import { crearAlbum } from "./album.js";
 import { crearFotosMemoria } from "./fotos.js";
 import { buscarModulo, ZONAS } from "../modulos/catalogo.js";
@@ -9,6 +9,7 @@ import { COLECCIONES, esFigura, ESTADOS_COMPRA, LAS_DOS, limpiar, MODOS_TAREA } 
 import { dibujarDeLaColeccion } from "../modulos/dibujante.js";
 import { ordenarCitas, proximasCitas } from "../plan/calendario.js";
 import { aClave, aHora, esClave } from "../plan/fechas.js";
+import { idDe } from "../plan/ids.js";
 import { actividadesDe, proximoDeporte } from "../plan/actividades.js";
 import { esAnimo, esEditable } from "../plan/animo.js";
 import { actividadDe, apuntar, estaAcabado, irAPagina, marcarActividad, minutosDeProyecto, paginasLeidas } from "../plan/apuntes.js";
@@ -79,7 +80,7 @@ export function crearDatosVacios() {
   };
 }
 
-/** Identificador único con el formato que usará Supabase (UUID v4). */
+/** Identificador al azar, para lo que crea la persona (UUID v4). */
 function crearId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
@@ -92,16 +93,24 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
   const leer = () => persistencia.leer();
   const hoy = () => aClave(ahora());
 
+  /** Para lo que la app crea sola: el mismo id en todos los dispositivos. Ver js/plan/ids.js. */
+  const crearIdFijo = (datos) => (...origen) => {
+    const ocupados = new Set([...datos.tareas, ...datos.renovaciones].map(({ id }) => id));
+    let id = idDe(...origen);
+    while (ocupados.has(id)) id = idDe(id);
+    return id;
+  };
+
   /** Datos con lo de hoy ya preparado. Lo usan todas las pantallas que suman, para que coincidan. */
   function leerAlDia() {
     const datos = leer();
     const cambios = [
       cerrarDias(datos, hoy()), // Antes de mover nada: cuenta el día como quedó.
-      recolocarAlDia(datos, hoy(), crearId), // Antes que el reparto, que cuenta con las tareas de cada día.
+      recolocarAlDia(datos, hoy(), crearIdFijo(datos)), // Antes que el reparto, que cuenta con las tareas de cada día.
       ponerAlDia(datos, hoy()),
       ponerAguaAlDia(datos, hoy()),
       ponerRutinasAlDia(datos, hoy()),
-      ponerReposicionAlDia(datos, hoy(), crearId),
+      ponerReposicionAlDia(datos, hoy(), crearIdFijo(datos)),
       ponerFraseAlDia(datos, hoy()),
     ];
     if (cambios.includes(true)) persistencia.escribir(datos);
@@ -126,7 +135,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
 
   /** Prueba otra vez con las tareas que no cabían, salvo si hoy se ha deshecho la recolocación. */
   function reintentar(datos) {
-    if (datos.recolocacion.dia === hoy() && !datos.recolocacion.deshecho) recolocar(datos, hoy(), crearId);
+    if (datos.recolocacion.dia === hoy() && !datos.recolocacion.deshecho) recolocar(datos, hoy(), crearIdFijo(datos));
   }
 
   function lista(datos, coleccion) {

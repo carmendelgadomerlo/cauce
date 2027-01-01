@@ -149,10 +149,35 @@ function leerResultado(partes) {
   });
 }
 
+/** Qué se ha movido hoy, para poder avisar y deshacer. */
+function leerCambios(cambios) {
+  const leerParte = ({ id, fecha, minutos }) => {
+    exigir(esId(id) && esClave(fecha) && esMinutos(minutos));
+    return { id, fecha, minutos };
+  };
+  exigir(Array.isArray(cambios));
+  return cambios.map((cambio) => {
+    exigir(esObjeto(cambio) && ["atraso", "energia"].includes(cambio.motivo) && Array.isArray(cambio.partes) && cambio.partes.every(esObjeto));
+    return { motivo: cambio.motivo, ...leerParte(cambio), partes: cambio.partes.map(leerParte) };
+  });
+}
+
+function leerAligerado({ dia, minutos, objetivos, visto }) {
+  exigir((dia === null || esClave(dia)) && esEntero(minutos, 1e6) && typeof visto === "boolean" && Array.isArray(objetivos));
+  exigir(objetivos.every((uno) => esObjeto(uno) && esId(uno.id) && esMinutos(uno.minutos)));
+  return { dia, minutos, objetivos: objetivos.map((uno) => ({ id: uno.id, minutos: uno.minutos })), visto };
+}
+
 /** Convierte el texto de una copia en datos listos para guardar, o lanza un error. */
-export function leerCopia(texto, vacios) {
-  // Una copia antigua se pasa antes al formato actual.
-  const datos = migrar(JSON.parse(texto), vacios);
+export const leerCopia = (texto, vacios) => revisarDatos(JSON.parse(texto), vacios);
+
+/**
+ * Comprueba unos datos enteros, vengan de una copia o de la nube. Con `conAvisos`, conserva también lo que se
+ * ha movido y aligerado hoy, que en una copia no se restaura.
+ */
+export function revisarDatos(originales, vacios, { conAvisos = false } = {}) {
+  // Los antiguos se pasan antes al formato actual.
+  const datos = migrar(originales, vacios);
 
   const { maximoDiario, modulos, nombre, orden, frases, cuandoNoDaTiempo, novedades, figura } = datos.preferencias;
   exigir(figura === null || esFigura(figura));
@@ -182,8 +207,8 @@ export function leerCopia(texto, vacios) {
   exigir((diaFrase === null || esClave(diaFrase)) && (idFrase === null || esId(idFrase)));
   exigir(Array.isArray(vistas) && vistas.every(esId));
 
-  // De la recolocación solo se conserva el día, para no mover dos veces. Los avisos y lo aligerado hoy no se restauran.
-  const { dia, deshecho } = datos.recolocacion ?? {};
+  // De la recolocación de una copia solo se conserva el día, para no mover dos veces.
+  const { dia, deshecho, cambios } = datos.recolocacion ?? {};
   exigir((dia === null || esClave(dia)) && typeof deshecho === "boolean");
 
   return {
@@ -194,7 +219,8 @@ export function leerCopia(texto, vacios) {
       exigir(esMinutos(minutos));
       return minutos;
     }),
-    recolocacion: { dia, deshecho, cambios: [] },
+    recolocacion: { dia, deshecho, cambios: conAvisos ? leerCambios(cambios) : [] },
+    ...(conAvisos ? { aligerado: leerAligerado(datos.aligerado) } : {}),
     preferencias: {
       maximoDiario,
       modulos: ["plan", ...new Set(modulos.filter((id) => id !== "plan" && buscarModulo(id)?.disponible))],

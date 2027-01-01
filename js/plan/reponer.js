@@ -31,7 +31,7 @@ export function ponerReposicionAlDia(datos, hoy, crearId) {
     const pendiente = datos.renovaciones.find((una) => una.suplementoId === suplemento.id && !una.hecha);
     if (toca) {
       suplemento.avisado = true;
-      if (!pendiente) datos.renovaciones.push(crearAviso(suplemento, dia, crearId()));
+      if (!pendiente) datos.renovaciones.push(crearAviso(suplemento, dia, crearId(suplemento.id, dia)));
     } else {
       delete suplemento.avisado;
       // Lo creó la app y ya no hace falta.
