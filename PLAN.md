@@ -97,11 +97,11 @@ La barra tiene cuatro apartados: **Inicio, Calendario, Visión y Más**. Las dir
 2. **Entrada:** logo, lema, «Empezar con mis datos», «Ver demo», iniciar sesión y crear cuenta.
 3. **Primeros pasos:** nombre (opcional), módulos y horas máximas al día.
 4. **Inicio**, en este orden:
-   - Cabecera con el saludo, la fecha y una frase, la misma todo el día y sin repetirse hasta agotar la lista.
-   - **De un vistazo:** una tarjeta por módulo activo, que ocupa lo que necesita. **Lo configurado una vez se marca aquí con un toque**, con «Deshacer», y no se vuelve a preguntar. El icono de ajustes abre su apartado. El orden se cambia en Mis módulos.
-   - **Tu día:** «Con hora» son las citas, con los huecos libres. «Cuando puedas» son las tareas, las horas de los objetivos y los recordatorios que ya tocan, sin hora de reloj. Lo que tiene tarjeta en Inicio, como el deporte, no se repite, pero sus horas cuentan. Aquí van los avisos de lo recolocado y de lo que no cabe.
+   - Cabecera baja, de unos 170 px: el saludo en una línea, la frase del día debajo y la fecha a la derecha. La frase no se repite hasta agotar la lista; si es larga, el resto sale al tocarla.
+   - **Hoy:** una sola lista con todo lo que toca, cada cosa con su tick: las citas arriba, por hora, y después deporte, tareas, horas de objetivos, tomas y recordatorios. Con más de siete, «Ver los que faltan». Los suplementos del mismo momento van juntos y se abren para verlos uno a uno; marcarlos todos se pregunta antes. Al lado, **energía y agua**, y los avisos de lo recolocado y de lo que no cabe. A 1280 × 800 se ve sin desplazarse.
+   - **Debajo:** libro, skincare, proyectos y compra. **Lo configurado una vez se marca con un toque**, con «Deshacer», y no se vuelve a preguntar. El icono de ajustes abre su apartado. El orden se cambia en Mis módulos, dentro de cada zona.
    - **Para no tenerlo en la cabeza:** los cinco próximos recordatorios que aún no tocan, y añadir uno en una línea.
-   - **Tu tablero**, **Tu montaña**, **Por si te apetece** (guardados), **Tus días** y **Tu estantería**.
+   - **Tu tablero** (el collage en pequeño), **Tu montaña**, **Tus días**, **Tu estantería** y **Por si te apetece** (guardados). Al final, en una línea, lo que hoy no toca y lo que falta por configurar.
 5. **Calendario:** pestañas Mes y Semana. En el mes, cada día puede llevar cita, recordatorio y trabajo programado, con formas distintas y leyenda. Las citas y los recordatorios se descargan como `.ics`, sin la nota salvo que se elija.
 6. **Visión:** dos pestañas, Mi tablero y Mi montaña. Las dos abren en el año y se pueden cambiar al semestre. Debajo de la montaña van los objetivos en lista; cada uno abre su plan.
 7. **Mis módulos:** todos, con interruptor. Los activos llevan un botón «Configurar».
@@ -170,14 +170,15 @@ Escribe pruebas para: reparto simple, un día fallado que cabe, varios días sin
 Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo oculta sus datos, no los borra. Al activar uno sin configurar, la app ofrece configurarlo.
 
 - **Plan diario:** tareas con tick y horas totales. Siempre activo.
-- **Mi tablero:** lo que se quiere conseguir, en un tablero por año y otro por semestre, de hasta 12 piezas.
-  - **Metas.** «Añadir una meta» pide qué se quiere conseguir, o un objetivo que ya exista, y uno de los dibujos propios de `assets/metas/`. Salen primero los que encajan con lo escrito, sin elegir ninguno solo. Los que llevan una persona usan la figura elegida en Deporte; si no hay, salen las dos.
-  - El dibujo va entero y la meta, escrita debajo. Al tocarla se abre el plan de su objetivo; si no tiene, ofrece «Convertir en objetivo». Las conseguidas llevan una marca discreta y se quedan.
-  - **Frases**, sobre color liso o sobre una lámina (pinturas de dominio público), con velo ciruela y contraste de 4,5:1 o más.
-  - **Una imagen propia**, como opción secundaria, con el aviso «Mejor sin fotos de personas, y menos de niños». Se ve entera.
-  - Dos composiciones: cuadrícula y «Una grande». Tres piezas por fila en ordenador y dos en móvil. En Inicio salen las seis primeras.
+- **Mi tablero:** lo que se quiere conseguir, en un collage por año y otro por semestre.
+  - **Se escribe y sale hecho.** «¿Qué quieres para 2027?» pide un deseo por línea, de uno a seis, y también trae objetivos que ya existan. «Crear mi vision board» monta el collage entero: papel rasgado, cintas con el nombre y una nota con el año, sobre un cuadro.
+  - Cada deseo se asocia a un dibujo de `assets/metas/` por sus palabras, en el dispositivo y admitiendo faltas. Si no encaja con ninguno, no se inventa: va escrito sobre una pintura. Los huecos que sobran llevan fragmentos de pinturas de dominio público.
+  - «Otra composición» lo recoloca: hay seis. Se guarda la semilla, así que sale siempre igual. «Guardar como imagen» crea en el dispositivo un PNG de 1600 × 2000, idéntico a la pantalla.
+  - Al tocar un trozo se cambia el dibujo, la etiqueta o el objetivo, se pone una imagen propia, con el aviso «Mejor sin fotos de personas, y menos de niños», se convierte en objetivo o se quita.
+  - Debajo van los deseos en texto, para lectores de pantalla y para leerlos enteros, con los conseguidos señalados.
   - En diciembre se puede empezar el del año o el semestre que viene. Los anteriores solo se miran.
-  - Las láminas sueltas e imágenes de antes se siguen viendo y se pueden cambiar o quitar.
+  - Los tableros de antes se convierten sin perder piezas ni textos. Con más de seis, hay segunda página.
+  - Conseguir el dibujo de un deseo está separado de montar el collage, por si más adelante viene de otro sitio (paso 24). Hoy no se llama a ningún servicio.
 - **Mi montaña:** una montaña en SVG para el semestre y otra para el año. Una persona sube hacia el sol y cada objetivo es una bandera, por fecha límite; si hay muchas, se agrupan. La altura es la media del avance de los objetivos del periodo: horas hechas entre totales o, sin horas, 0 o 1 según esté conseguido. Si se añade una meta y el avance baja, se explica sin sensación de fracaso. Un objetivo conseguido se puede volver a poner en marcha; si lo está por sus horas, se pregunta cuántas más hacen falta. El dibujo en acuarela con IA queda como extra opcional: desde texto, sin fotos de personas y con dos repeticiones como máximo.
 - **Energía:** ver apartado 6.
 - **Deporte:** tipo (funcional, fuerza, correr, yoga, otros), días por semana y duración. En Inicio sale una figura, la de hoy o la del próximo día. Cada persona elige «Mujer», «Hombre» o «Sin dibujo»: es solo una preferencia de dibujo y no se usa para nada más.
@@ -202,7 +203,7 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
 - **Libros:** pendientes, leyendo y leídos, con páginas al día. Autor, páginas totales y página actual son opcionales. Se ven de lomo en una balda, dibujados con CSS y siempre iguales para el mismo libro. Se puede poner una foto propia de la portada; la app no las busca en internet. Al llegar a la última página, pregunta si pasa a leídos.
 - **Recordatorios** (en los datos, `renovaciones`):
   - Lo que caduca, se repite, tiene un plazo o no se quiere olvidar: nombre, categoría, fecha o periodo (o ninguna, si aún no se sabe), repetición, una sola antelación, importe opcional y nota.
-  - Desde el día de la antelación sale en «Cuando puedas», hasta que se hace o se elige «Más tarde». No cuenta horas.
+  - Desde el día de la antelación sale en «Hoy», hasta que se hace o se elige «Más tarde». No cuenta horas.
   - «Más tarde» lo quita de Inicio hasta el día elegido, sin cambiar su fecha.
   - Al terminar uno de «Pedir cita», ofrece crearla en el calendario. Al comprar un suplemento, pregunta cuántas tomas trae.
   - «Hecho» lo guarda en el historial. Si se repite, propone la siguiente, calculada desde la fecha prevista, y deja cambiarla. Se puede deshacer.
@@ -227,7 +228,7 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
 
 - Hasta que haya login, los datos propios se guardan en el navegador, detrás de la interfaz de `js/datos/`, con un formato que se pueda pasar después a Supabase.
 - Las imágenes propias (portadas de libros y las del tablero) se guardan en IndexedDB, reducidas y sin metadatos. Solo JPG, PNG y WebP; nunca SVG. **No salen del dispositivo**, salvo en la copia que descarga el usuario si elige incluirlas.
-- Si cambia el formato de los datos, sube su versión y se guarda una copia intacta de la anterior. Se admiten todas las anteriores. La actual es la 5.
+- Si cambia el formato de los datos, sube su versión y se guarda una copia intacta de la anterior. Se admiten todas las anteriores. La actual es la 6.
 - La demo vive en memoria y no escribe nunca donde están los datos propios.
 - Los datos no salen del dispositivo, pero tampoco van cifrados ni tienen copia: se pierden si se borran los datos del navegador, y puede verlos quien use ese mismo navegador. La app lo explica antes de empezar.
 
@@ -237,7 +238,7 @@ El esquema está en `supabase/migrations/`. Todas las tablas tienen `id`, `user_
 
 - `perfiles`: los ajustes, los módulos activos y su orden, y lo que la app recuerda de un día para otro. Ahí va también qué tarea se movió, de qué día a cuál y por qué, para poder avisar, deshacer y no repetir.
 - Una por lista: `objetivos`, `tareas`, `proyectos`, `deporte`, `suplementos`, `skincare`, `libros`, `renovaciones`, `citas`, `guardados`, `compra` y `frases` (las propias).
-- `tableros`: uno por año y otro por semestre, con sus piezas. De las imágenes propias solo se guarda el id.
+- `tableros`: uno por año y otro por semestre, con su semilla y sus piezas. De las imágenes propias solo se guarda el id.
 - `dias`: una fila por día con la energía, el agua, las actividades, las tomas y pasos de skincare con su hora, y el resultado.
 
 `cuentas`, `saldos` y `dibujos` se añaden con sus módulos. Enséñame el SQL de cada migración antes de aplicarla.
@@ -305,6 +306,11 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 - ✅ Portada en cada apertura, nada repetido en Inicio, vaso y figuras de deporte, skincare por semana, recordatorios en «Cuando puedas», «Tus días» automático y tablero con láminas.
 - ✅ Tablero de metas, con 22 dibujos propios; las láminas pasan a ser el fondo de las frases.
 - ✅ 28 láminas de los museos de Chicago y Cleveland, dos por tema, además de diez cuadros de las cabeceras.
+
+**Inicio y collage** (encargo aparte, también antes de seguir con el paso 16)
+
+- ✅ Cuadro del mes de fondo con tarjetas de cristal (sin desenfoque en el móvil, para que no dé tirones), cabecera baja, «Hoy» como lista única y barras que crecen al entrar en Estadísticas.
+- ✅ Vision board en collage, con 24 dibujos propios y su versión en acuarela.
 
 **Datos y login**
 

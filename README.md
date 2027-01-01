@@ -17,10 +17,10 @@ Cauce será una app web de organización personal que reúne en un solo sitio lo
 
 Ya incluye:
 
-- **Inicio** con todo de un vistazo y acciones rápidas que se pueden deshacer.
+- **Inicio** con lo de hoy en una sola lista y acciones rápidas que se pueden deshacer.
 - **Calendario** de mes y semana, con descarga `.ics` para el móvil.
 - **Recordatorios** de lo que caduca, se repite o no quieres tener en la cabeza.
-- **Visión**: un tablero con tus metas, cada una con su dibujo, y una montaña que se sube con las horas hechas.
+- **Visión**: escribes tus deseos y sale un vision board en collage, que puedes descargar como imagen, y una montaña que se sube con las horas hechas.
 - **Guardados**, para los enlaces de sitios y planes, y **lista de la compra**.
 - **Tus días**, que se colorea solo con lo que haces, **Libros** en su estantería, agua, suplementos, skincare, deporte, proyectos y energía.
 
