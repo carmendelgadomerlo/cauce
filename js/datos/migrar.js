@@ -4,10 +4,14 @@
 // Versión 3: tomas de los suplementos, tareas sin tiempo, tablero, guardados y lista de la compra.
 // Versión 4: modo y frecuencia de los pasos de skincare, y una sola antelación en los recordatorios,
 // el resultado de cada día y la figura de deporte. Las respuestas de «Tus días» se quedan como elegidas a mano.
-// Versión 5: el tablero, de metas. Los que iban en mosaico pasan a la cuadrícula; sus piezas no cambian.
+// Versión 5: el tablero, de metas.
+// Versión 6: el tablero, en collage. La composición sale de una semilla y cada pieza tiene una etiqueta corta;
+// su texto, su imagen y su objetivo no cambian. Las citas se pueden marcar como hechas.
 import { ANTELACION_INICIAL } from "../modulos/colecciones.js";
+import { etiquetaCorta } from "../modulos/metas.js";
+import { crearTablero } from "../plan/tablero.js";
 
-export const VERSION = 5;
+export const VERSION = 6;
 
 /** Módulos que nacieron apagados para quien ya tenía datos. Al actualizar se encienden una sola vez. */
 export const MODULOS_NUEVOS = ["renovaciones", "dias"];
@@ -18,7 +22,7 @@ const PRIMERA_TOMA = "1";
 
 /** Devuelve los datos en el formato actual. Si están dañados o son de otra versión, falla sin tocarlos. */
 export function migrar(datos, vacios) {
-  if (!esObjeto(datos) || ![1, 2, 3, 4, VERSION].includes(datos.version)) throw new Error("Versión de datos desconocida.");
+  if (!esObjeto(datos) || ![1, 2, 3, 4, 5, VERSION].includes(datos.version)) throw new Error("Versión de datos desconocida.");
   if (!esObjeto(datos.preferencias)) throw new Error("Los datos están dañados.");
   for (const [campo, valor] of Object.entries(vacios)) {
     if (campo === "version" || datos[campo] === undefined) continue;
@@ -33,12 +37,13 @@ export function migrar(datos, vacios) {
   };
   if (datos.version === VERSION) return completos;
   const alDia3 = datos.version < 3 ? aVersion3(completos) : completos;
-  return aVersion5(datos.version < 4 ? aVersion4(alDia3) : alDia3);
+  return aVersion6(datos.version < 4 ? aVersion4(alDia3) : alDia3);
 }
 
-function aVersion5(datos) {
-  const cambiar = (uno) => (uno?.plantilla === "mosaico" ? { ...uno, plantilla: "cuadricula" } : uno);
-  return { ...datos, tablero: Object.fromEntries(Object.entries(datos.tablero).map(([clave, uno]) => [clave, cambiar(uno)])) };
+function aVersion6(datos) {
+  const conEtiqueta = (pieza) => ({ ...pieza, etiqueta: pieza.tipo === "foto" ? etiquetaCorta(pieza.texto, pieza.foto) : "" });
+  const tableros = Object.entries(datos.tablero).map(([clave, { piezas }]) => [clave, { ...crearTablero(), piezas: piezas.map(conEtiqueta) }]);
+  return { ...datos, tablero: Object.fromEntries(tableros) };
 }
 
 function aVersion4(datos) {

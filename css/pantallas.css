@@ -1133,207 +1133,115 @@ button.frase__texto {
   margin-top: 0;
 }
 
-/* Todas las filas miden lo mismo: dos piezas por fila en móvil y tres en ordenador. */
-.tablero {
+/* El collage primero; en ordenador, el cuadro de escribir pasa a su izquierda. */
+.vision-board {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: var(--espacio-s);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: var(--espacio-m);
 }
 
-.tablero__pieza {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--linea);
-  border-radius: var(--radio-l);
-  background: var(--color-tarjeta);
+.vision-board__panel,
+.vision-board__paginas {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-m);
+  min-width: 0;
 }
 
-.tablero__contenido {
-  display: flex;
-  flex-direction: column;
+.vision-board--vacio {
+  max-width: 34rem;
+}
+
+@media (min-width: 60rem) {
+  .vision-board:not(.vision-board--vacio) {
+    grid-template-columns: 20.5rem minmax(0, 1fr);
+    gap: var(--espacio-l);
+  }
+
+  .vision-board:not(.vision-board--vacio) > .vision-board__panel {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .vision-board > .vision-board__paginas {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+.vision-board__panel .boton {
   width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: inherit;
-  background: none;
-  color: inherit;
+}
+
+.deseos {
   font: inherit;
-  text-align: center;
-  text-decoration: none;
+  min-height: 9rem;
+  line-height: 1.5;
+  resize: vertical;
 }
 
-a.tablero__contenido,
-button.tablero__contenido {
-  cursor: pointer;
-}
-
-a.tablero__contenido:focus-visible,
-button.tablero__contenido:focus-visible {
-  outline-offset: -5px;
-}
-
-.tablero__foto,
-.tablero__falta {
-  flex: none;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: var(--bruma);
-}
-
-.tablero__foto--lamina {
-  object-fit: cover;
-  object-position: center 25%; /* en las verticales, lo importante suele estar arriba */
-}
-
-/* Las propias se ven enteras, sea cual sea su forma. */
-.tablero__foto--imagen {
-  object-fit: contain;
-}
-
-.tablero__falta {
-  display: grid;
-  place-content: center;
-  padding: var(--espacio-s);
-  font-size: var(--texto-s);
-}
-
-.tablero__texto,
-.tablero__frase {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--espacio-xs);
-  padding: var(--espacio-s);
-  line-height: 1.3;
-  hyphens: auto;
-  overflow-wrap: break-word;
-}
-
-.tablero__texto {
-  font-weight: 700;
-}
-
-.tablero__marca {
+.deseo__marca {
   color: var(--color-hecho);
-  font-family: var(--fuente-texto);
-  font-size: var(--texto-s);
-  font-weight: 400;
+  white-space: nowrap;
 }
 
-.tablero__pieza--frase {
-  border: 0;
-  background: var(--color-accion);
-  color: var(--nata);
-}
-
-.tablero__pieza--frase:nth-child(4n + 1) {
-  background: var(--ciruela);
-}
-
-.tablero__pieza--frase:nth-child(4n + 2) {
-  background: var(--color-hecho);
-}
-
-.tablero__pieza--frase .tablero__contenido:focus-visible {
-  outline-color: var(--nata);
-}
-
-.tablero__pieza--frase .tablero__marca {
-  color: inherit;
-}
-
-.tablero__frase {
+.collage {
   position: relative;
-  min-height: 8rem;
-  font-family: var(--fuente-titulos);
-  font-size: 1.375rem;
-  line-height: 1.2;
-}
-
-.tablero__fondo {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  max-width: 45rem;
+  margin: 0 auto;
 }
 
-/* Velo ciruela: hasta sobre blanco, el texto llega a 5:1 de contraste. */
-.tablero__fondo + .tablero__frase {
-  background: rgb(59 49 71 / 0.72);
-}
-
-/* Una grande: la primera ocupa todo el ancho en móvil, con su propio alto, y cuatro huecos en ordenador. */
-.tablero--destacada {
-  grid-template-rows: auto;
-}
-
-.tablero--destacada .tablero__pieza:first-child {
-  grid-column: span 2;
-}
-
-.tablero--destacada .tablero__pieza:first-child .tablero__texto {
-  font-size: var(--texto-l);
-}
-
-.tablero--destacada .tablero__pieza:first-child .tablero__frase {
-  font-size: 2rem;
-}
-
-@media (min-width: 48rem) {
-  .tablero {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .tablero--destacada {
-    grid-template-rows: none;
-  }
-
-  .tablero--destacada .tablero__pieza:first-child {
-    grid-row: span 2;
-  }
-
-  .tablero:not(.tablero--mini) {
-    gap: var(--espacio-m);
-  }
-
-  .tablero:not(.tablero--mini) .tablero__texto {
-    padding: var(--espacio-m);
-  }
-
-  .tablero:not(.tablero--mini) .tablero__frase {
-    padding: var(--espacio-m);
-    font-size: 2rem;
-  }
-}
-
-.tablero--mini .tablero__texto {
-  font-size: var(--texto-s);
-}
-
-.tablero--mini .tablero__frase {
-  min-height: 6rem;
-  font-size: 1.125rem;
-}
-
-.tablero__ejemplos {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 10rem));
-  gap: var(--espacio-s);
-}
-
-.tablero__ejemplos img {
+.collage__lienzo {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--radio-m);
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  background: var(--bruma);
+  box-shadow: 0 12px 36px rgb(59 49 71 / 0.24);
+}
+
+.collage--mini {
+  max-width: 19rem;
+}
+
+.collage--mini:focus-visible {
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+/* Un botón transparente encima de cada trozo. */
+.collage__trozo {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .collage__trozo:hover {
+    box-shadow: inset 0 0 0 4px var(--color-accion);
+  }
+}
+
+/* Dos tonos, para que se vea sobre cualquier pintura. */
+.collage__trozo:focus-visible {
+  z-index: 1;
+  outline: 4px solid var(--ciruela);
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 4px var(--nata);
+}
+
+.collage__pagina {
+  width: fit-content;
+  margin: var(--espacio-s) auto 0;
+  padding: var(--espacio-xs) var(--espacio-m);
+  border-radius: 99px;
+  background: var(--color-tarjeta);
+  font-size: var(--texto-s);
 }
 
 /* Dibujos y láminas para elegir */

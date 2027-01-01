@@ -34,7 +34,7 @@ export function mostrarInicio(contenedor, almacen) {
       pantalla.titulo.style.setProperty("--letras", saludo.length); // Un nombre largo reduce la letra.
       pintarFrase(frase, dia.frase);
       const parejas = [
-        dia.tablero ? crearTuTablero(almacen, dia, pantalla.recargar) : null,
+        dia.tablero ? crearTuTablero(almacen, dia) : null,
         dia.montana ? crearTuMontana(dia) : null,
         dia.modulos.has("dias") ? crearTusDias(almacen, dia, pantalla.recargar) : null,
         dia.modulos.has("libros") ? crearTuEstanteria(almacen, dia, pantalla.recargar) : null,

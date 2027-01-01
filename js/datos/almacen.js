@@ -171,9 +171,9 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
 
   /** Tablero de una clave. `conseguida`: si la pieza abre un objetivo ya conseguido. Se calcula, no se guarda. */
   function tableroDe(datos, clave) {
-    const { plantilla, piezas } = datos.tablero[clave] ?? crearTablero();
+    const { semilla, piezas } = datos.tablero[clave] ?? crearTablero();
     const conseguidos = new Set(datos.objetivos.filter((objetivo) => estaConseguido({ ...objetivo, hechos: minutosHechos(datos, objetivo) })).map(({ id }) => id));
-    return { clave, plantilla, piezas: piezas.map((pieza) => ({ ...pieza, conseguida: conseguidos.has(pieza.objetivoId) })) };
+    return { clave, semilla, piezas: piezas.map((pieza) => ({ ...pieza, conseguida: conseguidos.has(pieza.objetivoId) })) };
   }
 
   const album = crearAlbum({ leer, cambiar, hoy, fotos, crearId, tableroDe });

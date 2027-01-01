@@ -4,8 +4,9 @@ import { crearIcs } from "../plan/ics.js";
 import { abrirVentana } from "./editor.js";
 import { mostrarMensaje } from "./mensajes.js";
 
-export function descargar(texto, nombre, tipo) {
-  const direccion = URL.createObjectURL(new Blob([texto], { type: tipo }));
+/** `contenido`: un texto o un Blob. */
+export function descargar(contenido, nombre, tipo) {
+  const direccion = URL.createObjectURL(new Blob([contenido], { type: tipo }));
   const enlace = crear("a", { href: direccion, download: nombre });
   enlace.click();
   // Se espera un poco para que el navegador empiece la descarga.

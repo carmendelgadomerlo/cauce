@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { crearDatosDemo } from "../js/datos/demo.js";
 import { VERSION } from "../js/datos/migrar.js";
 import { COLECCIONES } from "../js/modulos/colecciones.js";
-import { PLANTILLAS } from "../js/plan/tablero.js";
+import { PIEZAS_MAXIMAS, SEMILLA_MAXIMA } from "../js/plan/tablero.js";
 
 const CARPETA = new URL("../supabase/migrations/", import.meta.url);
 const sql = readdirSync(CARPETA).sort().map((archivo) => readFileSync(new URL(archivo, CARPETA), "utf8")).join("\n").replace(/\r\n/g, "\n");
@@ -16,11 +16,17 @@ const tablas = new Map(
     new Map([...cuerpo.matchAll(/^ {2}(\w+) (.*)$/gm)].map(([, columna, resto]) => [columna, resto])),
   ]),
 );
+// Las columnas que añaden o quitan las migraciones de después.
+for (const [, tabla, cambios] of sql.matchAll(/^alter table public\.(\w+)([\s\S]*?);/gm)) {
+  for (const [, columna] of cambios.matchAll(/drop column (\w+)/g)) tablas.get(tabla).delete(columna);
+  for (const [, columna, resto] of cambios.matchAll(/add column (\w+) (.*)/g)) tablas.get(tabla).set(columna, resto);
+}
 const conGuion = (campo) => campo.replace(/[A-Z]/g, (letra) => `_${letra.toLowerCase()}`);
 
 // Lo que se guarda además de los campos del formulario. Ver EXTRAS en js/datos/copia.js.
 const EXTRAS = {
   tareas: ["hecha"],
+  citas: ["hecha"],
   objetivos: ["semanalDesde", "conseguido"],
   proyectos: ["objetivoId", "pasos"],
   suplementos: ["avisado"],
@@ -45,10 +51,12 @@ test("cada lista tiene su tabla, con una columna por campo y todas sus opciones"
   }
 });
 
-test("la versión de los datos y las composiciones del tablero son las de la última migración", () => {
+test("la versión de los datos y los límites del tablero son los de la última migración", () => {
   assert.equal(Number([...sql.matchAll(/version_datos (?:smallint not null|set) default (\d+)/g)].at(-1)[1]), VERSION);
-  const [, valores] = [...sql.matchAll(/check \(plantilla in \((.*?)\)\)/g)].at(-1);
-  assert.deepEqual([...valores.matchAll(/'(.*?)'/g)].map(([, valor]) => valor), PLANTILLAS.map(({ id }) => id));
+  const tableros = tablas.get("tableros");
+  assert.ok(!tableros.has("plantilla"));
+  assert.ok(tableros.get("semilla").includes(`between 0 and ${SEMILLA_MAXIMA}`));
+  assert.ok(tableros.get("piezas").includes(`<= ${PIEZAS_MAXIMAS}`));
 });
 
 test("los datos de la demo caben: no hay campos sin columna", () => {

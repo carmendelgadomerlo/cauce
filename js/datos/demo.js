@@ -125,8 +125,8 @@ export function crearDatosDemo(ahora = new Date()) {
 
   const libro = (datos) => ({ autor: "", estado: "pendiente", paginasTotales: 0, paginaActual: 0, paginas: 0, ...datos });
 
-  const meta = (id, dibujo, texto, objetivoId = null) => ({ id, tipo: "foto", texto, foto: `meta-${dibujo}`, objetivoId });
-  const frase = (id, texto, fondo = null) => ({ id, tipo: "texto", texto, foto: fondo, objetivoId: null });
+  const meta = (id, dibujo, etiqueta, texto, objetivoId = null) => ({ id, tipo: "foto", texto, etiqueta, foto: `meta-${dibujo}`, objetivoId });
+  const frase = (id, texto, fondo = null) => ({ id, tipo: "texto", texto, etiqueta: "", foto: fondo, objetivoId: null });
   const claves = clavesDe(hoy);
 
   const datos = {
@@ -175,17 +175,17 @@ export function crearDatosDemo(ahora = new Date()) {
     ],
     tablero: {
       [claves.anual]: {
-        plantilla: "destacada",
+        semilla: 0,
         piezas: [
-          meta("p1", "crear", "Mi exposición de fotos", "fotos"),
-          meta("p2", "idiomas", "Hablar inglés sin miedo", "ingles"),
-          meta("p3", "playa", "Nadar a crol sin parar", "nadar"),
-          meta("p4", "huerto", "Comer tomates de mi terraza"),
+          meta("p1", "crear", "mi exposición", "Mi exposición de fotos", "fotos"),
+          meta("p2", "idiomas", "idiomas", "Hablar inglés sin miedo", "ingles"),
+          meta("p3", "playa", "nadar", "Nadar a crol sin parar", "nadar"),
+          meta("p4", "huerto", "huerto", "Comer tomates de mi terraza"),
           frase("p5", "Más tardes al aire libre", "cuadro-10"),
-          meta("p6", "viaje", "Ver los fiordos en tren"),
+          meta("p6", "viaje", "viajar", "Ver los fiordos en tren"),
         ],
       },
-      [claves.semestral]: { plantilla: "cuadricula", piezas: [meta("s1", "leer-mujer", "Leer tres novelas", "novelas"), meta("s2", "calma-mujer", "Domingos sin prisa"), frase("s3", "Con calma")] },
+      [claves.semestral]: { semilla: 1, piezas: [meta("s1", "leer-mujer", "leer", "Leer tres novelas", "novelas"), meta("s2", "calma-mujer", "calma", "Domingos sin prisa"), frase("s3", "Con calma")] },
     },
     animo,
     citas: [

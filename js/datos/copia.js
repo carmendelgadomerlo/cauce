@@ -8,7 +8,8 @@ import { esClave, esHora } from "../plan/fechas.js";
 import { crearSubida } from "../plan/montana.js";
 import { MODULOS_MEDIDOS } from "../plan/resultados.js";
 import { esLamina } from "../modulos/laminas.js";
-import { esClaveTablero, PIEZAS_MAXIMAS, PLANTILLAS, TEXTO_MAXIMO } from "../plan/tablero.js";
+import { ETIQUETA_MAXIMA } from "../modulos/metas.js";
+import { esClaveTablero, esSemilla, PIEZAS_MAXIMAS, TEXTO_MAXIMO } from "../plan/tablero.js";
 import { migrar, MODULOS_NUEVOS } from "./migrar.js";
 
 const exigir = (condicion) => {
@@ -84,16 +85,17 @@ function leerTablero(tablero) {
   exigir(esObjeto(tablero));
   return Object.fromEntries(
     Object.entries(tablero).map(([clave, uno]) => {
-      exigir(esClaveTablero(clave) && esObjeto(uno) && PLANTILLAS.some(({ id }) => id === uno.plantilla));
+      exigir(esClaveTablero(clave) && esObjeto(uno) && esSemilla(uno.semilla));
       exigir(Array.isArray(uno.piezas) && uno.piezas.length <= PIEZAS_MAXIMAS);
       const piezas = uno.piezas.map((pieza) => {
         exigir(esObjeto(pieza) && esId(pieza.id) && ["foto", "texto"].includes(pieza.tipo));
-        const { id, tipo, texto, foto, objetivoId } = pieza;
+        const { id, tipo, texto, etiqueta, foto, objetivoId } = pieza;
+        exigir(typeof etiqueta === "string" && etiqueta.length <= ETIQUETA_MAXIMA);
         exigir(typeof texto === "string" && texto.length <= TEXTO_MAXIMO && (tipo === "foto" ? esId(foto) : foto === null || esLamina(foto)));
         exigir(objetivoId === null || esId(objetivoId));
-        return { id, tipo, texto, foto, objetivoId };
+        return { id, tipo, texto, etiqueta, foto, objetivoId };
       });
-      return [clave, { plantilla: uno.plantilla, piezas }];
+      return [clave, { semilla: uno.semilla, piezas }];
     }),
   );
 }

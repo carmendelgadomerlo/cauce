@@ -178,7 +178,7 @@ test("la copia contiene todos los datos", async () => {
   const { almacen } = preparar();
   await almacen.guardar("tareas", TAREA);
   const copia = JSON.parse(await almacen.exportar());
-  assert.equal(copia.version, 5);
+  assert.equal(copia.version, 6);
   assert.equal(copia.tareas[0].titulo, "Estudiar");
 });
 

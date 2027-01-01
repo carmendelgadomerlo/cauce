@@ -280,73 +280,84 @@ test("deporte: pregunta una vez la figura y enseña solo una, la de lo que falta
   assert.equal(leer().preferencias.figura, "ninguna");
 });
 
-test("tablero: añadir una meta desde un objetivo, convertir otra y añadir una frase con fondo", async () => {
-  await empezar("vision/tablero", { tablero: {}, objetivos: crearDatosDemo().objetivos.slice(0, 1), proyectos: [] });
-  assert.equal(seVe("Crear con IA"), 0);
-  assert.equal(seVe("¿Qué te gustaría conseguir este año?"), 1);
-  const piezas = () => Object.values(leer().tablero)[0].piezas.map(({ tipo, texto, foto, objetivoId }) => [tipo, texto, foto, objetivoId]);
-  const opciones = () => ventana().querySelectorAll('input[type="radio"]');
-  const marcarOpcion = (valor) => {
-    for (const opcion of opciones()) opcion.checked = opcion.value === valor;
+test("tablero: se escribe lo que se quiere y sale hecho; un trozo se cambia, se convierte en objetivo y se quita", async () => {
+  const objetivos = crearDatosDemo().objetivos.slice(0, 1);
+  await empezar("vision/tablero", { tablero: {}, objetivos, proyectos: [] });
+  const cuadro = () => pantalla().querySelector("#deseos");
+  const piezas = () => Object.values(leer().tablero)[0].piezas.map(({ texto, etiqueta, foto, objetivoId }) => [texto, etiqueta, foto, objetivoId]);
+  const montar = async (...deseos) => {
+    cuadro().value = deseos.join("\n");
+    pantalla().querySelector("form").dispatchEvent(new Event("submit", { cancelable: true }));
+    await asentar();
   };
+  await montar();
+  assert.equal(seVe("Escribe al menos un deseo."), 1);
+  await montar("1", "2", "3", "4", "5", "6", "7");
+  assert.equal(seVe("Caben 6 deseos y has escrito 7"), 1);
 
-  await pulsar("Añadir una meta");
-  const selector = ventana().querySelector("select");
-  selector.value = "novelas";
-  selector.dispatchEvent(new Event("change"));
-  assert.equal(ventana().querySelector("#campo-texto").value, "Leer tres novelas");
-  assert.equal(opciones()[0].value, "meta-leer-mujer");
-  await enviar();
-  assert.match(ventana().textContent, /Elige un dibujo\./, "no se elige ninguno solo");
-  marcarOpcion("meta-leer-mujer");
-  await enviar();
+  cuadro().value = "Una casa con luz";
+  const traer = pantalla().querySelector("#traer-objetivo");
+  traer.value = objetivos[0].id;
+  traer.dispatchEvent(new Event("change"));
+  assert.equal(cuadro().value, `Una casa con luz\n${objetivos[0].titulo}`);
+  await montar("Una casa con luz", objetivos[0].titulo, "Ir a Marte");
+  const suyo = piezas()[1];
+  assert.deepEqual([suyo[0], suyo[3]], [objetivos[0].titulo, objetivos[0].id]);
+  assert.deepEqual([piezas()[0], piezas()[2]], [["Una casa con luz", "casa", "meta-casa", null], ["Ir a Marte", "", null, null]]);
+  const deseos = pantalla().querySelector('[aria-labelledby="titulo-deseos"]');
+  for (const [texto] of piezas()) assert.ok(deseos.textContent.includes(texto), texto);
 
-  await pulsar("Añadir una meta");
-  ventana().querySelector("#campo-texto").value = "Una casa con luz";
-  marcarOpcion("meta-casa");
-  await enviar();
-  await pulsar("Una casa con luz");
+  await pulsar("Cambiar: Una casa con luz");
   await pulsar("Convertir en objetivo", ventana());
   assert.equal(ventana().querySelector("#campo-titulo").value, "Una casa con luz");
   ventana().querySelector("#campo-fechaLimite").value = sumarDias(HOY, 90);
   await enviar();
   const nuevo = leer().objetivos.at(-1);
-  assert.deepEqual([nuevo.titulo, nuevo.periodo], ["Una casa con luz", "anual"]);
+  assert.deepEqual([nuevo.titulo, nuevo.periodo, piezas()[0][3]], ["Una casa con luz", "anual", nuevo.id]);
 
-  await pulsar("Añadir una frase");
-  ventana().querySelector("#campo-texto").value = "Con calma";
-  marcarOpcion("cuadro-07");
-  await enviar();
-  assert.deepEqual(piezas(), [
-    ["foto", "Leer tres novelas", "meta-leer-mujer", "novelas"],
-    ["foto", "Una casa con luz", "meta-casa", nuevo.id],
-    ["texto", "Con calma", "cuadro-07", null],
-  ]);
-
-  await pulsar("Usar una imagen mía");
-  await enviar();
-  assert.match(ventana().textContent, /Elige una imagen\./);
+  await pulsar("Cambiar: Ir a Marte");
   assert.match(ventana().textContent, /Mejor sin fotos de personas, y menos de niños/);
+  for (const opcion of ventana().querySelectorAll('input[type="radio"]')) opcion.checked = opcion.value === "meta-viaje";
+  ventana().querySelector("#campo-etiqueta").value = "Marte";
+  await enviar();
+  assert.deepEqual(piezas()[2], ["Ir a Marte", "Marte", "meta-viaje", null]);
+
+  const semilla = () => Object.values(leer().tablero)[0].semilla;
+  await pulsar("Otra composición");
+  assert.equal(semilla(), 1);
+  await deshacer();
+  assert.equal(semilla(), 0);
+
+  await montar("Una casa con luz", "Ir a Marte");
+  assert.match(ventana().textContent, /Ya no está en tu lista/);
   await pulsar("Cancelar", ventana());
+  assert.equal(piezas().length, 3);
+  await montar("Una casa con luz", "Ir a Marte");
+  await pulsar("Quitar", ventana());
+  assert.deepEqual(piezas().map(([texto]) => texto), ["Una casa con luz", "Ir a Marte"]);
+  await pulsar("Cambiar: Ir a Marte");
+  await pulsar("Quitar del tablero", ventana());
+  await pulsar("Quitar", ventana());
+  assert.equal(piezas().length, 1);
 });
 
 test("tablero: en diciembre se empieza el que viene, y uno anterior solo se mira", async () => {
   mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 10, 10) });
   try {
-    const antes = { 2025: { plantilla: "cuadricula", piezas: [{ id: "a", tipo: "foto", texto: "Viajar", foto: "meta-viaje", objetivoId: null }] } };
+    const antes = { 2025: { semilla: 0, piezas: [{ id: "a", tipo: "foto", texto: "Viajar", etiqueta: "viajar", foto: "meta-viaje", objetivoId: null }] } };
     await empezar("vision/tablero", { tablero: antes });
     await pulsar("Ir al tablero de 2027");
-    assert.equal(seVe("¿Qué te gustaría conseguir en 2027?"), 1);
-    await pulsar("Añadir una frase");
-    ventana().querySelector("#campo-texto").value = "Con calma";
-    await enviar();
+    assert.equal(seVe("¿Qué quieres para 2027?"), 1);
+    pantalla().querySelector("#deseos").value = "Con calma";
+    pantalla().querySelector("form").dispatchEvent(new Event("submit", { cancelable: true }));
+    await asentar();
     assert.deepEqual(Object.keys(leer().tablero), ["2025", "2027"]);
     const selector = pantalla().querySelector("#tablero-otro");
     selector.value = "2025";
     selector.dispatchEvent(new Event("change"));
     await asentar();
-    assert.deepEqual([seVe("Viajar"), seVe("solo se miran"), seVe("Añadir una meta")], [1, 1, 0]);
-    assert.equal(pantalla().querySelector(".tablero").querySelectorAll("button").length, 0);
+    assert.deepEqual([seVe("Viajar"), seVe("solo se miran"), pantalla().querySelector("#deseos")], [1, 1, null]);
+    assert.equal(pantalla().querySelector(".collage").querySelectorAll("button").length, 0);
   } finally {
     mock.timers.reset();
   }

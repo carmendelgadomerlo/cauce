@@ -93,7 +93,7 @@ export function mostrarCreditos(contenedor) {
           "section",
           { class: "tarjeta" },
           crear("h2", {}, "Dibujos"),
-          crear("p", {}, "Los dibujos de metas del tablero y las figuras de deporte son propios de Cauce."),
+          crear("p", {}, "Los dibujos de metas del tablero, también en acuarela, y las figuras de deporte son propios de Cauce."),
         ),
         crear(
           "section",

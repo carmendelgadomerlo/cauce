@@ -1,9 +1,6 @@
 // Imágenes propias (portadas y las del tablero): elegirlas, reducirlas y enseñarlas. No salen nunca del dispositivo.
 import { crear } from "../dom.js";
 import { tipoDeImagen } from "../datos/fotos.js";
-import { buscarLamina } from "../modulos/laminas.js";
-import { buscarDibujo } from "../modulos/metas.js";
-import { esDeLaApp } from "../plan/tablero.js";
 import { mostrarError } from "./mensajes.js";
 
 const ARCHIVO_MAXIMO = 40 * 1024 * 1024;
@@ -71,22 +68,24 @@ export function crearCampoFoto(etiqueta, maximo) {
 // Direcciones ya creadas. El identificador de una foto no se reutiliza, así que siguen valiendo.
 const direcciones = new Map();
 
+/** Dirección de una foto propia, o null si no está en este dispositivo. */
+export async function cargarFoto(almacen, foto) {
+  if (!direcciones.has(foto)) {
+    const blob = await almacen.leerFoto(foto);
+    if (!blob) return null;
+    if (!direcciones.has(foto)) direcciones.set(foto, URL.createObjectURL(blob));
+  }
+  return direcciones.get(foto);
+}
+
 /** Imagen de una foto guardada. Si ya no está, `alFaltar` devuelve qué poner en su sitio. */
 export function crearFoto(almacen, foto, alt, clase, alFaltar) {
   const imagen = crear("img", { class: clase, alt, loading: "lazy" });
-  if (esDeLaApp(foto)) {
-    const suya = buscarDibujo(foto) ?? buscarLamina(foto);
-    if (!suya) return alFaltar();
-    imagen.src = suya.ruta;
-  } else if (direcciones.has(foto)) imagen.src = direcciones.get(foto);
+  if (direcciones.has(foto)) imagen.src = direcciones.get(foto);
   else {
-    almacen.leerFoto(foto).then((blob) => {
-      if (!blob) {
-        imagen.replaceWith(alFaltar());
-        return;
-      }
-      if (!direcciones.has(foto)) direcciones.set(foto, URL.createObjectURL(blob));
-      imagen.src = direcciones.get(foto);
+    cargarFoto(almacen, foto).then((direccion) => {
+      if (direccion) imagen.src = direccion;
+      else imagen.replaceWith(alFaltar());
     });
   }
   return imagen;

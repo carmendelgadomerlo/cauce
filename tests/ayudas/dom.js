@@ -157,6 +157,11 @@ export class Elemento extends Nodo {
     this.dispatchEvent(new Event("click", { bubbles: true, cancelable: true }));
     if (this.type === "checkbox" || this.type === "radio") this.dispatchEvent(new Event("change", { bubbles: true }));
   }
+  /** Aquí no se dibuja: el lienzo da una imagen vacía. */
+  toBlob(resolver) {
+    resolver(new Blob([]));
+  }
+
   showModal() {
     this.setAttribute("open", "");
   }

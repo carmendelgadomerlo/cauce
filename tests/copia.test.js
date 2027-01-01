@@ -50,8 +50,10 @@ test("rechaza una copia no válida y conserva lo que había", async () => {
     romper((datos) => (datos.suplementos[0].tomas = [datos.suplementos[0].tomas[0], datos.suplementos[0].tomas[0]])),
     romper((datos) => (datos.guardados[0].enlace = "javascript:alert(1)")),
     romper((datos) => (datos.compra[0].estado = "otro")),
-    romper((datos) => (datos.tablero = { ayer: { plantilla: "cuadricula", piezas: [] } })),
-    romper((datos) => (Object.values(datos.tablero)[0].plantilla = "otra")),
+    romper((datos) => (datos.tablero = { ayer: { semilla: 0, piezas: [] } })),
+    romper((datos) => (Object.values(datos.tablero)[0].semilla = -1)),
+    romper((datos) => (Object.values(datos.tablero)[0].piezas[0].etiqueta = "x".repeat(25))),
+    romper((datos) => delete Object.values(datos.tablero)[0].piezas[0].etiqueta),
     romper((datos) => (Object.values(datos.tablero)[0].piezas.find(({ tipo }) => tipo === "texto").foto = "meta-casa")), // de fondo, solo láminas
     romper((datos) => (Object.values(datos.tablero)[0].piezas[0].foto = "../x")),
     romper((datos) => (Object.values(datos.tablero)[0].piezas = Array(13).fill(Object.values(datos.tablero)[0].piezas[0]))),
