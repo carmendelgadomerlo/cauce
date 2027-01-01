@@ -123,9 +123,49 @@ begin
     raise exception 'FALLO: al borrar el objetivo, la tarea tenía que quedarse sin él';
   end if;
 
-  -- 6. Al borrar la cuenta de Ana no queda nada suyo, y lo de Berto sigue.
+  -- 6. Nadie puede borrar a otra persona: la función no recibe a quién, y sin sesión no se puede llamar.
+  select count(*) into cuantas from pg_proc where pronamespace = 'public'::regnamespace and proname = 'borrar_mi_cuenta';
+  if cuantas <> 1 then raise exception 'FALLO: tendría que haber una función borrar_mi_cuenta, y hay %. ¿Falta su migración?', cuantas; end if;
+  if not exists (
+    select 1 from pg_proc where oid = to_regprocedure('public.borrar_mi_cuenta()') and prosecdef and proconfig = array['search_path=""']
+  ) then
+    raise exception 'FALLO: borrar_mi_cuenta tiene que ir sin datos, con security definer y con search_path vacío';
+  end if;
+  if has_function_privilege('anon', 'public.borrar_mi_cuenta()', 'execute')
+    or not has_function_privilege('authenticated', 'public.borrar_mi_cuenta()', 'execute') then
+    raise exception 'FALLO: solo quien tiene sesión puede llamar a borrar_mi_cuenta';
+  end if;
+  begin
+    delete from auth.users where id = berto;
+    get diagnostics cuantas = row_count;
+    if cuantas <> 0 then raise exception 'FALLO: Ana borra a Berto sin pasar por la función'; end if;
+  exception when insufficient_privilege then null;
+  end;
+  perform set_config('request.jwt.claims', json_build_object('role', 'authenticated')::text, true);
+  begin
+    perform public.borrar_mi_cuenta();
+    raise exception 'FALLO: se puede borrar una cuenta sin decir quién es';
+  exception when insufficient_privilege then null;
+  end;
+  perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+  perform set_config('role', 'anon', true);
+  begin
+    perform public.borrar_mi_cuenta();
+    raise exception 'FALLO: sin sesión se puede llamar a borrar_mi_cuenta';
+  exception when insufficient_privilege then null;
+  end;
   perform set_config('role', 'none', true);
-  delete from auth.users where id = ana;
+  if (select count(*) from auth.users where id in (ana, berto)) <> 2 then
+    raise exception 'FALLO: se ha borrado a alguien que no lo ha pedido';
+  end if;
+
+  -- 7. Cuando Ana borra su cuenta no queda nada suyo, y Berto y lo suyo siguen.
+  perform set_config('request.jwt.claims', json_build_object('sub', ana, 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+  perform public.borrar_mi_cuenta();
+  perform set_config('role', 'none', true);
+  if exists (select 1 from auth.users where id = ana) then raise exception 'FALLO: Ana sigue teniendo cuenta'; end if;
+  if not exists (select 1 from auth.users where id = berto) then raise exception 'FALLO: se ha borrado a Berto'; end if;
   foreach tabla in array tablas loop
     dueno := case tabla when 'perfiles' then 'id' else 'user_id' end;
     execute format('select count(*) from public.%I where %I = $1', tabla, dueno) into cuantas using ana;

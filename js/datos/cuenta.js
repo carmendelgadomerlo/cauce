@@ -305,6 +305,18 @@ export function crearCuenta({
       if (datos) guardarCopia(id, datos);
     },
 
+    /** La copia que se guardó antes de subir o sustituir algo: { dia, datos } o null. */
+    copiaAnterior: () => (actual() ? JSON.parse(guardado.getItem(claveCopia(actual().id))) : null),
+
+    /** Borra la cuenta de Supabase, con todo lo suyo, y después lo que hay en este dispositivo. No se puede deshacer. */
+    async borrar(contrasena) {
+      await sesion.comprobar(actual().correo, contrasena);
+      clearTimeout(reloj);
+      await enCurso?.catch(() => {});
+      await (await conectar()).borrarCuenta();
+      await olvidar();
+    },
+
     /** Intenta subir lo que falte antes de salir. Devuelve cuántos cambios siguen sin subir. */
     async antesDeSalir() {
       if (actual()?.lista && pendientes()) await conTope(sincronizarYa().catch(() => {}), ESPERA_AL_SALIR);

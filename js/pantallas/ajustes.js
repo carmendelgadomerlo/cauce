@@ -1,7 +1,8 @@
+import { BORRAR_CUENTA_ACTIVO } from "../datos/conexion.js";
 import { crear, crearBoton } from "../dom.js";
 import { aClave } from "../plan/fechas.js";
-import { crearVolver, montarPantalla } from "./comunes.js";
-import { crearSeccionCuenta } from "./cuenta.js";
+import { crearVolver, formatearFecha, montarPantalla } from "./comunes.js";
+import { crearSeccionBorrar, crearSeccionCuenta } from "./cuenta.js";
 import { confirmar } from "./editor.js";
 import { descargar } from "./exportar.js";
 import { mostrarError, mostrarMensaje } from "./mensajes.js";
@@ -21,9 +22,11 @@ export function mostrarAjustes(contenedor, almacen, cuenta, alSalir) {
       crearHorasMaximas(almacen, preferencias),
       crearCuandoNoDaTiempo(almacen, preferencias),
       crearFrases(almacen, preferencias, recargar),
-      crearCopia(almacen, preferencias.cuantasFotos, recargar),
+      crearCopia(almacen, preferencias.cuantasFotos, recargar, almacen.enCuenta ? cuenta.copiaAnterior() : null),
       crearPendiente("Calendario", "Podrás ver aquí tus citas de Google Calendar.", "Conectar calendario"),
-      crearPendiente("Borrar mi cuenta", "Podrás borrar tu cuenta con todo su contenido. Antes te pediré confirmación.", "Borrar cuenta"),
+      BORRAR_CUENTA_ACTIVO
+        ? almacen.enCuenta ? crearSeccionBorrar(cuenta, alSalir) : ""
+        : crearPendiente("Borrar mi cuenta", "Podrás borrar tu cuenta con todo su contenido. Antes te pediré confirmación.", "Borrar cuenta"),
       crear(
         "section",
         { class: "tarjeta" },
@@ -41,7 +44,8 @@ export function mostrarAjustes(contenedor, almacen, cuenta, alSalir) {
 
 const TAMANO_MAXIMO = 80 * 1024 * 1024; // Con fotos, una copia puede ocupar bastante.
 
-function crearCopia(almacen, cuantasFotos, recargar) {
+/** `anterior`: lo que había antes de subir o sustituir algo, si se guardó. */
+function crearCopia(almacen, cuantasFotos, recargar, anterior) {
   const conFotos = crear("input", { class: "tarea__casilla", type: "checkbox" });
   conFotos.checked = true;
   const boton = crearBoton("Descargar copia", async () => {
@@ -74,6 +78,14 @@ function crearCopia(almacen, cuantasFotos, recargar) {
     cuantasFotos && !almacen.esDemo ? crear("label", { class: "casilla" }, conFotos, `Incluir mis imágenes (${cuantasFotos})`) : "",
     crear("div", { class: "botones" }, boton, botonRestaurar),
     archivo,
+    anterior
+      ? crear(
+          "div",
+          {},
+          crear("p", { class: "texto-suave" }, `También guardo lo que había el ${formatearFecha(anterior.dia)}, antes de sustituirlo.`),
+          crearBoton("Descargar la de antes", () => descargar(JSON.stringify(anterior.datos, null, 2), `cauce-copia-anterior-${anterior.dia}.json`, "application/json"), "boton boton--secundario"),
+        )
+      : "",
   );
 }
 

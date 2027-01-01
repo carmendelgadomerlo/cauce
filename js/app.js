@@ -42,7 +42,14 @@ const crearDemo = (datos) => ({ ...crearAlmacen(crearPersistenciaMemoria(datos))
 
 /** Los datos propios: los de la cuenta, si se ha entrado en una, o los de «sin cuenta». */
 function crearPropio() {
-  if (cuenta.lista()) return { ...conCuenta(crearAlmacen(cuenta.persistencia(), undefined, cuenta.fotos())), esDemo: false, enCuenta: true };
+  if (cuenta.lista()) {
+    const suyo = crearAlmacen(cuenta.persistencia(), undefined, cuenta.fotos());
+    const restaurar = async (texto) => {
+      await cuenta.antesDeRestaurar();
+      return suyo.restaurar(texto);
+    };
+    return { ...conCuenta({ ...suyo, restaurar }), esDemo: false, enCuenta: true };
+  }
   return { ...crearAlmacen(crearPersistenciaLocal(localStorage), undefined, crearFotosNavegador()), esDemo: false };
 }
 

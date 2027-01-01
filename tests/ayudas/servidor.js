@@ -131,7 +131,8 @@ export function crearServidor() {
       // Como en Postgres, o entran todas o ninguna.
       const ids = [...datos[tabla].filter((fila) => fila.user_id === usuario.id), ...nuevas].map(({ id }) => id);
       if (new Set(ids).size !== ids.length) return fallo(409, "23505", "duplicate key");
-      if (!nuevas.every(revisarEnlaces)) return fallo(409, "23503", "foreign key");
+      // Tras borrar la cuenta, el permiso del otro dispositivo aún vale un rato, pero ya no puede crear nada.
+      if (!usuarios.includes(usuario) || !nuevas.every(revisarEnlaces)) return fallo(409, "23503", "foreign key");
       for (const fila of nuevas) fila.updated_at = marcar();
       datos[tabla].push(...nuevas);
       return devolver(nuevas, 201);

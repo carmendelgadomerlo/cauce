@@ -223,6 +223,37 @@ export function crearSeccionCuenta(cuenta, { alSalir, cuantasFotos }) {
   );
 }
 
+/** «Borrar mi cuenta»: avisa, pide la contraseña y que se marque que se ha entendido. */
+export function crearSeccionBorrar(cuenta, alSalir) {
+  const abrir = () =>
+    abrirVentana("¿Borrar tu cuenta?", (cerrar) => {
+      const contrasena = crearContrasena("contrasena-borrar");
+      const entendido = crear("input", { class: "tarea__casilla", type: "checkbox", required: "" });
+      return crearFormulario(
+        [
+          crear("p", {}, `Se borra la cuenta ${cuenta.actual().correo} con todo lo que tiene, en todos tus dispositivos. No se puede deshacer. Si quieres guardar algo, descarga antes una copia.`),
+          contrasena.nodo,
+          crear("label", { class: "casilla" }, entendido, "Entiendo que no se puede recuperar"),
+        ],
+        "Borrar para siempre",
+        async () => {
+          await cuenta.borrar(contrasena.entrada.value);
+          cerrar();
+          alSalir();
+          mostrarMensaje("Tu cuenta se ha borrado, con todo lo que tenía.");
+        },
+        [crearBoton("Cancelar", () => cerrar(), "boton boton--secundario")],
+      );
+    });
+  return crear(
+    "section",
+    { class: "tarjeta" },
+    crear("h2", {}, "Borrar mi cuenta"),
+    crear("p", {}, "Borra tu cuenta y todo su contenido. Antes te pido la contraseña."),
+    crearBoton("Borrar cuenta", abrir, "boton boton--secundario"),
+  );
+}
+
 function abrirCambiarContrasena(cuenta) {
   return abrirVentana("Cambiar contraseña", (cerrar) => {
     const actual = crearContrasena("contrasena-actual", "Contraseña actual");
