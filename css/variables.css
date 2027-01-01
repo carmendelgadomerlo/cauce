@@ -66,6 +66,14 @@
   --transicion: 160ms ease;
 }
 
+/* En el móvil solo se desenfoca la barra: con una docena de tarjetas de cristal, el desplazamiento daba
+   algún tirón. El color de las tarjetas es el mismo y el texto se lee igual. */
+@media (max-width: 47.99rem) {
+  :root {
+    --cristal: none;
+  }
+}
+
 /* Sin desenfoque, o si se pide menos transparencia o más contraste, las tarjetas son opacas. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
