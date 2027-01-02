@@ -14,6 +14,7 @@ import { mostrarCompra } from "./pantallas/compra.js";
 import { mostrarCreditos } from "./pantallas/creditos.js";
 import { crearFondo } from "./pantallas/cuadros.js";
 import { mostrarAvisoCuenta, mostrarCrearCuenta, mostrarIniciarSesion, mostrarNuevaContrasena, mostrarRecuperar } from "./pantallas/cuenta.js";
+import { mostrarDinero } from "./pantallas/dinero.js";
 import { mostrarEntrada } from "./pantallas/entrada.js";
 import { mostrarEstadisticas } from "./pantallas/estadisticas.js";
 import { mostrarGuardados } from "./pantallas/guardados.js";
@@ -199,6 +200,7 @@ export const RUTAS = {
   recordatorios: { nombre: "Recordatorios", mostrar: mostrarRenovaciones, menu: "inicio" },
   guardados: { nombre: "Guardados", mostrar: mostrarGuardados, menu: "inicio" },
   compra: { nombre: "Lista de la compra", mostrar: mostrarCompra, menu: "inicio" },
+  dinero: { nombre: "Mi dinero", mostrar: mostrarDinero, menu: "inicio" },
   estadisticas: { nombre: "Estadísticas", mostrar: mostrarEstadisticas, menu: "mas" },
   ajustes: { nombre: "Ajustes", mostrar: (destino, datos) => mostrarAjustes(destino, datos, cuenta, alSalir), menu: "mas" },
   entrada: {

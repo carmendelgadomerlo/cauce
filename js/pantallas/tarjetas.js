@@ -3,7 +3,9 @@ import { crear, crearBoton, crearBotonIcono, crearEnlaceIcono } from "../dom.js"
 import { contarVasos, textoVasos } from "../modulos/agua.js";
 import { buscarModulo, rutaDe } from "../modulos/catalogo.js";
 import { formatearDuracion } from "../plan/duracion.js";
+import { crearBotonCifras, crearCifra, seVenCifras } from "./cifras.js";
 import { crearTarjetaCompra } from "./compra.js";
+import { crearCambio, textoCuando } from "./dinero.js";
 import { crearVaso } from "./dibujos.js";
 import { crearEscala, crearOferta, esEnergiaBaja, NIVELES_ENERGIA } from "./energia.js";
 import { crearLectura } from "./lectura.js";
@@ -158,6 +160,16 @@ const TARJETAS = {
           }),
         ),
         aparte ? crearEnlace(aparte, "#/modulo/proyectos") : "",
+    ];
+  },
+
+  dinero(almacen, { dinero: { total, cambio, dia }, fecha }, { recargar }) {
+    const visibles = seVenCifras(almacen);
+    return [
+      crear("p", { class: "dinero__gastos" }, crearCifra(visibles, total)),
+      crearCambio(cambio, visibles),
+      dia ? crearTexto(textoCuando(dia, fecha)) : "",
+      crear("div", { class: "botones" }, crearBotonCifras(almacen, () => recargar(["cifras"]))),
     ];
   },
 

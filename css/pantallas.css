@@ -1925,3 +1925,410 @@ button.frase__texto {
 .planta__maceta {
   fill: var(--amapola);
 }
+
+/* Mi dinero -------------------------------------------------------------- */
+.dinero,
+.dinero__lado {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-m);
+}
+
+.dinero > * {
+  min-width: 0;
+}
+
+.dinero .tarjeta {
+  height: 100%;
+}
+
+.dinero__lado .tarjeta,
+.dinero__cuentas .tarjeta {
+  height: auto;
+}
+
+@media (min-width: 60rem) {
+  .dinero {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .dinero__total,
+  .dinero__lado {
+    grid-column: span 5;
+  }
+
+  .dinero__linea,
+  .dinero__cuentas {
+    grid-column: span 7;
+  }
+}
+
+.dinero h2 {
+  font-family: var(--fuente-texto);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.dinero__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-s);
+}
+
+.dinero__total .tarjeta > p {
+  margin-top: var(--espacio-xs);
+}
+
+/* Cien millones también caben en un móvil estrecho. */
+.dinero__cifra {
+  font-size: clamp(1.5rem, 8vw, 3rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.dinero__gastos {
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.dinero__dia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-s);
+}
+
+.dinero__dia .etiqueta {
+  margin: 0;
+  font-weight: 400;
+}
+
+.ventana .pila > :empty {
+  display: none;
+}
+
+/* Flecha de lo que se despliega. */
+.dinero .historial summary::before,
+.saldo__movimiento summary::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.625rem 0 0.1875rem;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(-45deg);
+}
+
+.dinero .historial[open] > summary::before,
+.saldo__movimiento[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.cifra {
+  white-space: nowrap;
+}
+
+.cifra--oculta {
+  position: relative;
+}
+
+.cifra--oculta [aria-hidden] {
+  font-size: 1.25em;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  vertical-align: -0.16em;
+}
+
+.veces .elemento__acciones {
+  gap: var(--espacio-m);
+}
+
+.grafica {
+  position: relative;
+}
+
+.grafica__dibujo {
+  display: block;
+  touch-action: pan-y;
+}
+
+.grafica__dibujo text {
+  fill: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+.grafica__dibujo .grafica__nombre {
+  fill: var(--color-texto);
+  font-weight: 600;
+}
+
+.grafica__linea {
+  fill: none;
+  stroke: var(--lirio);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.grafica__arriba {
+  stop-color: var(--lirio);
+  stop-opacity: 0.32;
+}
+
+.grafica__abajo {
+  stop-color: var(--lirio);
+  stop-opacity: 0;
+}
+
+.grafica__linea-eje,
+.grafica__cero {
+  stroke: rgb(59 49 71 / 0.14);
+}
+
+.grafica__cero {
+  stroke: rgb(59 49 71 / 0.4);
+}
+
+.grafica__marca {
+  stroke: var(--lirio);
+  stroke-dasharray: 2 4;
+}
+
+.grafica__guia {
+  stroke: var(--ciruela);
+}
+
+.grafica__punto {
+  fill: var(--lirio);
+  stroke: var(--nata);
+  stroke-width: 2;
+}
+
+.grafica__ultimo {
+  fill: var(--girasol);
+  stroke: var(--nata);
+  stroke-width: 2.5;
+}
+
+.grafica__aviso {
+  position: absolute;
+  top: calc(var(--y) - 0.75rem);
+  left: var(--x);
+  display: grid;
+  width: max-content;
+  max-width: 10.5rem;
+  padding: var(--espacio-xs) var(--espacio-s);
+  border-radius: var(--radio-m);
+  background: var(--ciruela);
+  color: var(--papel);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+.tabla {
+  max-height: 20rem;
+  overflow: auto;
+}
+
+.tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-s);
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--espacio-s) var(--espacio-xs);
+  border-bottom: 1px solid var(--linea);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla thead th {
+  font-weight: 700;
+}
+
+.tabla .tabla__cifra {
+  text-align: right;
+}
+
+.tabla__nota {
+  display: block;
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* Cuadrado con el color del tipo. Una deuda va sin relleno. */
+.color-tipo {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.1875rem;
+  background: var(--tipo-otro);
+}
+
+.color-tipo[data-tipo="cuentas"] {
+  background: var(--tipo-cuentas);
+}
+
+.color-tipo[data-tipo="inversion"] {
+  background: var(--tipo-inversion);
+}
+
+.color-tipo[data-tipo="cripto"] {
+  background: var(--tipo-cripto);
+}
+
+.color-tipo[data-tipo="inmobiliario"] {
+  background: var(--tipo-inmobiliario);
+}
+
+.color-tipo[data-tipo="efectivo"] {
+  background: var(--tipo-efectivo);
+}
+
+.color-tipo[data-tipo="deuda"] {
+  border: 2px solid var(--ciruela);
+  background: none;
+}
+
+/* Nombre, importe y lápiz. Lo aportado va debajo, en su propia línea, para no estrechar el nombre. */
+.cuenta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--espacio-s);
+  padding-block: var(--espacio-s);
+}
+
+.cuenta__nombre {
+  overflow-wrap: anywhere;
+}
+
+.cuenta__aportado {
+  grid-column: 2 / 4;
+  text-align: right;
+}
+
+.cuenta__acciones {
+  display: flex;
+}
+
+/* Con letra grande o importes largos, el importe baja debajo del nombre. */
+@media (max-width: 24rem) {
+  .cuenta {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .cuenta__acciones {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .cuenta__saldo,
+  .cuenta__aportado {
+    grid-column: 2 / -1;
+    text-align: left;
+  }
+}
+
+.reparto {
+  display: flex;
+  gap: 2px;
+  height: 1.125rem;
+  overflow: hidden;
+  border-radius: var(--radio-total);
+}
+
+.reparto__parte {
+  flex: var(--parte) 1 0;
+  width: auto;
+  min-width: 3px;
+  height: 100%;
+  border-radius: 0;
+}
+
+.leyenda-tipos {
+  display: grid;
+  gap: var(--espacio-s);
+  padding: 0;
+  list-style: none;
+}
+
+.leyenda-tipos li,
+.leyenda-tipos__deudas {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
+}
+
+.leyenda-tipos strong,
+.leyenda-tipos__deudas strong {
+  margin-left: auto;
+}
+
+.leyenda-tipos__deudas {
+  padding-top: var(--espacio-s);
+  border-top: 1px solid var(--linea);
+}
+
+/* «Poner al día»: una fila por cuenta, con su campo a la derecha. */
+.saldo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5rem;
+  align-items: center;
+  gap: 0 var(--espacio-m);
+  padding-block: var(--espacio-s);
+}
+
+.saldo__nombre {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.saldo__nombre span {
+  display: block;
+  font-weight: 400;
+}
+
+.saldo__movimiento,
+.saldo > .importe__fallo {
+  grid-column: 1 / -1;
+}
+
+.saldo__cuanto {
+  display: grid;
+  gap: var(--espacio-s);
+}
+
+.importe {
+  text-align: right;
+}
+
+.importe[aria-invalid] {
+  border-color: var(--color-texto);
+  border-width: 2px;
+}
+
+.importe__fallo:not(:empty) {
+  display: grid;
+  gap: var(--espacio-xs);
+  padding-block: var(--espacio-xs);
+  font-size: var(--texto-s);
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  .color-tipo {
+    forced-color-adjust: none;
+  }
+}

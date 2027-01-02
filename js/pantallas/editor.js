@@ -43,6 +43,7 @@ export async function borrarElemento(almacen, coleccion, elemento) {
   const definicion = COLECCIONES[coleccion];
   const notas = {
     objetivos: " Sus tareas se quedan, sin objetivo.",
+    cuentas: " Se borran también todos sus saldos. Si solo quieres que deje de contar, ciérrala.",
     proyectos: elemento.objetivoId ? " Su objetivo se queda en Visión." : "",
   };
   const nota = notas[coleccion] ?? "";

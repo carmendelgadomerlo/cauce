@@ -11,6 +11,15 @@
   --papel: #faf5ec;
   --bien: #7f9fb8; /* solo en «Tus días» */
 
+  /* Tipos de cuenta de «Mi dinero». Uno al lado del otro se distinguen también con daltonismo; en la pantalla
+     llevan siempre su nombre. */
+  --tipo-cuentas: var(--lirio);
+  --tipo-inversion: #4c8a5e;
+  --tipo-cripto: var(--girasol);
+  --tipo-inmobiliario: #c4543c;
+  --tipo-efectivo: #3f86ad;
+  --tipo-otro: #8d8494;
+
   /* Neutros: el color lo pone el cuadro del mes */
   --marfil: #f3eee9;
   --nata: #fffdf9;

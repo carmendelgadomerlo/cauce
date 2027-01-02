@@ -5,6 +5,6 @@ import { arrancar, pulsarTodo } from "./ayudas/app.js";
 
 before(arrancar);
 
-for (const ruta of ["modulo/deporte", "modulo/agua", "modulo/suplementos", "modulo/skincare", "modulo/proyectos", "modulo/calendario", "modulo/estadisticas"]) {
+for (const ruta of ["modulo/deporte", "modulo/agua", "modulo/suplementos", "modulo/skincare", "modulo/proyectos", "modulo/calendario", "modulo/estadisticas", "dinero"]) {
   test(`en ${ruta} se puede pulsar todo`, () => pulsarTodo(ruta));
 }
