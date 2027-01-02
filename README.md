@@ -22,6 +22,7 @@ Ya incluye:
 - **Recordatorios** de lo que caduca, se repite o no quieres tener en la cabeza.
 - **Visión**: escribes tus deseos y sale un vision board en collage, que puedes descargar como imagen, y una montaña que se sube con las horas hechas.
 - **Guardados**, para los enlaces de sitios y planes, y **lista de la compra**.
+- **Mi dinero**: cuánto hay en total y cómo cambia, con saldos apuntados a mano y las cifras ocultas de partida. Sin conexión con bancos ni consejos.
 - **Tus días**, que se colorea solo con lo que haces, **Libros** en su estantería, agua, suplementos, skincare, deporte, proyectos y energía.
 
 ## Qué problema resuelve

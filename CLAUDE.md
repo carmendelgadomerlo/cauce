@@ -64,6 +64,8 @@ cauce/
 - `js/pantallas/dibujos.js` pone el vaso y la figura de deporte. Las figuras de `assets/deporte/` son de la autora: no las redibujes.
 - El mes del calendario se calcula en `js/plan/calendario.js`. `js/plan/ics.js` crea los archivos para el calendario del móvil.
 - «Recordatorios» se llama `renovaciones` en los datos y en el código, para no cambiar el formato. Su fecha puede ser `null`.
+- «Mi dinero»: `js/plan/dinero.js` calcula (siempre en céntimos enteros), `js/datos/dinero.js` guarda y `js/pantallas/dinero*.js` lo enseña. Un importe se pinta solo con `crearCifra` (`js/pantallas/cifras.js`), para que al ocultar las cifras no quede en la página. Ningún importe va en mensajes, errores, `title` ni `aria-label`.
+- Una tabla nueva va también en `TABLAS_NUEVAS` (`js/datos/filas.js`): si a la nube le falta, lo demás se sincroniza igual.
 - Una tarea puede durar 0 minutos («sin tiempo»): no suma horas y se cuenta aparte.
 - `js/plan/renovaciones.js` calcula las fechas que se repiten desde la prevista, y `js/plan/montana.js`, el avance y las banderas. `js/plan/apuntes.js` suma minutos y páginas en la actividad del plan, para no contar dos veces.
 - «Tus días» se calcula en `js/plan/resultados.js`, que guarda el resultado de cada día al terminar (`datos.resultados`). `datos.animo` son solo los colores elegidos a mano y mandan. Un módulo nuevo que se marque a diario se añade a `MEDIDAS`. No enseñes porcentajes ni rachas.

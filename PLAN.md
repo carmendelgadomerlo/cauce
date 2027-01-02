@@ -105,7 +105,7 @@ La barra tiene cuatro apartados: **Inicio, Calendario, Visión y Más**. Las dir
 5. **Calendario:** pestañas Mes y Semana. En el mes, cada día puede llevar cita, recordatorio y trabajo programado, con formas distintas y leyenda. Las citas y los recordatorios se descargan como `.ics`, sin la nota salvo que se elija.
 6. **Visión:** dos pestañas, Mi tablero y Mi montaña. Las dos abren en el año y se pueden cambiar al semestre. Debajo de la montaña van los objetivos en lista; cada uno abre su plan.
 7. **Mis módulos:** todos, con interruptor. Los activos llevan un botón «Configurar».
-8. **Apartado de un módulo:** lo de hoy y su configuración, para añadir, editar, ordenar y borrar. Libros, Recordatorios, Guardados y la lista de la compra tienen su propia pantalla.
+8. **Apartado de un módulo:** lo de hoy y su configuración, para añadir, editar, ordenar y borrar. Libros, Recordatorios, Guardados, Mi dinero y la lista de la compra tienen su propia pantalla.
 9. **Estadísticas:** semana, mes y año, y el año entero de «Tus días».
 10. **Ajustes:** nombre, frases, horas máximas, qué hacer cuando no da tiempo, calendario, descargar datos (con o sin imágenes), restaurar una copia y borrar cuenta.
 11. **Créditos:** cuadros, láminas, museos, dibujos propios, tipografías y sus licencias.
@@ -217,7 +217,14 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
   - Citas a mano: título, fecha, hora opcional, tipo (médico, familia, trabajo, otro) y nota.
   - Las de hoy aparecen en Inicio, y las próximas, en la vista Semana. Son lo único planificado con hora de reloj.
   - Google Calendar, en solo lectura, se conecta más adelante. La sincronización en los dos sentidos se hace después y me la consultas antes.
-- **Patrimonio:** cuentas con saldos apuntados a mano, total y evolución. Sin conexión con bancos, sin consejos de inversión y con la fecha del último saldo a la vista.
+- **Mi dinero** (antes «Patrimonio»):
+  - Cuánto hay en total, con saldos apuntados a mano y la fecha del último a la vista. Sin conexión con bancos, sin precios de mercado, sin gastos del día a día y sin consejos de ahorro o inversión.
+  - Cada cuenta lleva nombre, tipo, saldo, lo que se ha aportado (opcional) y nota. Una **deuda** resta y va aparte en el reparto. Cerrar una cuenta deja de contarla desde ese día y conserva su historia.
+  - Los importes se guardan en céntimos enteros, hasta cien millones de euros. Si uno se puede leer de dos formas («1.500»), pregunta.
+  - No se guarda un nombre o una nota con algo parecido a un IBAN o a una tarjeta.
+  - «Poner al día» cambia todas las cuentas de una vez, también en una fecha pasada. Se puede deshacer, corregir y borrar. Dos veces el mismo día: queda la última.
+  - **Ocultar cifras:** la primera vez están ocultas. Ocultas no están en la página, ni borrosas ni para los lectores de pantalla; los porcentajes y la forma de la línea sí se ven. Se recuerda en cada dispositivo.
+  - El recordatorio mensual y la tarjeta de Inicio están apagados de partida. No sale en Estadísticas, en «Tus días», en el tablero ni en los mensajes.
 - **Lista de la compra:** falta, se acaba o hay. Lo comprado se queda guardado para volver a pedirlo.
 - **Articulación verbal:** ejercicios, grabación y recuento de muletillas. El audio se borra después de transcribirlo.
 - **Estadísticas:** cumplimiento por semana, mes y año. Lo hecho a medias cuenta: 3 de 6 vasos es la mitad, no un cero. Las horas, las páginas, las tareas sin tiempo y los hábitos se muestran por separado.
@@ -228,7 +235,7 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
 
 - La cuenta es opcional. Sin ella, los datos propios se guardan solo en el navegador, detrás de la interfaz de `js/datos/`. Con ella, las pantallas siguen leyendo y guardando en el dispositivo, y la sincronización va por detrás.
 - Las imágenes propias (portadas de libros y las del tablero) se guardan en IndexedDB, reducidas y sin metadatos. Solo JPG, PNG y WebP; nunca SVG. **No salen del dispositivo**, salvo en la copia que descarga el usuario si elige incluirlas.
-- Si cambia el formato de los datos, sube su versión y se guarda una copia intacta de la anterior. Se admiten todas las anteriores. La actual es la 6.
+- Si cambia el formato de los datos, sube su versión y se guarda una copia intacta de la anterior. Se admiten todas las anteriores. La actual es la 7.
 - La demo vive en memoria y no escribe nunca donde están los datos propios.
 - Sin cuenta, los datos no salen del dispositivo, pero tampoco van cifrados ni tienen copia: se pierden si se borran los datos del navegador, y puede verlos quien use ese mismo navegador. La app lo explica antes de empezar.
 
@@ -237,17 +244,19 @@ Todos se activan y desactivan, salvo el plan diario. Desactivar un módulo ocult
 El esquema está en `supabase/migrations/`. Todas las tablas tienen `id`, `user_id` (salvo `perfiles`, cuyo `id` es el del usuario), `created_at` y `updated_at`:
 
 - `perfiles`: los ajustes, los módulos activos y su orden, y lo que la app recuerda de un día para otro. Ahí va también qué tarea se movió, de qué día a cuál y por qué, para poder avisar, deshacer y no repetir.
-- Una por lista: `objetivos`, `tareas`, `proyectos`, `deporte`, `suplementos`, `skincare`, `libros`, `renovaciones`, `citas`, `guardados`, `compra` y `frases` (las propias).
+- Una por lista: `objetivos`, `tareas`, `proyectos`, `deporte`, `suplementos`, `skincare`, `libros`, `renovaciones`, `citas`, `guardados`, `compra`, `cuentas` y `frases` (las propias).
 - `tableros`: uno por año y otro por semestre, con su semilla y sus piezas. De las imágenes propias solo se guarda el id.
+- `saldos`: una fila por cuenta y día, en céntimos. Al borrar una cuenta se borran los suyos, y un saldo no puede ser de la cuenta de otra persona.
 - `dias`: una fila por día con la energía, el agua, las actividades, las tomas y pasos de skincare con su hora, y el resultado.
 
-`cuentas`, `saldos` y `dibujos` se añaden con sus módulos. Enséñame el SQL de cada migración antes de aplicarla.
+`dibujos` se añade con su módulo. Enséñame el SQL de cada migración antes de aplicarla.
 
 **Cuenta y sincronización**
 
 - Los datos de cada cuenta van aparte de los de «sin cuenta». No se mezclan nunca. Al cerrar sesión se borran del dispositivo los de la cuenta; si queda algo sin subir, avisa antes.
 - El primer inicio de sesión en un dispositivo empieza de cero, baja lo que haya o pregunta qué datos usar. Antes de sustituir nada guarda una copia y deja descargarla.
 - Se sincroniza por filas, comparando con cómo estaba la nube la última vez: si cada dispositivo cambia un campo distinto, quedan los dos; si es el mismo, gana el último que sincroniza; lo borrado en uno y editado en otro se conserva.
+- Si a la nube le faltan las tablas de un módulo nuevo, lo demás se sincroniza igual, la app avisa de que falta una actualización y no se borra nada por no encontrarlo.
 - Las imágenes propias no se suben. En otro dispositivo pone «Esta imagen está en tu otro dispositivo».
 - «Borrar mi cuenta» está hecho, pero apagado (`BORRAR_CUENTA_ACTIVO`) hasta ejecutar su migración. Las altas siguen cerradas (`ALTAS_ABIERTAS`).
 - La web solo carga archivos propios y solo se conecta a Supabase (CSP en `index.html`).
@@ -331,7 +340,7 @@ Es una sola lista seguida. No empieces un paso sin cerrar el anterior. Los bloqu
 
 **Resto de módulos**
 
-21. Patrimonio.
+21. ✅ Mi dinero (antes «Patrimonio»).
 22. ✅ Guardados. Adelantado en los ajustes.
 23. ✅ Lista de la compra. Adelantada en los ajustes.
 24. Crear dentro de la app, con un servicio de pago, el dibujo en acuarela de Visión y las imágenes del tablero, como extra opcional.
