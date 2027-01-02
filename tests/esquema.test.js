@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { crearDatosDemo } from "../js/datos/demo.js";
 import { VERSION } from "../js/datos/migrar.js";
 import { COLECCIONES } from "../js/modulos/colecciones.js";
+import { SALDO_MAXIMO } from "../js/plan/dinero.js";
 import { PIEZAS_MAXIMAS, SEMILLA_MAXIMA } from "../js/plan/tablero.js";
 
 const CARPETA = new URL("../supabase/migrations/", import.meta.url);
@@ -27,6 +28,7 @@ const conGuion = (campo) => campo.replace(/[A-Z]/g, (letra) => `_${letra.toLower
 const EXTRAS = {
   tareas: ["hecha"],
   citas: ["hecha"],
+  cuentas: ["cerrada"],
   objetivos: ["semanalDesde", "conseguido"],
   proyectos: ["objetivoId", "pasos"],
   suplementos: ["avisado"],
@@ -59,6 +61,14 @@ test("la versión de los datos y los límites del tablero son los de la última 
   assert.ok(tableros.get("piezas").includes(`<= ${PIEZAS_MAXIMAS}`));
 });
 
+test("los importes caben, y un saldo es siempre de una cuenta propia", () => {
+  for (const [tabla, columna] of [["cuentas", "aportado"], ["saldos", "saldo"], ["saldos", "movimiento"]]) {
+    assert.match(tablas.get(tabla).get(columna), new RegExp(`^bigint .* and ${SALDO_MAXIMO}\\)`), columna);
+  }
+  assert.match(sql, /foreign key \(user_id, cuenta_id\) references public\.cuentas \(user_id, id\) on delete cascade/);
+  assert.match(sql, /primary key \(user_id, cuenta_id, dia\)/);
+});
+
 test("los datos de la demo caben: no hay campos sin columna", () => {
   const datos = crearDatosDemo();
   for (const coleccion of Object.keys(COLECCIONES)) {
@@ -68,7 +78,7 @@ test("los datos de la demo caben: no hay campos sin columna", () => {
 });
 
 test("ninguna tabla se queda sin permisos ni fuera de la prueba con dos usuarios", () => {
-  const conReglas = [...sql.match(/foreach tabla in array array\[([\s\S]*?)\]/)[1].matchAll(/'(\w+)'/g)].map(([, tabla]) => tabla);
+  const conReglas = [...sql.matchAll(/foreach tabla in array array\[([\s\S]*?)\]/g)].flatMap(([, lista]) => [...lista.matchAll(/'(\w+)'/g)]).map(([, tabla]) => tabla);
   assert.deepEqual(conReglas.sort(), [...tablas.keys()].sort());
   const prueba = readFileSync(new URL("../supabase/pruebas/rls.sql", import.meta.url), "utf8");
   for (const [tabla, columnas] of tablas) {

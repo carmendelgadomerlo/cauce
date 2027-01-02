@@ -123,6 +123,30 @@ export function crearDatosDemo(ahora = new Date()) {
     paso({ id: "mascarilla", nombre: "Mascarilla", producto: "Mascarilla de ejemplo", frecuencia: "dias", dias: [3, 7] }),
   ];
 
+  // «Mi dinero», puesto al día una vez al mes. Las cifras no son de nadie.
+  const cuenta = (id, nombre, tipo, aportado = null, nota = "") => ({ id, nombre, tipo, aportado, nota, cerrada: null });
+  const cuentas = [
+    cuenta("diario", "Cuenta del día a día", "cuentas"),
+    cuenta("viajes", "Hucha de viajes", "cuentas", null, "Para los fiordos"),
+    cuenta("fondo", "Fondo de ejemplo", "inversion", 150_000),
+    cuenta("monedas", "Monedas de ejemplo", "cripto", 40_000),
+    cuenta("prestamo", "Préstamo de la bici", "deuda"),
+  ];
+  const saldos = {};
+  for (let meses = 14; meses >= 0; meses -= 1) {
+    const dia = sumarDias(sumarMeses(hoy, -meses), -6);
+    const pasados = 14 - meses;
+    const vaiven = [0, 90, -60, 140, 30, -110, 70][pasados % 7] * 100;
+    saldos[dia] = {
+      diario: { saldo: 91_500 + vaiven, movimiento: 0 },
+      viajes: { saldo: 20_000 + pasados * 6_500, movimiento: 0 },
+      fondo: { saldo: 150_000 + pasados * 5_300 + Math.round(vaiven * 0.8), movimiento: pasados ? 5_000 : 0 },
+      // Una cuenta que empezó más tarde.
+      ...(meses <= 5 ? { monedas: { saldo: 40_000 - (5 - meses) * 1_450 - Math.round(vaiven * 0.3), movimiento: 0 } } : {}),
+      prestamo: { saldo: Math.max(0, 60_000 - pasados * 3_500), movimiento: 0 },
+    };
+  }
+
   const libro = (datos) => ({ autor: "", estado: "pendiente", paginasTotales: 0, paginaActual: 0, paginas: 0, ...datos });
 
   const meta = (id, dibujo, etiqueta, texto, objetivoId = null) => ({ id, tipo: "foto", texto, etiqueta, foto: `meta-${dibujo}`, objetivoId });
@@ -136,7 +160,7 @@ export function crearDatosDemo(ahora = new Date()) {
       nombre: "Lucía",
       figura: "mujer",
       maximoDiario: 300,
-      modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "renovaciones", "dias", "guardados", "calendario", "compra", "estadisticas"],
+      modulos: ["plan", "vision", "energia", "agua", "suplementos", "skincare", "deporte", "proyectos", "libros", "renovaciones", "dias", "guardados", "calendario", "dinero", "compra", "estadisticas"],
       orden: ["energia", "agua", "deporte", "suplementos", "skincare", "libros", "proyectos", "compra"],
     },
     tareas,
@@ -163,6 +187,8 @@ export function crearDatosDemo(ahora = new Date()) {
       libro({ id: "jardin", titulo: "Pequeño manual de jardines imposibles", estado: "leido", paginasTotales: 180, paginaActual: 180 }),
     ],
     renovaciones,
+    cuentas,
+    saldos,
     guardados: [
       { id: "mirador", enlace: "https://example.com/mirador", titulo: "Mirador del bosque", tipo: "sitio", zona: "Sierra inventada", estaciones: ["otono", "invierno"], fecha: null, lugar: "" },
       { id: "cala", enlace: "https://example.com/cala", titulo: "Cala de las barcas", tipo: "sitio", zona: "Costa inventada", estaciones: ["primavera", "verano"], fecha: null, lugar: "" },

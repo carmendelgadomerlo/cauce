@@ -50,6 +50,15 @@ test("rechaza una copia no válida y conserva lo que había", async () => {
     romper((datos) => (datos.suplementos[0].tomas = [datos.suplementos[0].tomas[0], datos.suplementos[0].tomas[0]])),
     romper((datos) => (datos.guardados[0].enlace = "javascript:alert(1)")),
     romper((datos) => (datos.compra[0].estado = "otro")),
+    romper((datos) => (datos.cuentas[0].tipo = "otra")),
+    romper((datos) => (datos.cuentas[2].aportado = 10.5)),
+    romper((datos) => (datos.cuentas[0].cerrada = "ayer")),
+    romper((datos) => (datos.saldos = [])),
+    romper((datos) => (datos.saldos["2027-01-01"] = { diario: { saldo: -1, movimiento: 0 } })),
+    romper((datos) => (datos.saldos["2027-01-01"] = { diario: { saldo: 1e11, movimiento: 0 } })),
+    romper((datos) => (datos.saldos["2027-01-01"] = { diario: { saldo: 1, movimiento: null } })),
+    romper((datos) => (datos.saldos["2027-02-31"] = {})),
+    romper((datos) => (datos.dinero = { tarjeta: "sí" })),
     romper((datos) => (datos.tablero = { ayer: { semilla: 0, piezas: [] } })),
     romper((datos) => (Object.values(datos.tablero)[0].semilla = -1)),
     romper((datos) => (Object.values(datos.tablero)[0].piezas[0].etiqueta = "x".repeat(25))),
@@ -70,7 +79,7 @@ test("rechaza una copia no válida y conserva lo que había", async () => {
 test("descarta campos desconocidos y módulos que aún no existen", async () => {
   const datos = crearDatosVacios();
   datos.extra = "x";
-  datos.preferencias.modulos = ["agua", "patrimonio", "inventado"];
+  datos.preferencias.modulos = ["agua", "articulacion", "inventado"];
   const almacen = crear();
   await almacen.restaurar(JSON.stringify(datos));
   const resultado = JSON.parse(await almacen.exportar());

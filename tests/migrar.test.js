@@ -9,7 +9,7 @@ const AHORA = () => new Date(2027, 0, 6, 10);
 const HOY = "2027-01-06";
 // Copias hechas con las versiones anteriores de la app, con sus datos inventados.
 const leer = (version) => readFileSync(new URL(`datos/version-${version}.json`, import.meta.url), "utf8").trim();
-const ANTIGUAS = [1, 2, 3, 4, 5].map((version) => ({ version, texto: leer(version) }));
+const ANTIGUAS = [1, 2, 3, 4, 5, 6].map((version) => ({ version, texto: leer(version) }));
 
 function crearGuardado(texto) {
   const mapa = new Map([["cauce:datos", texto]]);
@@ -37,7 +37,9 @@ function comprobar(datos, texto) {
   assert.deepEqual(Object.keys(datos.tablero), Object.keys(antes.tablero ?? {}));
   for (const [clave, { piezas }] of Object.entries(antes.tablero ?? {})) {
     assert.deepEqual(Object.keys(datos.tablero[clave]), ["semilla", "piezas"]);
-    assert.deepEqual(datos.tablero[clave].piezas.map(({ etiqueta, ...pieza }) => pieza), piezas, clave);
+    // Desde la 6, las etiquetas y la composición ya estaban: no se rehacen.
+    if (antes.version >= 6) assert.deepEqual(datos.tablero[clave], antes.tablero[clave]);
+    else assert.deepEqual(datos.tablero[clave].piezas.map(({ etiqueta, ...pieza }) => pieza), piezas, clave);
     for (const { tipo, texto, etiqueta } of datos.tablero[clave].piezas) assert.equal(Boolean(etiqueta), tipo === "foto" && Boolean(texto), texto);
   }
   if (antes.version >= 4) {
@@ -64,10 +66,11 @@ function comprobar(datos, texto) {
 }
 
 for (const { version, texto } of ANTIGUAS) {
-  test(`los datos de la versión ${version} pasan a la 6 sin perder nada, con una copia intacta`, async () => {
+  test(`los datos de la versión ${version} pasan a la 7 sin perder nada, con una copia intacta`, async () => {
     const guardado = crearGuardado(texto);
     const datos = crearPersistenciaLocal(guardado).leer();
-    assert.equal(datos.version, 6);
+    assert.equal(datos.version, 7);
+    assert.deepEqual([datos.cuentas, datos.saldos, datos.dinero], [[], {}, { tarjeta: false }]);
     comprobar(datos, texto);
     comprobar(JSON.parse(guardado.mapa.get("cauce:datos")), texto);
 
@@ -138,7 +141,7 @@ test("los datos antiguos vacíos, o de antes de tener agua y citas, también sir
 
 test("con datos dañados o de una versión futura avisa y no toca nada", () => {
   const roto = (cambio) => JSON.stringify({ ...JSON.parse(leer(1)), ...cambio });
-  const casos = ["{roto", "null", "[]", "{}", roto({ version: 7 }), roto({ preferencias: null }), roto({ preferencias: { modulos: "plan" } }), roto({ tareas: {} }), roto({ agua: [] })];
+  const casos = ["{roto", "null", "[]", "{}", roto({ version: 8 }), roto({ preferencias: null }), roto({ preferencias: { modulos: "plan" } }), roto({ tareas: {} }), roto({ agua: [] })];
   for (const texto of casos) {
     const guardado = crearGuardado(texto);
     assert.throws(() => crearPersistenciaLocal(guardado).leer(), undefined, texto.slice(0, 30));

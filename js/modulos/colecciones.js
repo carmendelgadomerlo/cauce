@@ -1,5 +1,6 @@
 // Qué se puede guardar en cada lista y con qué reglas.
 // De aquí salen los formularios, los textos de cada fila y la validación del almacén.
+import { DEUDA, esCentimos, SALDO_MAXIMO } from "../plan/dinero.js";
 import { formatearDuracion } from "../plan/duracion.js";
 import { esClave, esHora } from "../plan/fechas.js";
 
@@ -77,6 +78,18 @@ const ESTACIONES = [
 ];
 const TIPOS_GUARDADO = [opcion("sitio", "Sitio"), opcion("plan", "Plan")];
 export const ESTADOS_COMPRA = [opcion("hay", "Hay"), opcion("acaba", "Se acaba"), opcion("falta", "No hay")];
+
+/** Tipos de cuenta de «Mi dinero», en el orden en que se muestran. */
+export const TIPOS_CUENTA = [
+  opcion("cuentas", "Cuentas"),
+  opcion("inversion", "Inversión"),
+  opcion("cripto", "Cripto"),
+  opcion("inmobiliario", "Inmobiliario"),
+  opcion("efectivo", "Efectivo"),
+  opcion("otro", "Otro"),
+  opcion(DEUDA, "Deuda"),
+];
+export const tipoDeCuenta = (id) => nombreDe(TIPOS_CUENTA, id);
 
 /** Qué hacer con una tarea que un día no da tiempo a hacer. Se elige en Ajustes y en cada tarea. */
 export const MODOS_TAREA = [
@@ -375,6 +388,19 @@ export const COLECCIONES = {
     titulo: (producto) => producto.nombre,
     detalle: (producto) => nombreDe(ESTADOS_COMPRA, producto.estado),
   },
+  cuentas: {
+    singular: "cuenta",
+    femenino: true,
+    nota: "No guardes aquí números de cuenta, de tarjeta ni contraseñas.",
+    campos: [
+      { id: "nombre", etiqueta: "Nombre", tipo: "texto", obligatorio: true, maximo: 80 },
+      { id: "tipo", etiqueta: "Tipo", tipo: "opcion", opciones: TIPOS_CUENTA },
+      { id: "aportado", etiqueta: "Lo que has puesto", tipo: "euros" }, // Sin los movimientos; ver js/plan/dinero.js.
+      { id: "nota", etiqueta: "Nota", tipo: "texto", maximo: 200 },
+    ],
+    titulo: (cuenta) => cuenta.nombre,
+    detalle: (cuenta) => tipoDeCuenta(cuenta.tipo),
+  },
   frases: {
     singular: "frase",
     femenino: true,
@@ -437,6 +463,10 @@ function limpiarCampo(campo, valor) {
     case "importe":
       if (!esEntero(valor ?? 0, campo.maximo * 100)) throw fallo();
       return valor ?? 0;
+    // Céntimos, o null si no se sabe.
+    case "euros":
+      if (valor !== undefined && valor !== null && !esCentimos(valor, -SALDO_MAXIMO)) throw fallo();
+      return valor ?? null;
     case "fecha":
       if (!valor && !campo.obligatorio) return null;
       if (!esClave(valor)) throw fallo();

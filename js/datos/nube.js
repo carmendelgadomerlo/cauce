@@ -1,12 +1,12 @@
 // Lee y cambia filas en Supabase. Todo va por filas y con la fecha del último cambio (`updated_at`) como marca:
 // una fila solo se cambia o se borra si sigue como se leyó. Así, dos dispositivos a la vez no se pisan.
-import { COLUMNAS, crearFilas, PERFIL, TABLAS } from "./filas.js";
+import { COLUMNAS, crearFilas, PERFIL, TABLAS, TABLAS_NUEVAS } from "./filas.js";
 
 const PAGINA = 1000; // Lo más que devuelve Supabase de una vez.
 const IDS_POR_PETICION = 100; // Van en la dirección, que no puede ser muy larga.
 const FILAS_POR_PETICION = 200;
 
-/** `tipo`: "conexion", "caducada", "choque" (la fila ya no está como se leyó) u "otro". */
+/** `tipo`: "conexion", "caducada", "choque" (la fila ya no está como se leyó), "sin-tabla" u "otro". */
 export class ErrorNube extends Error {
   constructor(tipo) {
     super(`Error de la nube: ${tipo}`);
@@ -17,6 +17,7 @@ export class ErrorNube extends Error {
 
 function tipoDe({ code }, status) {
   if (!status || status >= 500 || status === 429) return "conexion";
+  if (["PGRST205", "42P01"].includes(code)) return "sin-tabla";
   if (status === 401 || code === "42501") return "caducada";
   if (status === 409 || ["23505", "23503"].includes(code)) return "choque";
   return "otro";
@@ -52,10 +53,18 @@ export function crearNube(cliente, usuario) {
   }
 
   return {
-    /** Qué filas hay y cuándo cambió cada una: { tabla: Map(id → marca) }. */
+    /** Qué filas hay y cuándo cambió cada una: { tabla: Map(id → marca) }. Null en las nuevas que aún no existan. */
     async indice() {
-      const tablas = await Promise.all(TABLAS.map((tabla) => leerEntera(tabla, "id,updated_at")));
-      return Object.fromEntries(TABLAS.map((tabla, indice) => [tabla, new Map(tablas[indice].map(({ id, updated_at: marca }) => [suId(tabla, id), marca]))]));
+      const leerMarcas = async (tabla) => {
+        try {
+          return new Map((await leerEntera(tabla, "id,updated_at")).map(({ id, updated_at: marca }) => [suId(tabla, id), marca]));
+        } catch (error) {
+          if (error.tipo === "sin-tabla" && TABLAS_NUEVAS.includes(tabla)) return null;
+          throw error;
+        }
+      };
+      const tablas = await Promise.all(TABLAS.map(leerMarcas));
+      return Object.fromEntries(TABLAS.map((tabla, indice) => [tabla, tablas[indice]]));
     },
 
     /** Las filas pedidas, { tabla: [ids] }: devuelve { filas, marcas }. Las que ya no estén, faltan. */

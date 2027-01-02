@@ -4,6 +4,7 @@ import { buscarModulo } from "../modulos/catalogo.js";
 import { esObjetivoAgua } from "../modulos/agua.js";
 import { COLECCIONES, esFigura, limpiar, MODOS_TAREA, MOMENTOS } from "../modulos/colecciones.js";
 import { esAnimo } from "../plan/animo.js";
+import { esCentimos, SALDO_MAXIMO } from "../plan/dinero.js";
 import { esClave, esHora } from "../plan/fechas.js";
 import { crearSubida } from "../plan/montana.js";
 import { MODULOS_MEDIDOS } from "../plan/resultados.js";
@@ -53,6 +54,10 @@ const EXTRAS = {
     ...(proyecto.pasos === undefined ? {} : { pasos: leerPasos(proyecto.pasos) }),
   }),
   citas: (cita) => leerOpcionales(cita, { hecha: esBooleano }),
+  cuentas: ({ cerrada = null }) => {
+    exigir(cerrada === null || esClave(cerrada));
+    return { cerrada };
+  },
   suplementos: (suplemento) => leerOpcionales(suplemento, { avisado: esBooleano }),
   // `minutos`: el tiempo de lectura de antes de contar por páginas. Ya no se usa, pero no se pierde.
   libros: (libro) => leerOpcionales(libro, { minutos: esMinutos, foto: esId }),
@@ -140,6 +145,14 @@ function leerRutina(rutina) {
   return { clave, modulo, titulo, detalle, momento, ...leerOpcionales(rutina, { prevista: esHora, porSemana: esVeces }), hora, ...leerOpcionales(rutina, { restada: esBooleano }) };
 }
 
+/** Saldos de un día: { id de la cuenta: { saldo, movimiento } }. Los de una cuenta que no está se quitan. */
+const leerSaldos = (cuentas) => (saldos) => {
+  exigir(esObjeto(saldos));
+  for (const uno of Object.values(saldos)) exigir(esObjeto(uno) && esCentimos(uno.saldo) && esCentimos(uno.movimiento, -SALDO_MAXIMO));
+  return Object.fromEntries(Object.entries(saldos).filter(([id]) => cuentas.has(id)).map(([id, { saldo, movimiento }]) => [id, { saldo, movimiento }]));
+};
+const sinVacios = (dias) => Object.fromEntries(Object.entries(dias).filter(([, valor]) => Object.keys(valor).length));
+
 /** Lo hecho y lo previsto de un día, módulo a módulo. */
 function leerResultado(partes) {
   exigir(Array.isArray(partes));
@@ -201,6 +214,8 @@ export function revisarDatos(originales, vacios, { conAvisos = false } = {}) {
 
   exigir(esObjeto(datos.agua) && (datos.agua.objetivo === null || esObjetivoAgua(datos.agua.objetivo)));
 
+  exigir(typeof datos.dinero.tarjeta === "boolean");
+
   exigir(datos.resultados.desde === null || esClave(datos.resultados.desde));
 
   const { dia: diaFrase, id: idFrase, vistas } = datos.frase;
@@ -214,6 +229,8 @@ export function revisarDatos(originales, vacios, { conAvisos = false } = {}) {
   return {
     ...vacios,
     ...listas,
+    saldos: sinVacios(leerDias(datos.saldos, leerSaldos(new Set(listas.cuentas.map(({ id }) => id))))),
+    dinero: { tarjeta: datos.dinero.tarjeta },
     tablero,
     ampliados: leerDias(datos.ampliados, (minutos) => {
       exigir(esMinutos(minutos));

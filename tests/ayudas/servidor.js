@@ -12,8 +12,10 @@ export const libreria = new Function(`${readFileSync(new URL(archivo, carpetaLib
 
 export const URL_FALSA = "https://falso.test";
 export const MAXIMO_FILAS = 1000;
-const TABLAS = ["perfiles", "objetivos", "citas", "tareas", "proyectos", "deporte", "suplementos", "skincare", "libros", "renovaciones", "guardados", "compra", "frases", "tableros", "dias"];
-const ENLACES = [["tareas", "objetivo_id", "objetivos"], ["proyectos", "objetivo_id", "objetivos"], ["guardados", "cita_id", "citas"]];
+const TABLAS = ["perfiles", "objetivos", "citas", "tareas", "proyectos", "deporte", "suplementos", "skincare", "libros", "renovaciones", "guardados", "compra", "frases", "tableros", "dias", "cuentas", "saldos"];
+/** Estas filas se van con la suya, en lugar de quedarse sin enlace. */
+const EN_CASCADA = [["saldos", "cuenta_id", "cuentas"]];
+const ENLACES = [...EN_CASCADA, ["tareas", "objetivo_id", "objetivos"], ["proyectos", "objetivo_id", "objetivos"], ["guardados", "cita_id", "citas"]];
 
 const responder = (estado, cuerpo, cabeceras = {}) =>
   new Response(estado === 204 ? null : JSON.stringify(cuerpo), { status: estado, headers: { "Content-Type": "application/json", ...cabeceras } });
@@ -35,6 +37,7 @@ export function crearServidor() {
     correos,
     pedidas,
     conectado: true,
+    sinTablas: [], // las de una migración que aún no se ha ejecutado
     /** Si devuelve "antes", la petición no llega; si "despues", se aplica pero se pierde la respuesta. */
     cortar: () => null,
     alta(email, password) {
@@ -112,7 +115,7 @@ export function crearServidor() {
 
   function tratarFilas(tabla, metodo, busqueda, cuerpo, usuario, cabeceras) {
     if (!usuario) return fallo(401, "42501", "permission denied");
-    if (!TABLAS.includes(tabla)) return fallo(404, "42P01");
+    if (!TABLAS.includes(tabla) || servidor.sinTablas.includes(tabla)) return fallo(404, "PGRST205");
     const suyas = () => datos[tabla].filter((fila) => fila.user_id === usuario.id && encaja(fila, busqueda));
     const columnas = busqueda.get("select");
     const devolver = (filas, estado = 200) => responder(estado, filas.slice(0, MAXIMO_FILAS).map((fila) => elegir(fila, columnas)));
@@ -145,6 +148,9 @@ export function crearServidor() {
     }
     const borradas = suyas();
     datos[tabla] = datos[tabla].filter((fila) => !borradas.includes(fila));
+    for (const [suya, columna] of EN_CASCADA.filter(([, , una]) => una === tabla)) {
+      datos[suya] = datos[suya].filter((fila) => fila.user_id !== usuario.id || !borradas.some(({ id }) => id === fila[columna]));
+    }
     for (const [suya, columna, otra] of ENLACES.filter(([, , una]) => una === tabla)) {
       for (const fila of datos[suya]) if (fila.user_id === usuario.id && borradas.some(({ id }) => id === fila[columna])) Object.assign(fila, { [columna]: null, updated_at: marcar() });
     }

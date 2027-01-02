@@ -7,11 +7,12 @@
 // Versión 5: el tablero, de metas.
 // Versión 6: el tablero, en collage. La composición sale de una semilla y cada pieza tiene una etiqueta corta;
 // su texto, su imagen y su objetivo no cambian. Las citas se pueden marcar como hechas.
+// Versión 7: «Mi dinero», con sus cuentas y sus saldos. Lo anterior no cambia.
 import { ANTELACION_INICIAL } from "../modulos/colecciones.js";
 import { etiquetaCorta } from "../modulos/metas.js";
 import { crearTablero } from "../plan/tablero.js";
 
-export const VERSION = 6;
+export const VERSION = 7;
 
 /** Módulos que nacieron apagados para quien ya tenía datos. Al actualizar se encienden una sola vez. */
 export const MODULOS_NUEVOS = ["renovaciones", "dias"];
@@ -22,7 +23,7 @@ const PRIMERA_TOMA = "1";
 
 /** Devuelve los datos en el formato actual. Si están dañados o son de otra versión, falla sin tocarlos. */
 export function migrar(datos, vacios) {
-  if (!esObjeto(datos) || ![1, 2, 3, 4, 5, VERSION].includes(datos.version)) throw new Error("Versión de datos desconocida.");
+  if (!esObjeto(datos) || ![1, 2, 3, 4, 5, 6, VERSION].includes(datos.version)) throw new Error("Versión de datos desconocida.");
   if (!esObjeto(datos.preferencias)) throw new Error("Los datos están dañados.");
   for (const [campo, valor] of Object.entries(vacios)) {
     if (campo === "version" || datos[campo] === undefined) continue;
@@ -37,7 +38,8 @@ export function migrar(datos, vacios) {
   };
   if (datos.version === VERSION) return completos;
   const alDia3 = datos.version < 3 ? aVersion3(completos) : completos;
-  return aVersion6(datos.version < 4 ? aVersion4(alDia3) : alDia3);
+  const alDia4 = datos.version < 4 ? aVersion4(alDia3) : alDia3;
+  return datos.version < 6 ? aVersion6(alDia4) : alDia4;
 }
 
 function aVersion6(datos) {

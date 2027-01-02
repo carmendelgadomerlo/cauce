@@ -51,6 +51,8 @@ begin
   insert into public.frases (id, texto) values ('uno', 'Frase');
   insert into public.tableros (id) values ('2027');
   insert into public.dias (id, energia, vasos) values ('2027-01-01', 3, '{true,false}');
+  insert into public.cuentas (id, nombre, tipo) values ('uno', 'Cuenta', 'cuentas');
+  insert into public.saldos (id, cuenta_id, dia, saldo) values ('2027-01-01_uno', 'uno', '2027-01-01', 1000);
 
   -- Así, si se añade una tabla y se olvida aquí, la prueba lo dice.
   foreach tabla in array tablas loop
@@ -85,6 +87,16 @@ begin
     insert into public.tareas (id, titulo, fecha, objetivo_id) values ('dos', 'Tarea', '2027-01-01', 'uno');
     raise exception 'FALLO: Berto enlaza una tarea con el objetivo de Ana';
   exception when foreign_key_violation then null;
+  end;
+  begin
+    insert into public.saldos (id, cuenta_id, dia, saldo) values ('2027-01-02_uno', 'uno', '2027-01-02', 1);
+    raise exception 'FALLO: Berto apunta un saldo en la cuenta de Ana';
+  exception when foreign_key_violation then null;
+  end;
+  begin
+    insert into public.saldos (user_id, id, cuenta_id, dia, saldo) values (ana, '2027-01-02_uno', 'uno', '2027-01-02', 1);
+    raise exception 'FALLO: Berto apunta un saldo a nombre de Ana';
+  exception when insufficient_privilege then null;
   end;
 
   -- Tener el mismo id que Ana no es un problema. Regalarle una fila, sí.
@@ -122,6 +134,18 @@ begin
   if (select count(*) from public.tareas where objetivo_id is null) <> 1 then
     raise exception 'FALLO: al borrar el objetivo, la tarea tenía que quedarse sin él';
   end if;
+  begin
+    insert into public.saldos (id, cuenta_id, dia, saldo) values ('otro', 'uno', '2027-01-01', 5);
+    raise exception 'FALLO: una cuenta tiene dos saldos el mismo día';
+  exception when unique_violation or check_violation then null;
+  end;
+  delete from public.cuentas where id = 'uno';
+  if exists (select 1 from public.saldos) then
+    raise exception 'FALLO: al borrar una cuenta tenían que borrarse sus saldos';
+  end if;
+  -- Otra vez, para comprobar más abajo que se van con la persona.
+  insert into public.cuentas (id, nombre, tipo) values ('uno', 'Cuenta', 'cuentas');
+  insert into public.saldos (id, cuenta_id, dia, saldo) values ('2027-01-01_uno', 'uno', '2027-01-01', 1000);
 
   -- 6. Nadie puede borrar a otra persona: la función no recibe a quién, y sin sesión no se puede llamar.
   select count(*) into cuantas from pg_proc where pronamespace = 'public'::regnamespace and proname = 'borrar_mi_cuenta';

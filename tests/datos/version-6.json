@@ -1,0 +1,3105 @@
+{
+ "version": 6,
+ "preferencias": {
+  "maximoDiario": 300,
+  "modulos": [
+   "plan",
+   "vision",
+   "energia",
+   "agua",
+   "suplementos",
+   "skincare",
+   "deporte",
+   "proyectos",
+   "libros",
+   "renovaciones",
+   "dias",
+   "guardados",
+   "calendario",
+   "compra",
+   "estadisticas"
+  ],
+  "nombre": "Lucía",
+  "orden": [
+   "energia",
+   "agua",
+   "deporte",
+   "suplementos",
+   "skincare",
+   "libros",
+   "proyectos",
+   "compra"
+  ],
+  "frases": "todas",
+  "cuandoNoDaTiempo": "partir",
+  "novedades": null,
+  "figura": "mujer"
+ },
+ "tareas": [
+  {
+   "id": "demo-tarea-1",
+   "titulo": "Repasar el tema 4",
+   "minutos": 90,
+   "fecha": "2027-01-06",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-2",
+   "titulo": "Editar las fotos del mercado",
+   "minutos": 60,
+   "fecha": "2027-01-06",
+   "objetivoId": "fotos",
+   "modo": "",
+   "exigente": false,
+   "hecha": false
+  },
+  {
+   "id": "demo-tarea-3",
+   "titulo": "Llamar a la biblioteca",
+   "minutos": 15,
+   "fecha": "2027-01-06",
+   "objetivoId": null,
+   "modo": "",
+   "exigente": false,
+   "hecha": false
+  },
+  {
+   "id": "demo-tarea-4",
+   "titulo": "Regar las plantas",
+   "minutos": 0,
+   "fecha": "2027-01-06",
+   "objetivoId": null,
+   "modo": "",
+   "exigente": false,
+   "hecha": false
+  },
+  {
+   "id": "demo-tarea-5",
+   "titulo": "Ordenar los apuntes",
+   "minutos": 30,
+   "fecha": "2027-01-06",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": false
+  },
+  {
+   "id": "demo-tarea-6",
+   "titulo": "Arreglar la bicicleta",
+   "minutos": 60,
+   "fecha": "2027-01-07",
+   "objetivoId": null,
+   "modo": "",
+   "exigente": false,
+   "hecha": false
+  },
+  {
+   "id": "demo-tarea-7",
+   "titulo": "Repasar el tema 5",
+   "minutos": 90,
+   "fecha": "2027-01-07",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": false
+  },
+  {
+   "id": "demo-tarea-8",
+   "titulo": "Practicar la escucha",
+   "minutos": 120,
+   "fecha": "2027-01-08",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": false
+  },
+  {
+   "id": "demo-tarea-9",
+   "titulo": "Elegir las diez mejores fotos",
+   "minutos": 60,
+   "fecha": "2027-01-08",
+   "objetivoId": "fotos",
+   "modo": "",
+   "exigente": false,
+   "hecha": false
+  },
+  {
+   "id": "demo-tarea-10",
+   "titulo": "Hacer un examen de prueba",
+   "minutos": 150,
+   "fecha": "2027-01-10",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": false
+  },
+  {
+   "id": "demo-tarea-11",
+   "titulo": "Pedir precio a la imprenta",
+   "minutos": 30,
+   "fecha": "2027-01-11",
+   "objetivoId": "fotos",
+   "modo": "",
+   "exigente": false,
+   "hecha": false
+  },
+  {
+   "id": "demo-tarea-12",
+   "titulo": "Hacer ejercicios de gramática",
+   "minutos": 60,
+   "fecha": "2027-01-04",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-13",
+   "titulo": "Hacer ejercicios de gramática",
+   "minutos": 60,
+   "fecha": "2027-01-05",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-14",
+   "titulo": "Clase de inglés",
+   "minutos": 120,
+   "fecha": "2026-12-30",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-15",
+   "titulo": "Revelar y ordenar fotos",
+   "minutos": 90,
+   "fecha": "2026-12-29",
+   "objetivoId": "fotos",
+   "modo": "",
+   "exigente": false,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-16",
+   "titulo": "Leer en el parque",
+   "minutos": 180,
+   "fecha": "2026-12-28",
+   "objetivoId": "novelas",
+   "modo": "",
+   "exigente": false,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-17",
+   "titulo": "Clase de inglés",
+   "minutos": 120,
+   "fecha": "2026-12-23",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-18",
+   "titulo": "Revelar y ordenar fotos",
+   "minutos": 90,
+   "fecha": "2026-12-22",
+   "objetivoId": "fotos",
+   "modo": "",
+   "exigente": false,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-19",
+   "titulo": "Leer en el parque",
+   "minutos": 180,
+   "fecha": "2026-12-21",
+   "objetivoId": "novelas",
+   "modo": "",
+   "exigente": false,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-20",
+   "titulo": "Clase de inglés",
+   "minutos": 120,
+   "fecha": "2026-12-16",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-21",
+   "titulo": "Revelar y ordenar fotos",
+   "minutos": 90,
+   "fecha": "2026-12-15",
+   "objetivoId": "fotos",
+   "modo": "",
+   "exigente": false,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-22",
+   "titulo": "Leer en el parque",
+   "minutos": 180,
+   "fecha": "2026-12-14",
+   "objetivoId": "novelas",
+   "modo": "",
+   "exigente": false,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-23",
+   "titulo": "Clase de inglés",
+   "minutos": 120,
+   "fecha": "2026-12-09",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-24",
+   "titulo": "Revelar y ordenar fotos",
+   "minutos": 90,
+   "fecha": "2026-12-08",
+   "objetivoId": "fotos",
+   "modo": "",
+   "exigente": false,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-25",
+   "titulo": "Clase de inglés",
+   "minutos": 120,
+   "fecha": "2026-12-02",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-26",
+   "titulo": "Revelar y ordenar fotos",
+   "minutos": 90,
+   "fecha": "2026-12-01",
+   "objetivoId": "fotos",
+   "modo": "",
+   "exigente": false,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-27",
+   "titulo": "Clase de inglés",
+   "minutos": 120,
+   "fecha": "2026-11-25",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-28",
+   "titulo": "Revelar y ordenar fotos",
+   "minutos": 90,
+   "fecha": "2026-11-24",
+   "objetivoId": "fotos",
+   "modo": "",
+   "exigente": false,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-29",
+   "titulo": "Clase de inglés",
+   "minutos": 120,
+   "fecha": "2026-11-18",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-30",
+   "titulo": "Clase de inglés",
+   "minutos": 120,
+   "fecha": "2026-11-11",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-31",
+   "titulo": "Clase de inglés",
+   "minutos": 120,
+   "fecha": "2026-11-04",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  },
+  {
+   "id": "demo-tarea-32",
+   "titulo": "Clase de inglés",
+   "minutos": 120,
+   "fecha": "2026-10-28",
+   "objetivoId": "ingles",
+   "modo": "",
+   "exigente": true,
+   "hecha": true
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "novelas",
+   "titulo": "Leer tres novelas",
+   "periodo": "mensual",
+   "fechaLimite": "2027-01-27",
+   "minutos": 1080,
+   "minutosSemana": 0,
+   "prioridad": "baja",
+   "exigente": false
+  },
+  {
+   "id": "ingles",
+   "titulo": "Aprobar el examen de inglés",
+   "periodo": "semestral",
+   "fechaLimite": "2027-03-17",
+   "minutos": 3600,
+   "minutosSemana": 0,
+   "prioridad": "alta",
+   "exigente": true
+  },
+  {
+   "id": "fotos",
+   "titulo": "Preparar una exposición de fotos del barrio",
+   "periodo": "anual",
+   "fechaLimite": "2027-07-25",
+   "minutos": 0,
+   "minutosSemana": 180,
+   "semanalDesde": "2026-11-07",
+   "prioridad": "media",
+   "exigente": false
+  },
+  {
+   "id": "nadar",
+   "titulo": "Nadar a crol sin parar",
+   "periodo": "anual",
+   "fechaLimite": "2027-02-15",
+   "minutos": 0,
+   "minutosSemana": 0,
+   "prioridad": "media",
+   "exigente": false,
+   "conseguido": true
+  },
+  {
+   "id": "armario",
+   "titulo": "Vaciar el trastero",
+   "periodo": "semestral",
+   "fechaLimite": "2027-02-05",
+   "minutos": 0,
+   "minutosSemana": 0,
+   "prioridad": "baja",
+   "exigente": false,
+   "conseguido": true
+  }
+ ],
+ "deporte": [
+  {
+   "id": "caminar",
+   "tipo": "otros",
+   "nota": "Caminar por el parque",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "minutos": 45
+  }
+ ],
+ "suplementos": [
+  {
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "reponer": false,
+   "quedan": 0,
+   "antelacion": "7",
+   "id": "capsula",
+   "nombre": "Cápsula de ejemplo",
+   "tomas": [
+    {
+     "id": "1",
+     "momento": "manana",
+     "hora": null
+    },
+    {
+     "id": "2",
+     "momento": "noche",
+     "hora": "21:30"
+    }
+   ],
+   "nota": "Con comida"
+  },
+  {
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "reponer": true,
+   "quedan": 40,
+   "antelacion": "7",
+   "id": "sobre",
+   "nombre": "Sobre de ejemplo",
+   "tomas": [
+    {
+     "id": "1",
+     "momento": "mediodia",
+     "hora": null
+    }
+   ],
+   "nota": ""
+  }
+ ],
+ "skincare": [
+  {
+   "producto": "Gel de ejemplo",
+   "aparato": "",
+   "modo": "",
+   "momento": "ambas",
+   "frecuencia": "diaria",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "veces": 0,
+   "id": "limpieza",
+   "nombre": "Limpieza"
+  },
+  {
+   "producto": "Crema de ejemplo",
+   "aparato": "",
+   "modo": "",
+   "momento": "manana",
+   "frecuencia": "diaria",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "veces": 0,
+   "id": "crema",
+   "nombre": "Hidratación"
+  },
+  {
+   "producto": "Gel conductor de ejemplo",
+   "aparato": "Aparato de ejemplo",
+   "modo": "Luz azul",
+   "momento": "noche",
+   "frecuencia": "semana",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "veces": 2,
+   "id": "luz",
+   "nombre": "Luz"
+  },
+  {
+   "producto": "Mascarilla de ejemplo",
+   "aparato": "",
+   "modo": "",
+   "momento": "noche",
+   "frecuencia": "dias",
+   "dias": [
+    3,
+    7
+   ],
+   "veces": 0,
+   "id": "mascarilla",
+   "nombre": "Mascarilla"
+  }
+ ],
+ "proyectos": [
+  {
+   "id": "huerto",
+   "nombre": "Huerto en la terraza",
+   "estado": "en-marcha",
+   "siguiente": "Medir las macetas",
+   "minutos": 600,
+   "pasos": [
+    {
+     "texto": "Elegir qué plantar",
+     "fecha": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "id": "expo",
+   "nombre": "Exposición de fotos",
+   "estado": "en-marcha",
+   "siguiente": "Elegir los marcos",
+   "minutos": 0,
+   "objetivoId": "fotos"
+  },
+  {
+   "id": "recetas",
+   "nombre": "Cuaderno de recetas",
+   "estado": "idea",
+   "siguiente": "",
+   "minutos": 0
+  }
+ ],
+ "libros": [
+  {
+   "autor": "Inés Robledal",
+   "estado": "leyendo",
+   "paginasTotales": 320,
+   "paginaActual": 140,
+   "paginas": 20,
+   "id": "faro",
+   "titulo": "El faro de papel"
+  },
+  {
+   "autor": "Bruno Salcedal",
+   "estado": "leyendo",
+   "paginasTotales": 0,
+   "paginaActual": 35,
+   "paginas": 0,
+   "id": "tren",
+   "titulo": "Trenes de madrugada"
+  },
+  {
+   "autor": "Marta Olivar",
+   "estado": "pendiente",
+   "paginasTotales": 210,
+   "paginaActual": 0,
+   "paginas": 0,
+   "id": "agua",
+   "titulo": "La casa del agua"
+  },
+  {
+   "autor": "",
+   "estado": "pendiente",
+   "paginasTotales": 0,
+   "paginaActual": 0,
+   "paginas": 0,
+   "id": "mapas",
+   "titulo": "Mapas para volver"
+  },
+  {
+   "autor": "Teo Barranco",
+   "estado": "leido",
+   "paginasTotales": 260,
+   "paginaActual": 260,
+   "paginas": 0,
+   "id": "oslo",
+   "titulo": "Un verano en Oslo"
+  },
+  {
+   "autor": "Inés Robledal",
+   "estado": "leido",
+   "paginasTotales": 0,
+   "paginaActual": 0,
+   "paginas": 0,
+   "id": "cartas",
+   "titulo": "Cartas sin sello"
+  },
+  {
+   "autor": "",
+   "estado": "leido",
+   "paginasTotales": 180,
+   "paginaActual": 180,
+   "paginas": 0,
+   "id": "jardin",
+   "titulo": "Pequeño manual de jardines imposibles"
+  }
+ ],
+ "renovaciones": [
+  {
+   "fin": null,
+   "repeticion": "no",
+   "anios": 0,
+   "antelacion": "7",
+   "importe": 0,
+   "nota": "",
+   "hecha": false,
+   "historial": [],
+   "id": "taller",
+   "nombre": "Pedir cita en el taller de bicis",
+   "categoria": "cita",
+   "fecha": null,
+   "dia": null,
+   "diaFin": null
+  },
+  {
+   "fin": null,
+   "repeticion": "12",
+   "anios": 0,
+   "antelacion": "30",
+   "importe": 0,
+   "nota": "",
+   "hecha": false,
+   "historial": [],
+   "id": "seguro",
+   "nombre": "Seguro del coche",
+   "categoria": "seguros",
+   "fecha": "2027-01-19",
+   "dia": 19,
+   "diaFin": null
+  },
+  {
+   "fin": "2027-02-08",
+   "repeticion": "no",
+   "anios": 0,
+   "antelacion": "7",
+   "importe": 0,
+   "nota": "",
+   "hecha": false,
+   "historial": [],
+   "id": "natacion",
+   "nombre": "Matrícula de natación",
+   "categoria": "ninos",
+   "fecha": "2027-01-25",
+   "dia": 25,
+   "diaFin": 8
+  },
+  {
+   "fin": null,
+   "repeticion": "anios",
+   "anios": 10,
+   "antelacion": "60",
+   "importe": 0,
+   "nota": "",
+   "hecha": false,
+   "historial": [],
+   "id": "documento",
+   "nombre": "Renovar el DNI",
+   "categoria": "documentos",
+   "fecha": "2027-03-10",
+   "dia": 10,
+   "diaFin": null
+  },
+  {
+   "fin": null,
+   "repeticion": "1",
+   "anios": 0,
+   "antelacion": "7",
+   "importe": 4800,
+   "nota": "",
+   "hecha": false,
+   "historial": [],
+   "id": "luz",
+   "nombre": "Recibo de la luz",
+   "categoria": "facturas",
+   "fecha": "2027-01-27",
+   "dia": 27,
+   "diaFin": null
+  },
+  {
+   "fin": null,
+   "repeticion": "1",
+   "anios": 0,
+   "antelacion": "7",
+   "importe": 999,
+   "nota": "",
+   "hecha": false,
+   "historial": [
+    {
+     "fecha": "2027-01-10",
+     "fin": null,
+     "dia": 10,
+     "diaFin": null,
+     "hecha": "2027-01-05"
+    }
+   ],
+   "id": "musica",
+   "nombre": "Música sin anuncios",
+   "categoria": "suscripciones",
+   "fecha": "2027-02-10",
+   "dia": 10,
+   "diaFin": null
+  }
+ ],
+ "frases": [],
+ "citas": [
+  {
+   "id": "cita-0",
+   "titulo": "Revisión del dentista",
+   "fecha": "2027-01-06",
+   "hora": "10:30",
+   "tipo": "medico",
+   "nota": ""
+  },
+  {
+   "id": "cita-1",
+   "titulo": "Taller de cerámica",
+   "fecha": "2027-01-06",
+   "hora": "18:00",
+   "tipo": "otro",
+   "nota": "Llevar delantal"
+  },
+  {
+   "id": "cita-2",
+   "titulo": "Comida familiar",
+   "fecha": "2027-01-08",
+   "hora": null,
+   "tipo": "familia",
+   "nota": ""
+  },
+  {
+   "id": "cita-3",
+   "titulo": "Revisión de la vista",
+   "fecha": "2027-01-12",
+   "hora": "10:15",
+   "tipo": "medico",
+   "nota": ""
+  },
+  {
+   "id": "cita-4",
+   "titulo": "Reunión de equipo",
+   "fecha": "2027-01-12",
+   "hora": "09:00",
+   "tipo": "trabajo",
+   "nota": ""
+  },
+  {
+   "id": "cita-5",
+   "titulo": "Visita al museo",
+   "fecha": "2027-01-02",
+   "hora": "11:30",
+   "tipo": "otro",
+   "nota": ""
+  }
+ ],
+ "guardados": [
+  {
+   "id": "mirador",
+   "enlace": "https://example.com/mirador",
+   "titulo": "Mirador del bosque",
+   "tipo": "sitio",
+   "zona": "Sierra inventada",
+   "estaciones": [
+    "otono",
+    "invierno"
+   ],
+   "fecha": null,
+   "lugar": ""
+  },
+  {
+   "id": "cala",
+   "enlace": "https://example.com/cala",
+   "titulo": "Cala de las barcas",
+   "tipo": "sitio",
+   "zona": "Costa inventada",
+   "estaciones": [
+    "primavera",
+    "verano"
+   ],
+   "fecha": null,
+   "lugar": ""
+  },
+  {
+   "id": "mercado",
+   "enlace": "https://example.com/mercado",
+   "titulo": "Mercado de artesanía",
+   "tipo": "plan",
+   "zona": "",
+   "estaciones": [],
+   "fecha": "2027-01-09",
+   "lugar": "Plaza Mayor"
+  }
+ ],
+ "compra": [
+  {
+   "id": "pan",
+   "nombre": "Pan",
+   "estado": "falta"
+  },
+  {
+   "id": "cafe",
+   "nombre": "Café",
+   "estado": "acaba"
+  },
+  {
+   "id": "arroz",
+   "nombre": "Arroz",
+   "estado": "hay"
+  }
+ ],
+ "tablero": {
+  "2027": {
+   "semilla": 0,
+   "piezas": [
+    {
+     "id": "p1",
+     "tipo": "foto",
+     "texto": "Mi exposición de fotos",
+     "etiqueta": "mi exposición",
+     "foto": "meta-crear",
+     "objetivoId": "fotos"
+    },
+    {
+     "id": "p2",
+     "tipo": "foto",
+     "texto": "Hablar inglés sin miedo",
+     "etiqueta": "idiomas",
+     "foto": "meta-idiomas",
+     "objetivoId": "ingles"
+    },
+    {
+     "id": "p3",
+     "tipo": "foto",
+     "texto": "Nadar a crol sin parar",
+     "etiqueta": "nadar",
+     "foto": "meta-playa",
+     "objetivoId": "nadar"
+    },
+    {
+     "id": "p4",
+     "tipo": "foto",
+     "texto": "Comer tomates de mi terraza",
+     "etiqueta": "huerto",
+     "foto": "meta-huerto",
+     "objetivoId": null
+    },
+    {
+     "id": "p5",
+     "tipo": "texto",
+     "texto": "Más tardes al aire libre",
+     "etiqueta": "",
+     "foto": "cuadro-10",
+     "objetivoId": null
+    },
+    {
+     "id": "p6",
+     "tipo": "foto",
+     "texto": "Ver los fiordos en tren",
+     "etiqueta": "viajar",
+     "foto": "meta-viaje",
+     "objetivoId": null
+    }
+   ]
+  },
+  "2027-1": {
+   "semilla": 1,
+   "piezas": [
+    {
+     "id": "s1",
+     "tipo": "foto",
+     "texto": "Leer tres novelas",
+     "etiqueta": "leer",
+     "foto": "meta-leer-mujer",
+     "objetivoId": "novelas"
+    },
+    {
+     "id": "s2",
+     "tipo": "foto",
+     "texto": "Domingos sin prisa",
+     "etiqueta": "calma",
+     "foto": "meta-calma-mujer",
+     "objetivoId": null
+    },
+    {
+     "id": "s3",
+     "tipo": "texto",
+     "texto": "Con calma",
+     "etiqueta": "",
+     "foto": null,
+     "objetivoId": null
+    }
+   ]
+  }
+ },
+ "ampliados": {},
+ "energia": {
+  "2027-01-05": 4,
+  "2027-01-04": 3,
+  "2027-01-03": 3,
+  "2027-01-02": 4,
+  "2027-01-01": 2,
+  "2026-12-31": 3,
+  "2026-12-30": 3,
+  "2026-12-29": 5,
+  "2026-12-28": 3,
+  "2026-12-27": 3,
+  "2026-12-26": 3,
+  "2026-12-25": 3,
+  "2026-12-24": 3,
+  "2026-12-23": 3,
+  "2026-12-22": 4,
+  "2026-12-21": 4,
+  "2026-12-20": 3
+ },
+ "actividades": {
+  "2027-01-05": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   }
+  ],
+  "2027-01-04": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   }
+  ],
+  "2027-01-03": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": false
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   }
+  ],
+  "2027-01-02": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   },
+   {
+    "clave": "proyectos:huerto",
+    "modulo": "proyectos",
+    "titulo": "Huerto en la terraza",
+    "minutos": 0,
+    "apuntado": 30,
+    "hecha": true
+   }
+  ],
+  "2027-01-01": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": false
+   }
+  ],
+  "2026-12-31": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": false
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   }
+  ],
+  "2026-12-30": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   }
+  ],
+  "2026-12-29": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   },
+   {
+    "clave": "proyectos:huerto",
+    "modulo": "proyectos",
+    "titulo": "Huerto en la terraza",
+    "minutos": 0,
+    "apuntado": 30,
+    "hecha": true
+   }
+  ],
+  "2026-12-28": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": false
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": false
+   }
+  ],
+  "2026-12-27": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": false
+   }
+  ],
+  "2026-12-26": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   }
+  ],
+  "2026-12-25": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": false
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   },
+   {
+    "clave": "proyectos:huerto",
+    "modulo": "proyectos",
+    "titulo": "Huerto en la terraza",
+    "minutos": 0,
+    "apuntado": 30,
+    "hecha": true
+   }
+  ],
+  "2026-12-24": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   }
+  ],
+  "2026-12-23": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   }
+  ],
+  "2026-12-22": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": false
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": false
+   }
+  ],
+  "2026-12-21": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   },
+   {
+    "clave": "proyectos:huerto",
+    "modulo": "proyectos",
+    "titulo": "Huerto en la terraza",
+    "minutos": 0,
+    "apuntado": 30,
+    "hecha": true
+   }
+  ],
+  "2026-12-20": [
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": true
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": true
+   }
+  ],
+  "2027-01-06": [
+   {
+    "clave": "objetivo:novelas",
+    "modulo": "vision",
+    "objetivoId": "novelas",
+    "titulo": "Leer tres novelas",
+    "minutos": 30,
+    "hecha": false
+   },
+   {
+    "clave": "objetivo:ingles",
+    "modulo": "vision",
+    "objetivoId": "ingles",
+    "titulo": "Aprobar el examen de inglés",
+    "minutos": 30,
+    "hecha": false
+   },
+   {
+    "clave": "deporte:caminar",
+    "modulo": "deporte",
+    "titulo": "Otros · Caminar por el parque",
+    "minutos": 45,
+    "hecha": false
+   },
+   {
+    "clave": "libros:faro",
+    "modulo": "libros",
+    "titulo": "Leer 20 páginas de «El faro de papel»",
+    "minutos": 0,
+    "paginas": 20,
+    "hecha": false
+   }
+  ]
+ },
+ "rutinas": {
+  "2026-12-20": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:mascarilla:noche",
+    "modulo": "skincare",
+    "titulo": "Mascarilla",
+    "detalle": "Mascarilla de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   }
+  ],
+  "2026-12-21": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": null
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:luz:noche",
+    "modulo": "skincare",
+    "titulo": "Luz",
+    "detalle": "Gel conductor de ejemplo · Aparato de ejemplo · Luz azul",
+    "momento": "noche",
+    "porSemana": 2,
+    "hora": "22:15"
+   }
+  ],
+  "2026-12-22": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": null
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "skincare:luz:noche",
+    "modulo": "skincare",
+    "titulo": "Luz",
+    "detalle": "Gel conductor de ejemplo · Aparato de ejemplo · Luz azul",
+    "momento": "noche",
+    "porSemana": 2,
+    "hora": "22:15"
+   }
+  ],
+  "2026-12-23": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:mascarilla:noche",
+    "modulo": "skincare",
+    "titulo": "Mascarilla",
+    "detalle": "Mascarilla de ejemplo",
+    "momento": "noche",
+    "hora": null
+   }
+  ],
+  "2026-12-24": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   }
+  ],
+  "2026-12-25": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": null
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   }
+  ],
+  "2026-12-26": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": null
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": null
+   }
+  ],
+  "2026-12-27": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:mascarilla:noche",
+    "modulo": "skincare",
+    "titulo": "Mascarilla",
+    "detalle": "Mascarilla de ejemplo",
+    "momento": "noche",
+    "hora": null
+   }
+  ],
+  "2026-12-28": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": null
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": null
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "skincare:luz:noche",
+    "modulo": "skincare",
+    "titulo": "Luz",
+    "detalle": "Gel conductor de ejemplo · Aparato de ejemplo · Luz azul",
+    "momento": "noche",
+    "porSemana": 2,
+    "hora": null
+   }
+  ],
+  "2026-12-29": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": null
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:luz:noche",
+    "modulo": "skincare",
+    "titulo": "Luz",
+    "detalle": "Gel conductor de ejemplo · Aparato de ejemplo · Luz azul",
+    "momento": "noche",
+    "porSemana": 2,
+    "hora": "22:15"
+   }
+  ],
+  "2026-12-30": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": null
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "skincare:luz:noche",
+    "modulo": "skincare",
+    "titulo": "Luz",
+    "detalle": "Gel conductor de ejemplo · Aparato de ejemplo · Luz azul",
+    "momento": "noche",
+    "porSemana": 2,
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:mascarilla:noche",
+    "modulo": "skincare",
+    "titulo": "Mascarilla",
+    "detalle": "Mascarilla de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   }
+  ],
+  "2026-12-31": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   }
+  ],
+  "2027-01-01": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   }
+  ],
+  "2027-01-02": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": null
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   }
+  ],
+  "2027-01-03": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": null
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "skincare:mascarilla:noche",
+    "modulo": "skincare",
+    "titulo": "Mascarilla",
+    "detalle": "Mascarilla de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   }
+  ],
+  "2027-01-04": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:luz:noche",
+    "modulo": "skincare",
+    "titulo": "Luz",
+    "detalle": "Gel conductor de ejemplo · Aparato de ejemplo · Luz azul",
+    "momento": "noche",
+    "porSemana": 2,
+    "hora": null
+   }
+  ],
+  "2027-01-05": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": "22:15"
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": "22:15"
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": "08:30"
+   },
+   {
+    "clave": "skincare:luz:noche",
+    "modulo": "skincare",
+    "titulo": "Luz",
+    "detalle": "Gel conductor de ejemplo · Aparato de ejemplo · Luz azul",
+    "momento": "noche",
+    "porSemana": 2,
+    "hora": "22:15"
+   }
+  ],
+  "2027-01-06": [
+   {
+    "clave": "suplementos:capsula:1",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "manana",
+    "hora": "10:00"
+   },
+   {
+    "clave": "suplementos:sobre:1",
+    "modulo": "suplementos",
+    "titulo": "Sobre de ejemplo",
+    "detalle": "",
+    "momento": "mediodia",
+    "hora": null
+   },
+   {
+    "clave": "suplementos:capsula:2",
+    "modulo": "suplementos",
+    "titulo": "Cápsula de ejemplo",
+    "detalle": "Con comida",
+    "momento": "noche",
+    "prevista": "21:30",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:manana",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "skincare:limpieza:noche",
+    "modulo": "skincare",
+    "titulo": "Limpieza",
+    "detalle": "Gel de ejemplo",
+    "momento": "noche",
+    "hora": null
+   },
+   {
+    "clave": "skincare:crema:manana",
+    "modulo": "skincare",
+    "titulo": "Hidratación",
+    "detalle": "Crema de ejemplo",
+    "momento": "manana",
+    "hora": null
+   },
+   {
+    "clave": "skincare:luz:noche",
+    "modulo": "skincare",
+    "titulo": "Luz",
+    "detalle": "Gel conductor de ejemplo · Aparato de ejemplo · Luz azul",
+    "momento": "noche",
+    "porSemana": 2,
+    "hora": null
+   },
+   {
+    "clave": "skincare:mascarilla:noche",
+    "modulo": "skincare",
+    "titulo": "Mascarilla",
+    "detalle": "Mascarilla de ejemplo",
+    "momento": "noche",
+    "hora": null
+   }
+  ]
+ },
+ "agua": {
+  "objetivo": 6,
+  "dias": {
+   "2027-01-06": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "2027-01-05": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "2027-01-04": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "2027-01-03": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "2027-01-02": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "2027-01-01": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "2026-12-31": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "2026-12-30": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "2026-12-29": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "2026-12-28": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "2026-12-27": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "2026-12-26": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "2026-12-25": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "2026-12-24": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "2026-12-23": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "2026-12-22": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "2026-12-21": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "2026-12-20": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ]
+  }
+ },
+ "animo": {
+  "2027-01-03": "genial"
+ },
+ "resultados": {
+  "desde": "2027-01-06",
+  "dias": {
+   "2027-01-05": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "plan",
+     "hecho": 1,
+     "previsto": 2
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 3,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 3,
+     "previsto": 4
+    },
+    {
+     "modulo": "agua",
+     "hecho": 4,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    },
+    {
+     "modulo": "renovaciones",
+     "hecho": 1,
+     "previsto": 1
+    }
+   ],
+   "2027-01-04": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "plan",
+     "hecho": 1,
+     "previsto": 2
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 3,
+     "previsto": 3
+    },
+    {
+     "modulo": "agua",
+     "hecho": 5,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ],
+   "2027-01-03": [
+    {
+     "modulo": "deporte",
+     "hecho": 0,
+     "previsto": 45
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 3,
+     "previsto": 4
+    },
+    {
+     "modulo": "agua",
+     "hecho": 6,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ],
+   "2027-01-02": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "proyectos",
+     "hecho": 30,
+     "previsto": 0
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "agua",
+     "hecho": 3,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ],
+   "2027-01-01": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 3,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "agua",
+     "hecho": 4,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 0,
+     "previsto": 20
+    }
+   ],
+   "2026-12-31": [
+    {
+     "modulo": "deporte",
+     "hecho": 0,
+     "previsto": 45
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 3,
+     "previsto": 3
+    },
+    {
+     "modulo": "agua",
+     "hecho": 5,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ],
+   "2026-12-30": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "plan",
+     "hecho": 1,
+     "previsto": 1
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 4,
+     "previsto": 5
+    },
+    {
+     "modulo": "agua",
+     "hecho": 6,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ],
+   "2026-12-29": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "plan",
+     "hecho": 1,
+     "previsto": 1
+    },
+    {
+     "modulo": "proyectos",
+     "hecho": 30,
+     "previsto": 0
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 3,
+     "previsto": 4
+    },
+    {
+     "modulo": "agua",
+     "hecho": 3,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ],
+   "2026-12-28": [
+    {
+     "modulo": "deporte",
+     "hecho": 0,
+     "previsto": 45
+    },
+    {
+     "modulo": "plan",
+     "hecho": 1,
+     "previsto": 1
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 1,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 0,
+     "previsto": 3
+    },
+    {
+     "modulo": "agua",
+     "hecho": 1,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 0,
+     "previsto": 20
+    }
+   ],
+   "2026-12-27": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 3,
+     "previsto": 4
+    },
+    {
+     "modulo": "agua",
+     "hecho": 5,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 0,
+     "previsto": 20
+    }
+   ],
+   "2026-12-26": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "agua",
+     "hecho": 6,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ],
+   "2026-12-25": [
+    {
+     "modulo": "deporte",
+     "hecho": 0,
+     "previsto": 45
+    },
+    {
+     "modulo": "proyectos",
+     "hecho": 30,
+     "previsto": 0
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "agua",
+     "hecho": 3,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ],
+   "2026-12-24": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 3,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "agua",
+     "hecho": 4,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ],
+   "2026-12-23": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "plan",
+     "hecho": 1,
+     "previsto": 1
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 3,
+     "previsto": 4
+    },
+    {
+     "modulo": "agua",
+     "hecho": 5,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ],
+   "2026-12-22": [
+    {
+     "modulo": "deporte",
+     "hecho": 0,
+     "previsto": 45
+    },
+    {
+     "modulo": "plan",
+     "hecho": 1,
+     "previsto": 1
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 3,
+     "previsto": 4
+    },
+    {
+     "modulo": "agua",
+     "hecho": 6,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 0,
+     "previsto": 20
+    }
+   ],
+   "2026-12-21": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "plan",
+     "hecho": 1,
+     "previsto": 1
+    },
+    {
+     "modulo": "proyectos",
+     "hecho": 30,
+     "previsto": 0
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 2,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 3,
+     "previsto": 4
+    },
+    {
+     "modulo": "agua",
+     "hecho": 3,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ],
+   "2026-12-20": [
+    {
+     "modulo": "deporte",
+     "hecho": 45,
+     "previsto": 45
+    },
+    {
+     "modulo": "suplementos",
+     "hecho": 3,
+     "previsto": 3
+    },
+    {
+     "modulo": "skincare",
+     "hecho": 3,
+     "previsto": 4
+    },
+    {
+     "modulo": "agua",
+     "hecho": 4,
+     "previsto": 6
+    },
+    {
+     "modulo": "libros",
+     "hecho": 20,
+     "previsto": 20
+    }
+   ]
+  }
+ },
+ "frase": {
+  "dia": "2027-01-06",
+  "id": "cauce-7",
+  "vistas": [
+   "cauce-7"
+  ]
+ },
+ "montana": {
+  "semestral": {
+   "avance": 0,
+   "metas": 0,
+   "celebrada": ""
+  },
+  "anual": {
+   "avance": 0,
+   "metas": 0,
+   "celebrada": ""
+  }
+ },
+ "aligerado": {
+  "dia": null,
+  "minutos": 0,
+  "objetivos": [],
+  "visto": false
+ },
+ "recolocacion": {
+  "dia": "2027-01-06",
+  "deshecho": false,
+  "cambios": [
+   {
+    "motivo": "atraso",
+    "id": "demo-tarea-5",
+    "fecha": "2027-01-05",
+    "minutos": 30,
+    "partes": [
+     {
+      "id": "demo-tarea-5",
+      "fecha": "2027-01-06",
+      "minutos": 30
+     }
+    ]
+   },
+   {
+    "motivo": "atraso",
+    "id": "demo-tarea-6",
+    "fecha": "2027-01-04",
+    "minutos": 60,
+    "partes": [
+     {
+      "id": "demo-tarea-6",
+      "fecha": "2027-01-07",
+      "minutos": 60
+     }
+    ]
+   }
+  ]
+ }
+}

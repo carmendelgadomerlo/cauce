@@ -19,7 +19,7 @@ export const MODULOS = [
   { id: "dias", nombre: "Tus días", descripcion: "Cada día se colorea solo con lo que has hecho.", disponible: true },
   { id: "guardados", nombre: "Guardados", descripcion: "Enlaces de sitios y planes.", disponible: true, coleccion: "guardados", ruta: "#/guardados" },
   { id: "calendario", nombre: "Calendario", descripcion: "Tus citas del mes.", disponible: true, ruta: "#/calendario" },
-  { id: "patrimonio", nombre: "Patrimonio", descripcion: "Saldos apuntados a mano y su evolución." },
+  { id: "dinero", nombre: "Mi dinero", descripcion: "Cuánto tienes en total, con saldos que apuntas a mano.", disponible: true, ruta: "#/dinero", tarjeta: true },
   { id: "compra", nombre: "Lista de la compra", descripcion: "Lo que hay, se acaba o falta.", disponible: true, coleccion: "compra", ruta: "#/compra", tarjeta: true },
   { id: "articulacion", nombre: "Articulación verbal", descripcion: "Ejercicios para hablar con más claridad." },
   { id: "estadisticas", nombre: "Estadísticas", descripcion: "Tus horas por semana, mes y año.", disponible: true, ruta: "#/estadisticas" },
@@ -29,7 +29,7 @@ export const MODULOS = [
 export const ZONAS = [
   { id: "hoy", nombre: "En «Hoy»", modulos: ["deporte", "suplementos"] },
   { id: "lado", nombre: "Al lado de «Hoy»", modulos: ["energia", "agua"] },
-  { id: "debajo", nombre: "Debajo", modulos: ["libros", "skincare", "proyectos", "compra"] },
+  { id: "debajo", nombre: "Debajo", modulos: ["libros", "skincare", "proyectos", "compra", "dinero"] },
 ];
 /** De una lista de tarjetas, las de una zona, en su orden. */
 export const enZona = (tarjetas, zona) => tarjetas.filter((id) => ZONAS.find((una) => una.id === zona).modulos.includes(id));

@@ -145,12 +145,14 @@ export function mostrarCrearCuenta(contenedor, cuenta) {
 // --- Apartado de Ajustes
 
 const PENDIENTE = "Guardado aquí. Se subirá cuando haya conexión.";
+const INCOMPLETA = "Lo de «Mi dinero» aún no se guarda en tu cuenta: falta actualizar la base de datos. Está en este dispositivo, y lo demás se sincroniza.";
 /** Cómo está la sincronización. `pendientes`: cambios sin subir. */
 function textoEstado(estado, pendientes) {
   if (estado === "subiendo") return "Sincronizando…";
   if (estado === "caducada") return "Tu sesión ha caducado. Lo que cambies se guarda en este dispositivo y se subirá al entrar otra vez.";
   if (estado === "antigua") return "Hay una versión nueva de Cauce. Recarga la página para seguir sincronizando.";
   if (estado === "conexion") return pendientes ? PENDIENTE : "Sin conexión. Lo último que bajaste está aquí.";
+  if (estado === "incompleta") return INCOMPLETA;
   if (estado === "error") return "No he podido sincronizar. Lo tienes guardado aquí y lo volveré a intentar.";
   return pendientes ? "Guardado aquí. Se subirá en unos segundos." : "Todo está al día en tu cuenta.";
 }
@@ -164,6 +166,7 @@ export function mostrarAvisoCuenta(zona, cuenta) {
     conexion: () => (cuenta.pendientes() ? [PENDIENTE] : []),
     caducada: () => ["Tu sesión ha caducado. Lo que cambies se guarda aquí.", crear("a", { class: "enlace-suelto", href: "#/iniciar-sesion" }, "Entrar otra vez")],
     antigua: () => ["Hay una versión nueva de Cauce.", crear("a", { class: "enlace-suelto", href: "" }, "Recargar")],
+    incompleta: () => [INCOMPLETA],
     error: () => [textoEstado("error")],
   };
   const hijos = avisos[estado]?.() ?? [];

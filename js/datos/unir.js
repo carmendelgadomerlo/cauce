@@ -125,7 +125,28 @@ export function unirFilas(base, aqui, nube) {
   ponerDeAcuerdo(base, aqui, nube, filas);
   contarBotes(base, aqui, nube, filas);
   quitarAvisosRepetidos(filas);
+  acordarSaldos(base, aqui, nube, filas);
   return { filas, dudosas };
+}
+
+/**
+ * Los saldos de «Mi dinero». Si los dos han puesto al día lo mismo y uno solo repitió lo que ya había, vale el
+ * que lo cambió. Y si uno borra una cuenta mientras el otro le apunta un saldo, la cuenta vuelve con su historia.
+ */
+function acordarSaldos(base, aqui, nube, filas) {
+  for (const [id, fila] of filas.saldos) {
+    const [suya, otra] = [aqui.saldos.get(id), nube.saldos.get(id)];
+    if (!suya || !otra || base.saldos.has(id) || suya.saldo === otra.saldo) continue;
+    const anterior = [...base.saldos.values()].filter(({ cuenta_id: cuenta, dia }) => cuenta === fila.cuenta_id && dia < fila.dia).sort((una, dos) => (una.dia < dos.dia ? 1 : -1))[0];
+    if (suya.saldo === anterior?.saldo) filas.saldos.set(id, { ...fila, saldo: otra.saldo });
+  }
+  const sueltas = new Set([...filas.saldos.values()].map(({ cuenta_id: cuenta }) => cuenta).filter((cuenta) => !filas.cuentas.has(cuenta)));
+  for (const cuenta of sueltas) {
+    const lado = [aqui, nube].find((uno) => uno.cuentas.has(cuenta));
+    if (!lado) continue;
+    filas.cuentas.set(cuenta, lado.cuentas.get(cuenta));
+    for (const [id, fila] of lado.saldos) if (fila.cuenta_id === cuenta && !filas.saldos.has(id)) filas.saldos.set(id, fila);
+  }
 }
 
 const cambiosDe = (filas) => filas.perfiles.get("perfil")?.estado?.recolocacion?.cambios ?? [];

@@ -7,6 +7,7 @@ import { buscarModulo, ZONAS } from "../modulos/catalogo.js";
 import { contarVasos, esObjetivoAgua, ponerAguaAlDia } from "../modulos/agua.js";
 import { COLECCIONES, esFigura, ESTADOS_COMPRA, LAS_DOS, limpiar, MODOS_TAREA } from "../modulos/colecciones.js";
 import { dibujarDeLaColeccion } from "../modulos/dibujante.js";
+import { resumirDinero } from "../plan/dinero.js";
 import { ordenarCitas, proximasCitas } from "../plan/calendario.js";
 import { aClave, aHora, esClave } from "../plan/fechas.js";
 import { idDe } from "../plan/ids.js";
@@ -39,6 +40,7 @@ import { minutosHechos, resumirEstadisticas, resumirSemana } from "../plan/resum
 import { diasHechos, ponerHora, ponerRutinasAlDia, rutinasDe } from "../plan/rutinas.js";
 import { clavesDe, crearTablero } from "../plan/tablero.js";
 import { leerCopia } from "./copia.js";
+import { crearDinero, quitarSaldos } from "./dinero.js";
 import { VERSION } from "./migrar.js";
 
 const CITAS_EN_SEMANA = 5;
@@ -65,6 +67,9 @@ export function crearDatosVacios() {
     citas: [],
     guardados: [],
     compra: [],
+    cuentas: [], // las de «Mi dinero»; ver js/plan/dinero.js
+    saldos: {}, // { "2026-12-30": { [id de la cuenta]: { saldo, movimiento } } }, en céntimos
+    dinero: { tarjeta: false }, // si «Mi dinero» sale también en Inicio
     tablero: {}, // las metas de cada año y de cada semestre; ver js/plan/tablero.js
     ampliados: {}, // { "2026-12-30": 360 }: días con más horas de las habituales
     energia: {}, // { "2026-12-30": 3 }
@@ -169,13 +174,15 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
 
   const estaVacio = (datos, id) => {
     if (id === "agua") return !datos.agua.objetivo;
+    if (id === "dinero") return !datos.cuentas.length;
     const coleccion = buscarModulo(id)?.coleccion;
     return Boolean(coleccion) && datos[coleccion].length === 0;
   };
 
   /** Tarjetas de Inicio: las de módulos activos, en el orden elegido. */
-  function tarjetasDe({ preferencias: { modulos, orden } }) {
-    const activas = ZONAS.flatMap((zona) => zona.modulos).filter((id) => modulos.includes(id));
+  function tarjetasDe({ preferencias: { modulos, orden }, dinero }) {
+    // La de «Mi dinero» se elige aparte: estar activo no basta para que salga.
+    const activas = ZONAS.flatMap((zona) => zona.modulos).filter((id) => modulos.includes(id) && (id !== "dinero" || dinero.tarjeta));
     return [...orden.filter((id) => activas.includes(id)), ...activas.filter((id) => !orden.includes(id))];
   }
 
@@ -187,6 +194,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
   }
 
   const album = crearAlbum({ leer, cambiar, hoy, fotos, crearId, tableroDe, dibujar });
+  const dinero = crearDinero({ leerAlDia, cambiar, hoy, crearId, buscar });
 
   /** Añade un objetivo y enciende Visión, que es donde se ve. */
   function anadirObjetivo(datos, objetivo) {
@@ -316,6 +324,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
         sinFecha: modulos.includes("renovaciones") ? datos.renovaciones.filter((una) => !una.hecha && !una.fecha).length : 0,
         guardados: modulos.includes("guardados") ? { ...sugerirGuardados(datos.guardados, fecha), total: datos.guardados.length } : null,
         compra: modulos.includes("compra") ? datos.compra : [],
+        dinero: modulos.includes("dinero") && datos.dinero.tarjeta ? resumirDinero(datos, fecha) : null,
         tablero: modulos.includes("vision") ? tableroDe(datos, clavesDe(fecha).anual) : null,
         reposiciones: datos.suplementos.filter(({ reponer, avisado }) => reponer && avisado).map(({ nombre, quedan }) => ({ nombre, quedan })),
         montana: modulos.includes("vision") ? montanaDe(datos, "anual") : null,
@@ -492,6 +501,7 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
       const foto = cambiar((datos) => {
         const borrado = lista(datos, coleccion).find((elemento) => elemento.id === id);
         datos[coleccion] = lista(datos, coleccion).filter((elemento) => elemento.id !== id);
+        if (coleccion === "cuentas") quitarSaldos(datos, id);
         // Un guardado cuya cita se borra puede volver a pasarse al calendario.
         if (coleccion === "citas") for (const uno of datos.guardados) if (uno.citaId === id) delete uno.citaId;
         // Las tareas, el proyecto y las piezas del tablero de un objetivo borrado se quedan, sin objetivo.
@@ -960,6 +970,9 @@ export function crearAlmacen(persistencia, ahora = () => new Date(), fotos = cre
         reintentar(datos);
       });
     },
+
+    // --- «Mi dinero»
+    ...dinero,
 
     // --- Fotos, tablero y copias
     ...album,

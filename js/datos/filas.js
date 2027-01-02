@@ -7,9 +7,11 @@ import { revisarDatos } from "./copia.js";
 
 export const PERFIL = "perfil";
 // Las que otras necesitan van delante: así se suben primero y se borran las últimas.
-const PRIMERAS = ["objetivos", "citas"];
+const PRIMERAS = ["objetivos", "citas", "cuentas"];
 const LISTAS = [...PRIMERAS, ...Object.keys(COLECCIONES).filter((una) => !PRIMERAS.includes(una))];
-export const TABLAS = ["perfiles", ...LISTAS, "tableros", "dias"];
+export const TABLAS = ["perfiles", ...LISTAS, "tableros", "dias", "saldos"];
+/** Las que pueden faltar en la nube si aún no se ha ejecutado su migración. Lo demás se sincroniza igual. */
+export const TABLAS_NUEVAS = ["cuentas", "saldos"];
 
 // Lo que guarda cada lista además de los campos de su formulario, y su valor cuando falta.
 const EXTRAS = {
@@ -17,6 +19,7 @@ const EXTRAS = {
   objetivos: { semanalDesde: null, conseguido: false },
   proyectos: { objetivoId: null, pasos: [] },
   citas: { hecha: false },
+  cuentas: { cerrada: null },
   suplementos: { avisado: false },
   libros: { minutos: null, foto: null },
   guardados: { visitado: false, citaId: null },
@@ -29,8 +32,8 @@ const aColumna = (campo) => campo.replace(/[A-Z]/g, (letra) => `_${letra.toLower
 const camposDe = (lista) => [...new Set([...COLECCIONES[lista].campos.map(({ id }) => id), ...Object.keys(EXTRAS[lista] ?? {})])];
 
 const PREFERENCIAS = ["nombre", "maximoDiario", "modulos", "orden", "frases", "cuandoNoDaTiempo", "novedades", "figura"];
-// Lo que la app recuerda de un día para otro, en la columna `estado`.
-const ESTADO = ["frase", "montana", "aligerado", "recolocacion"];
+// Lo que la app recuerda de un día para otro, y si «Mi dinero» sale en Inicio, en la columna `estado`.
+const ESTADO = ["frase", "montana", "aligerado", "recolocacion", "dinero"];
 // Columnas de `dias` y dónde está cada una en los datos.
 const DE_CADA_DIA = {
   energia: (datos) => datos.energia,
@@ -47,6 +50,7 @@ export const COLUMNAS = {
   ...Object.fromEntries(LISTAS.map((lista) => [lista, ["id", "posicion", ...camposDe(lista).map(aColumna)]])),
   tableros: ["id", "semilla", "piezas"],
   dias: ["id", ...Object.keys(DE_CADA_DIA)],
+  saldos: ["id", "cuenta_id", "dia", "saldo", "movimiento"],
 };
 
 export const crearFilas = () => Object.fromEntries(TABLAS.map((tabla) => [tabla, new Map()]));
@@ -126,6 +130,14 @@ export function aFilas(datos, conocidas = null) {
   for (const id of [...dias].sort()) {
     filas.dias.set(id, { id, ...Object.fromEntries(Object.entries(DE_CADA_DIA).map(([columna, deDatos]) => [columna, deDatos(datos)[id] ?? null])) });
   }
+
+  const cuentas = new Set(datos.cuentas.map(({ id }) => id));
+  for (const [dia, saldos] of Object.entries(datos.saldos)) {
+    for (const [cuenta, { saldo, movimiento }] of Object.entries(saldos)) {
+      const id = `${dia}_${cuenta}`;
+      if (cuentas.has(cuenta)) filas.saldos.set(id, { id, cuenta_id: cuenta, dia, saldo, movimiento });
+    }
+  }
   return filas;
 }
 
@@ -150,6 +162,9 @@ export function aDatos(filas, vacios) {
   datos.tablero = Object.fromEntries([...filas.tableros.values()].map(({ id, semilla, piezas }) => [id, { semilla, piezas }]));
   for (const fila of filas.dias.values()) {
     for (const [columna, deDatos] of Object.entries(DE_CADA_DIA)) if (fila[columna] !== null) deDatos(datos)[fila.id] = fila[columna];
+  }
+  for (const { cuenta_id: cuenta, dia, saldo, movimiento } of filas.saldos.values()) {
+    datos.saldos[dia] = { ...datos.saldos[dia], [cuenta]: { saldo, movimiento } };
   }
   return revisarDatos(datos, vacios, { conAvisos: true });
 }

@@ -115,10 +115,11 @@ export function crearCuenta({
       const nube = await conectar();
       const { id } = actual();
       poner("subiendo");
-      const { haCambiado } = await sincronizar({ local: localDe(id), base: baseDe(id), nube, progreso });
-      if (actual()?.traspaso) await terminarTraspaso(nube);
+      const { haCambiado, faltan } = await sincronizar({ local: localDe(id), base: baseDe(id), nube, progreso });
+      // Mientras falte algo por subir, lo de «sin cuenta» no se quita de este dispositivo.
+      if (actual()?.traspaso && !faltan) await terminarTraspaso(nube);
       fallos = 0;
-      poner("al-dia");
+      poner(faltan ? "incompleta" : "al-dia");
       if (haCambiado) alLlegar();
     } catch (error) {
       if (!actual()) return; // Se ha cerrado la sesión mientras tanto.
@@ -258,7 +259,7 @@ export function crearCuenta({
     actual,
     lista: () => Boolean(actual()?.lista),
 
-    /** "al-dia", "subiendo", "conexion", "caducada", "antigua" o "error". */
+    /** "al-dia", "subiendo", "conexion", "caducada", "antigua", "incompleta" (a la nube le faltan tablas) o "error". */
     estado: () => estado,
     pendientes,
 

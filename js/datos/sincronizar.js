@@ -61,14 +61,16 @@ function juntar(base, locales, filasNube) {
 
 /**
  * `local`: { leer, escribir }; `leer` da null si aún no hay nada aquí. `base`: ver `crearBase`.
- * Devuelve { haCambiado }: si ha llegado algo nuevo. Si falla, lanza un `ErrorNube`; lo de aquí no se pierde.
+ * Devuelve { haCambiado, faltan }: si ha llegado algo nuevo, y si hay filas que no se han podido subir porque a la
+ * nube aún le faltan sus tablas. Si falla, lanza un `ErrorNube`; lo de aquí no se pierde.
  */
 export async function sincronizar({ local, base, nube, progreso = () => {} }) {
   let haCambiado = false;
+  let faltan = false;
   for (let intento = 1; ; intento += 1) {
     try {
       haCambiado = (await vuelta()) || haCambiado;
-      return { haCambiado };
+      return { haCambiado, faltan };
     } catch (error) {
       // Alguien ha cambiado esa fila mientras tanto: se vuelve a bajar y a juntar.
       if (error.tipo !== "choque" || intento === INTENTOS) throw error;
@@ -81,12 +83,18 @@ export async function sincronizar({ local, base, nube, progreso = () => {} }) {
     const indice = await nube.indice();
     // Una nube sin perfil, cuando lo tenía, no es que se haya borrado todo: se vuelve a subir lo de aquí.
     if (!indice.perfiles.size && antes.marcas.perfiles.size) antes = { filas: crearFilas(), marcas: crearFilas() };
-    const pedidas = Object.fromEntries(TABLAS.map((tabla) => [tabla, [...indice[tabla]].filter(([id, marca]) => antes.marcas[tabla].get(id) !== marca).map(([id]) => id)]));
+    const sinTabla = TABLAS.filter((tabla) => !indice[tabla]);
+    const pedidas = Object.fromEntries(TABLAS.map((tabla) => [tabla, [...(indice[tabla] ?? [])].filter(([id, marca]) => antes.marcas[tabla].get(id) !== marca).map(([id]) => id)]));
     const nuevas = await nube.leer(pedidas);
     const filas = crearFilas();
     const marcas = crearFilas();
     let hayCambios = false;
     for (const tabla of TABLAS) {
+      if (!indice[tabla]) {
+        // No está: no es que se haya borrado. Se sigue con lo último que se supo.
+        [filas[tabla], marcas[tabla]] = [new Map(antes.filas[tabla]), new Map(antes.marcas[tabla])];
+        continue;
+      }
       const cambiadas = new Set(pedidas[tabla]);
       for (const id of indice[tabla].keys()) {
         const suya = cambiadas.has(id) ? nuevas : antes;
@@ -96,11 +104,11 @@ export async function sincronizar({ local, base, nube, progreso = () => {} }) {
       }
       hayCambios ||= cambiadas.size > 0 || filas[tabla].size !== antes.filas[tabla].size;
     }
-    return { antes: antes.filas, filas, marcas, hayCambios };
+    return { antes: antes.filas, filas, marcas, hayCambios, sinTabla };
   }
 
   async function vuelta() {
-    const { antes, filas: deNube, marcas, hayCambios } = await bajar();
+    const { antes, filas: deNube, marcas, hayCambios, sinTabla } = await bajar();
     if ((deNube.perfiles.get(PERFIL)?.version_datos ?? 0) > VERSION) throw new ErrorNube("antigua");
 
     // Desde aquí y hasta guardar no se espera a nada: nadie puede cambiar los datos en medio.
@@ -125,12 +133,14 @@ export async function sincronizar({ local, base, nube, progreso = () => {} }) {
     }
     if (!datos) return false; // Ni aquí ni en la nube hay nada.
     despues ??= aFilas(datos, deNube);
-    await subir(deNube, marcas, despues);
+    await subir(deNube, marcas, despues, sinTabla);
     return haLlegado;
   }
 
-  async function subir(enNube, marcas, despues) {
-    const cambios = diferencias(enNube, despues);
+  async function subir(enNube, marcas, despues, sinTabla) {
+    const todos = diferencias(enNube, despues);
+    const cambios = todos.filter(({ tabla }) => !sinTabla.includes(tabla));
+    faltan = contarDiferencias(todos) > contarDiferencias(cambios);
     const total = contarDiferencias(cambios);
     if (!total) return;
     let hechos = 0;
@@ -171,7 +181,7 @@ export async function sincronizar({ local, base, nube, progreso = () => {} }) {
 /** Baja todo lo que hay en la nube: { filas, marcas }. */
 export async function leerNube(nube) {
   const indice = await nube.indice();
-  return nube.leer(Object.fromEntries(TABLAS.map((tabla) => [tabla, [...indice[tabla].keys()]])));
+  return nube.leer(Object.fromEntries(TABLAS.map((tabla) => [tabla, [...(indice[tabla]?.keys() ?? [])]])));
 }
 
 /**
